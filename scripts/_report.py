@@ -3,15 +3,54 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from html import escape
+import json
 from pathlib import Path
 
-from context import budget_plan, plan
-from find_handoffs import find_handoffs
+from context import ROUTES, budget_plan, plan, unique_keys
+from find_handoffs import MAX_BYTES, find_handoffs, safe_text
 from memory import review
 from recommend import recommend
+from relay import RELAY_GATES, routed_file
 
 LOCAL_ERRORS = (ValueError, OSError, KeyError, TypeError, AttributeError, RuntimeError, OverflowError)
 LANGUAGES = ("zh", "en", "ja", "ru")
+
+
+def relay_contract(root: Path) -> dict:
+    """Check the built-in routes as relay does, independently of any task's history."""
+    try:
+        text = routed_file(root, ROUTES).read_text(encoding="utf-8-sig")
+        routes = json.loads(text, object_pairs_hook=unique_keys)["routes"]
+        if not isinstance(routes, dict):
+            raise ValueError
+        # Only report fixed contract names, never project-provided gates or paths.
+        missing = {}
+        for name, required in RELAY_GATES.items():
+            gates = routes.get(name, {}).get("gates", [])
+            if not isinstance(gates, list):
+                raise ValueError
+            absent = required.difference(gates)
+            if absent:
+                missing[name] = sorted(absent)
+        names = list(RELAY_GATES)
+        if "operate" in routes:
+            names.append("operate")
+            if routes["operate"].get("requires_confirmation") is not True:
+                missing["operate"] = ["requires_confirmation"]
+        if missing:
+            return {"status": "failed", "codes": ["relay-gates-missing"], "missing_gates": missing}
+        selected = plan(root, None, names, resolve=routed_file, require_gates=RELAY_GATES)
+        for gate in selected["gates"]:
+            safe_text(gate)
+        if any(item["bytes"] > MAX_BYTES for item in selected["files"]):
+            return {"status": "failed", "codes": ["relay-input-oversize"]}
+        return {"status": "passed"}
+    except LOCAL_ERRORS:
+        return {"status": "unconfirmed", "codes": ["relay-input-invalid"]}
+
+
+def relay_details(check: dict) -> str:
+    return " | ".join(f"{name} -> {', '.join(gates)}" for name, gates in check.get("missing_gates", {}).items())
 
 
 def insights(root: Path, task: str | None, budget: int) -> dict:
@@ -33,7 +72,8 @@ def insights(root: Path, task: str | None, budget: int) -> dict:
     except LOCAL_ERRORS:
         data["memory"] = {"status": "unavailable"}
     try:
-        context = plan(root, "resume and test" if task else "status", None)
+        context = (plan(root, None, ["resume", "verify"], resolve=routed_file) if task
+                   else plan(root, "status", None, resolve=routed_file))
         batches = budget_plan(context["files"], budget)
         data["context"] = {"status": batches["status"], "budget": budget,
                            "estimated_tokens": context["estimated_tokens"],
@@ -84,7 +124,17 @@ def render(report: dict, language: str) -> str:
     ready = report["status"] == "ready"
     items = attention(info)
     sound = ready and not items
-    if "resume" in items:
+    relay = report["checks"]["relay"]
+    relay_help = ""
+    if relay["status"] != "passed":
+        title = t("交接路由待修复", "Repair the relay routes", "引き継ぎルートの修正が必要です", "Проверьте маршруты передачи")
+        detail = t("对照模板补齐门禁，检查输入路径与大小，保留项目自定义规则。",
+                   "Compare gates with the template and check input paths and sizes. Keep your project rules.",
+                   "テンプレートの必須条件と入力のパスやサイズを確認し、独自ルールを残してください。",
+                   "Сверьте условия с шаблоном, проверьте пути и размеры файлов. Сохраните правила проекта.")
+        relay_help = (f'<aside><h2>docs/ai/routes.json</h2><p>{escape(relay_details(relay) or relay["codes"][0])}'
+                      '<code>python scripts/aios.py doctor --deep --target PROJECT</code></p></aside>')
+    elif "resume" in items:
         title = t("需要复验", "Recheck this handoff", "再検証が必要です", "Нужна повторная проверка")
         detail = t("请查看最新交接，核对输入后重新运行相关检查。", "Review the latest handoff and rerun the affected checks.",
                    "最新の引き継ぎを確認し、関連する検査を再実行してください。", "Сверьте последнюю передачу работы и повторите проверки.")
@@ -103,10 +153,11 @@ def render(report: dict, language: str) -> str:
 
     labels = [
         t("协作数据", "Data", "データ", "Данные"), t("指令入口", "Entry point", "入口", "Инструкции"),
-        t("Git 根目录", "Git root", "Git ルート", "Корень Git"), t("版本记录", "Records", "履歴", "История")]
+        t("Git 根目录", "Git root", "Git ルート", "Корень Git"), t("版本记录", "Records", "履歴", "История"),
+        t("交接路由", "Relay routes", "引き継ぎルート", "Маршруты")]
     rows = []
-    for key, label, ok in zip(("data", "entry", "git", "records"), labels,
-                              ("passed", "linked", "root", "committed")):
+    for key, label, ok in zip(("data", "entry", "git", "records", "relay"), labels,
+                              ("passed", "linked", "root", "committed", "passed")):
         passed = report["checks"][key]["status"] == ok
         flag = "✓" if passed else "!"
         rows.append(f'<li><b class="{"ok" if passed else "warn"}">{flag}</b>{label}</li>')
@@ -170,7 +221,7 @@ def render(report: dict, language: str) -> str:
 <body><main><header><i></i> AI Project OS <small>{info["generated"]}</small></header>
 <article class="{"clear" if sound else "review"}"><span>{t("项目体检", "Project health", "プロジェクト診断", "Диагностика проекта")}</span>
 <h1>{title}</h1><p>{detail}</p><div aria-hidden="true"></div></article>
-<ul>{''.join(rows)}</ul>
+<ul>{''.join(rows)}</ul>{relay_help}
 <div class="metrics">{''.join(modules)}</div>
 <aside><h2>{t("检测到的技术栈", "Detected stack", "技術スタック", "Технологии")}</h2><p>{escape(stack)}</p>
 <h2>{t("可选工具", "Optional tools", "ツール候補", "Доступные инструменты")}</h2><p>{escape(tools)}</p></aside>

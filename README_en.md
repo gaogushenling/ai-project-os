@@ -4,9 +4,11 @@
 
 **Pick up a task in a fresh session.** Keep project rules, test commands and handoff evidence in Git so the next developer or coding agent can see what changed and what still needs checking.
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard library only · [Apache-2.0](./LICENSE)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE)
 
 [Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md) · [Protocol v1](./docs/protocol_en.md) · [Public project case study](./examples/history/README_en.md)
+
+[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · v1.3.0
 
 ## Try a handoff offline
 

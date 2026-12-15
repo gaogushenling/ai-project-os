@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -19,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash, skill_selection  # noqa: E402
+from _common import REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash, plain_target, skill_selection  # noqa: E402
+from install_project_integration import combined_skill_hash  # noqa: E402
 
 
 REQUIRED_FILES = (
@@ -89,6 +91,24 @@ def safe_declared_path(root: Path, declared: object) -> bool:
     if relative.is_absolute():
         return False
     return inside(root, (root / relative).resolve())
+
+
+def local_mcp_issue(entry: dict, saved: dict) -> tuple[str, str] | None:
+    """Validate a project-local artifact pin without opening the named artifact."""
+    if any(row.get("type") != "mcp-local" for row in (entry, saved)):
+        return "lock-drift", "Local and managed MCP lock types cannot be interchanged."
+    if any(row.get("scope", "project") != "project" for row in (entry, saved)):
+        return "invalid-data", "Local MCP artifacts require project scope."
+    if (any(entry.get(key) != saved.get(key) for key in ("source_url", "license_id"))
+            or any(key in entry and entry[key] != saved.get(key) for key in ("artifact", "artifact_sha256"))):
+        return "lock-drift", "Local MCP artifact metadata differs from the lock."
+    artifact = saved.get("artifact")
+    if not isinstance(artifact, str) or not artifact.strip() or not artifact.isprintable():
+        return "invalid-data", "Expected a locked local MCP artifact name."
+    digest = saved.get("artifact_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+        return "hash-drift", "Expected a valid locked local MCP artifact SHA-256."
+    return None
 
 
 def mcp_managed_block(text: str, integration_id: str) -> str | None:
@@ -354,12 +374,14 @@ def validate(target: Path) -> list[Finding]:
                                     Finding("ERROR", "capability-install-invalid", "Installed skill has no project path", "docs/ai/capabilities.json")
                                 )
                                 continue
-                            candidate = (root / relative).resolve()
-                            if not inside(root, candidate):
+                            try:
+                                marker = plain_target(root, Path(relative) / "SKILL.md")
+                            except (OSError, ValueError):
                                 findings.append(
-                                    Finding("ERROR", "capability-path-invalid", "Installed skill path escapes the project", relative)
+                                    Finding("ERROR", "capability-path-invalid", "Expected a plain project skill", relative)
                                 )
-                            elif not (candidate / "SKILL.md").is_file():
+                                continue
+                            if not marker.is_file():
                                 findings.append(
                                     Finding("ERROR", "capability-install-missing", "Installed skill is missing SKILL.md", relative)
                                 )
@@ -391,6 +413,11 @@ def validate(target: Path) -> list[Finding]:
                     findings.append(Finding("ERROR", "json-contract", f"Duplicate lock: {locked_id}", lock_path))
                 lock_ids.add(locked_id)
                 entry = manifest_entries.get(locked_id)
+                if entry and "mcp-local" in (entry.get("type"), item.get("type")):
+                    issue = local_mcp_issue(entry, item)
+                    if issue:
+                        findings.append(Finding("ERROR", "capability-lock-drift", issue[1], lock_path))
+                    continue
                 if entry and "skill-project" in (entry.get("type"), item.get("type")):
                     try:
                         if skill_selection(entry) != skill_selection(item):
@@ -402,13 +429,18 @@ def validate(target: Path) -> list[Finding]:
                     selected = item.get("selected_skills", [])
                     if not isinstance(selected, list):
                         continue
+                    if any(isinstance(skill, dict) and "portable_sha256" in skill for skill in selected):
+                        try:
+                            valid = combined_skill_hash(selected) == item.get("content_sha256")
+                        except (KeyError, TypeError, AttributeError, UnicodeError):
+                            valid = False
+                        if not valid:
+                            findings.append(Finding("ERROR", "capability-lock-drift",
+                                                    f"Invalid collection hash: {locked_id}", lock_path))
                     for skill in selected:
                         if not isinstance(skill, dict) or not isinstance(skill.get("installed_path"), str):
                             continue
                         skill_relative = skill["installed_path"]
-                        skill_root = (root / skill_relative).resolve()
-                        if not inside(root, skill_root) or not skill_root.is_dir():
-                            continue
                         expected = skill.get("content_sha256")
                         if not isinstance(expected, str) or not expected:
                             findings.append(
@@ -420,7 +452,12 @@ def validate(target: Path) -> list[Finding]:
                                 )
                             )
                             continue
-                        if not matches_tree_hash(skill_root, expected):
+                        try:
+                            marker = plain_target(root, Path(skill_relative) / "SKILL.md")
+                            matched = marker.is_file() and matches_tree_hash(marker.parent, expected, lock=skill)
+                        except (OSError, ValueError):
+                            matched = False
+                        if not matched:
                             findings.append(
                                 Finding(
                                     "ERROR",

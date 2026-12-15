@@ -2,6 +2,12 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.3.0
+
+- 为多仓工作区增加归属检查、按段检索和可选的本地分词统计。 [多仓项目实战](./docs/workspace.md)
+- 支持原生入口增量接入、Skill 换行兼容和深度交接检查。记忆复核区分重复错误、潜在冲突和触发词重叠。
+- `ai-project-os/relay/v1` · `Python 3.11+`
+
 ## 1.0.0
 
 - 引入[交接协议 v1](./docs/protocol.md)、JSON Schema 和独立读取示例。`relay` 核对接收方的规则、任务和输入，`handoff` 可记录决策依据和历史尝试。

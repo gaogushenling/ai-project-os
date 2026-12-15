@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.3.0
+
+- Check repository ownership, locate relevant passages and optionally count tokens locally. [Working across repositories](./docs/workspace_en.md)
+- Adopt existing entries, migrate Skill locks across line endings and check handoff readiness. Memory review separates recurring failures, potential conflicts and shared triggers.
+- `ai-project-os/relay/v1` · `Python 3.11+`
+
 ## 1.0.0
 
 - The [v1 handoff protocol](./docs/protocol_en.md) includes a JSON Schema and a separate reader. `relay` checks local gates, the task and inputs. `handoff` can record decisions and previous attempts.

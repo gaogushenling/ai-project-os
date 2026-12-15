@@ -216,6 +216,10 @@ class UpgradeTests(unittest.TestCase):
                 "eec05479bb0176e32d1fe869a61c2d003bc52800c3967a4c4933264a26ca28c6",
                 "ba7ed12d9f022cde44fc761e12a7cb25ce128e957844eec7764b98601c395e40",
             ),
+            "1.0.0": (  # 63a4502
+                "310600b935d25dbad52f317908fc781e3dda033cb152032a1b4f0a5235bd37fc",
+                "760660a453d33c213243ffe599d9a7ee329710253d1e2829465d5e13f038c8ed",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():
@@ -243,6 +247,141 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual([backup], list(self.history.glob("*.json")))
         self.cli("--rollback", backup.stem)
         self.assertEqual(before, self.files())
+
+    def test_release_100_upgrade_and_exact_rollback(self):
+        for name in (ENTRY, MEMORY):
+            data = self.baseline("1.0.0", name) + b"\nLocal acceptance rules\n"
+            (self.root / name).write_bytes(data)
+        before = self.files()
+        self.assertIn(f"1.0.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertEqual(before, self.files())
+        self.cli("--apply")
+        self.assertEqual({**before, **{k: v + b"\nLocal acceptance rules\n" for k, v in self.current.items()}},
+                         self.files())
+        self.cli("--apply")
+        backup, = self.history.glob("*.json")
+        self.assertEqual("1.0.0", json.loads(backup.read_bytes())["base"])
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
+    def native_pair(self):
+        self.entry.write_bytes(b"\xef\xbb\xbf# Local rules\r\nRun local checks and ask before release.")
+        (self.root / MEMORY).write_bytes(
+            b"---\nname: project-memory\ndescription: Team rules\n---\n\n# Local loader\n")
+        return self.files()
+
+    def test_native_pair_is_opt_in_additive_repeatable_and_reversible(self):
+        child = self.root / "web"
+        (child / ".git").mkdir(parents=True)
+        (child / ENTRY).write_bytes(b"# Child policy\n")
+        before = self.native_pair()
+        self.assertIn("unknown baseline", self.cli("--apply", success=False))
+        self.assertIn("DRY RUN", self.cli("--native"))
+        diff = self.cli("--native", "--dry-run", "--diff")
+        self.assertIn(MEMORY, diff)
+        self.assertIn("docs/ai/routes.json", diff)
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+        self.assertIn("native", self.cli("--native", "--apply"))
+        after = self.files()
+        self.assertEqual({ENTRY, MEMORY}, {k for k in after if after[k] != before.get(k)})
+        for name in (ENTRY, MEMORY):
+            self.assertTrue(after[name].startswith(before[name]))
+            self.assertNotIn(b"<!-- AI Project OS ", after[name])
+            self.assertIn(b"ai-project-os:native", after[name])
+        self.assertNotIn(b"\n", after[ENTRY].replace(b"\r\n", b""))
+        self.assertNotIn(b"\r", after[MEMORY])
+        self.assertIn("Already referenced", bridge.bridge(self.root, "codex", apply=True))
+        self.cli("--native", "--apply")
+        self.cli("--apply")
+        self.assertEqual(after, self.files())
+        backup, = self.history.glob("*.json")
+        self.assertEqual("native", json.loads(backup.read_bytes())["base"])
+        self.cli("--dry-run", "--rollback", backup.stem)
+        self.assertEqual(after, self.files())
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
+    def test_native_language_is_consistent_and_retained_on_rerun(self):
+        self.assertEqual({"zh", "en", "ja", "ru"}, set(upgrade.NATIVE_NOTES))
+        for lang, notes in upgrade.NATIVE_NOTES.items():
+            with self.subTest(lang=lang):
+                before = self.native_pair()
+                changes = upgrade.plan(self.root, None, native=True, lang=lang)
+                for name, note in zip((ENTRY, MEMORY), notes, strict=True):
+                    self.assertEqual(before[name], changes[name][0])
+                    self.assertIn(note.encode("utf-8"), changes[name][1])
+                    (self.root / name).write_bytes(changes[name][1])
+                self.assertEqual({}, upgrade.plan(self.root, None))
+                self.assertEqual({}, upgrade.plan(self.root, None, native=True, lang=lang))
+                other = "zh" if lang != "zh" else "en"
+                with self.assertRaisesRegex(ValueError, "mismatched"):
+                    upgrade.plan(self.root, None, native=True, lang=other)
+
+    def test_native_explicit_language_and_missing_content(self):
+        before = self.native_pair()
+        self.cli("--lang", "en", "--apply", success=False)
+        self.assertIn("Read ", self.cli("--lang", "en", "--native", "--diff"))
+        self.assertEqual(before, self.files())
+        for invalid in (b"\xef\xbb\xbf \n", b"\0", b"<!-- AI Project OS 1.0.0"):
+            self.entry.write_bytes(invalid)
+            self.cli("--native", "--apply", success=False)
+            self.assertEqual(invalid, self.entry.read_bytes())
+            self.assertFalse(self.history.exists())
+
+    def test_native_keeps_bridge_and_later_edits_outside_its_block(self):
+        self.native_pair()
+        bridge.bridge(self.root, "codex", apply=True)
+        original = self.entry.read_bytes()
+        self.cli("--native", "--apply")
+        self.assertTrue(self.entry.read_bytes().startswith(original))
+        self.entry.write_bytes(self.entry.read_bytes() + b"\r\n# Another local rule\r\n")
+        before = self.files()
+        self.cli("--apply")
+        self.cli("--native", "--apply")
+        backup, = self.history.glob("*.json")
+        self.assertIn("changed after upgrade", self.cli("--rollback", backup.stem, success=False))
+        self.assertEqual(before, self.files())
+
+    def test_native_partial_duplicate_or_edited_pair_fails_closed(self):
+        original = self.native_pair()
+        self.cli("--native", "--apply")
+        skill = self.root / MEMORY
+        data = skill.read_bytes()
+        for broken in (original[MEMORY], data + data, data.replace(b"docs/ai/routes.json", b"other.json"),
+                       data + b"\n<!-- AI Project OS 0.3.0 -->\n"):
+            with self.subTest(broken=broken):
+                skill.write_bytes(broken)
+                before = self.files()
+                self.cli("--apply", success=False)
+                self.cli("--native", "--apply", success=False)
+                self.assertEqual(before, self.files())
+                self.assertEqual(1, len(list(self.history.glob("*.json"))))
+
+    def test_native_refuses_template_markers_and_incompatible_flags(self):
+        self.native_pair()
+        (self.root / MEMORY).write_bytes(self.baseline("1.0.0", MEMORY))
+        before = self.files()
+        self.cli("--native", "--apply", success=False)
+        self.cli("--native", "--from-version", upgrade.BASE, success=False)
+        self.cli("--native", "--rollback", "a" * 64, success=False)
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+
+    def test_nested_git_boundary_blocks_writes_and_rollback(self):
+        self.native_pair()
+        self.cli("--native", "--apply")
+        backup, = self.history.glob("*.json")
+        for folder in [self.root / ".agents/skills", self.history]:
+            with self.subTest(folder=folder):
+                nested = folder / ".git"
+                nested.write_text("gitdir: elsewhere\n", encoding="utf-8")
+                before = self.files()
+                self.assertIn("nested Git", self.cli("--rollback", backup.stem, success=False))
+                self.assertIn("nested Git", self.cli("--native", "--apply", success=False))
+                self.assertEqual(before, self.files())
+                nested.unlink()
+        self.cli("--rollback", backup.stem)
 
     def test_each_file_uses_its_own_baseline(self):
         self.entry.write_bytes(self.baseline("0.2.0", ENTRY))

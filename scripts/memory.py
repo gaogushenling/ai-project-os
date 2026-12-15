@@ -14,9 +14,11 @@ import re
 import tempfile
 
 if __package__:
+    from ._common import require_owned
     from .find_handoffs import file_digest, portable_path
     from .context import matches, unique_keys
 else:
+    from _common import require_owned
     from find_handoffs import file_digest, portable_path
     from context import matches, unique_keys
 
@@ -51,6 +53,9 @@ def check_entry(entry: dict, required: list) -> None:
     for field in ("verified_at", "expires_at"):
         if field in entry:
             date.fromisoformat(entry[field])
+    for field in ("scope", "decision_key", "failure_key"):
+        if field in entry and (not isinstance(entry[field], str) or not entry[field].strip()):
+            raise ValueError("Invalid memory grouping key")
     signals = entry.get("triggers", [])
     if not isinstance(signals, list) or any(not isinstance(s, str) or not s.strip() for s in signals):
         raise ValueError("Invalid triggers")
@@ -90,22 +95,36 @@ def inspect(active: dict, archive: dict, today: date, task: str) -> dict:
 
     ids = Counter(e["id"] for e in entries)
     expired, relevant, untagged = [], [], []
-    equivalent, decisions = defaultdict(list), defaultdict(dict)
+    equivalent, decisions, shared = defaultdict(list), defaultdict(dict), defaultdict(dict)
+    failures = defaultdict(set)
     for entry in entries:
         key = entry["id"]
         signals = frozenset(" ".join(t.casefold().split()) for t in entry.get("triggers", []))
         resolution = " ".join(entry["resolution"].split())
-        equivalent[signals, resolution].append(key)
-        for term in signals:
-            decisions[term][key] = resolution
+        scope = entry.get("scope", "").strip()
+        decision = entry.get("decision_key", "").strip()
+        failure = entry.get("failure_key", "").strip()
+        # Prefer explicit identity. A word shared by two unrelated rules is a
+        # search hint, not enough to declare a conflict or suggest a merge.
+        subject = (scope, decision or signals)
+        if decision or signals:
+            equivalent[subject, failure, resolution].append(key)
+        if failure:
+            failures[scope, failure].add(key)
         if not signals:
             untagged.append(key)
         if "expires_at" in entry and date.fromisoformat(entry["expires_at"]) < today:
             expired.append(key)
-        elif task and any(matches(task, term) for term in signals):
+            continue
+        if decision or signals:
+            decisions[subject][key] = resolution
+        for term in signals:
+            shared[scope, term][key] = subject
+        if task and any(matches(task, term) for term in signals):
             relevant.append(key)
     groups = [sorted(keys) for keys in equivalent.values() if len(keys) > 1]
     conflicts = {tuple(sorted(group)) for group in decisions.values() if len(set(group.values())) > 1}
+    overlaps = {tuple(sorted(group)) for group in shared.values() if len(set(group.values())) > 1}
     return {
         "as_of": today.isoformat(),
         "active_count": len(entries),
@@ -114,6 +133,8 @@ def inspect(active: dict, archive: dict, today: date, task: str) -> dict:
         "expired": sorted(expired),
         "duplicates": sorted(groups),
         "conflicts": sorted(conflicts),
+        "trigger_overlaps": [list(g) for g in sorted(overlaps)],
+        "recurring_failures": sorted(sorted(g) for g in failures.values() if len(g) > 1),
         "merge_suggestions": [{"ids": g, "review": "Compare scope and retain all evidence before consolidation"}
                               for g in sorted(groups) if all(ids[key] == 1 for key in g)],
         "relevant": sorted(relevant),
@@ -191,7 +212,8 @@ def review(root: Path, *, as_of: date | None = None, task: str = "") -> dict:
     conflicts = [list(group) for group in report["conflicts"]]
     blocked = set(report["duplicate_ids"] + report["expired"] + changed + invalid)
     blocked.update(key for group in conflicts for key in group)
-    pending = blocked.union(key for group in report["duplicates"] for key in group)
+    pending = blocked.union(key for name in ("duplicates", "recurring_failures")
+                            for group in report[name] for key in group)
 
     suggestions = []
 
@@ -208,6 +230,10 @@ def review(root: Path, *, as_of: date | None = None, task: str = "") -> dict:
             "Re-run the affected check. Update evidence, verified_at and hashes only if it still passes.")
     for ids in conflicts:
         suggest("conflict", ids, "Compare scope, owners and evidence. Narrow triggers or resolve conflicting advice.")
+    for ids in report["recurring_failures"]:
+        if blocked.isdisjoint(ids):
+            suggest("recurring_failure", ids,
+                    "Check whether the same cause recurred. Reproduce it and add a scoped regression test.")
     for ids in repeated:
         if blocked.isdisjoint(ids):
             suggest("promote_correction", ids,
@@ -220,6 +246,7 @@ def review(root: Path, *, as_of: date | None = None, task: str = "") -> dict:
 
     return {
         **report, "action": "review", "applied": False, "id": None,
+        "stale_candidates": sorted(set(report["expired"] + changed + invalid)),
         "changed_files": changed, "invalid_references": invalid, "conflicts": conflicts,
         "repeated_corrections": repeated, "merge_suggestions": merges,
         "review_ids": sorted(pending), "review_count": len(pending), "suggestions": suggestions,
@@ -294,6 +321,8 @@ def main() -> int:
             directory = args.target.resolve() / "docs/ai"
             if directory.resolve() != directory:
                 raise ValueError("Redirected directory")
+            for name in ("memory.json", "memory.archive.json"):
+                require_owned(args.target.resolve(), directory / name)
             lock = directory / ".memory-write.lock"
             lock.touch(exist_ok=False)
             try:

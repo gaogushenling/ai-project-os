@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "references/recommended-integrations", "docs/protocol", "examples/history/README",
+    "docs/upgrade", "docs/workspace", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 

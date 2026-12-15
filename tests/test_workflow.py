@@ -65,6 +65,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual("fits", entire["budget"]["status"])
         self.target("context", *args, "--budget", "0", code=2)
 
+    def test_handoff_cannot_append_to_an_independent_repository(self):
+        self.target("init")
+        logs = self.root / "docs/ai/logs"
+        before = list(logs.glob("*.md"))
+        (logs / ".git").mkdir()
+        self.target("handoff", "--task", "APP-7", "--summary", "example", "--check", "lint",
+                    "--file", "AGENTS.md", "--result", "pending", code=2)
+        self.assertEqual(before, list(logs.glob("*.md")))
+
     def test_report_distinguishes_setup_and_evidence_and_is_private_by_default(self):
         self.target("init")
         (self.root / "sum.py").write_text("value = 42\n", encoding="utf-8")

@@ -109,6 +109,15 @@ class MemoryTests(unittest.TestCase):
             self.assertEqual(self.archive.read_bytes(), invalid)
             self.assertEqual(self.memory.read_bytes(), before)
 
+    def test_nested_git_boundaries_block_memory_writes(self):
+        before = self.memory.read_bytes()
+        for marker in (self.target / "docs" / ".git", self.memory.parent / ".git"):
+            marker.write_text("gitdir: ../.git", encoding="utf-8")
+            self.invoke("--archive", "a", "--apply", fails=True)
+            self.assertFalse(self.archive.exists())
+            self.assertEqual(before, self.memory.read_bytes())
+            marker.unlink()
+
     def test_redirected_archive_is_not_written(self):
         folder = self.memory.parent
         outside = folder.rename(self.target / "elsewhere")

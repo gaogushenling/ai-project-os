@@ -14,7 +14,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import project_profile
 import recommend
-from _common import tree_hash
+from _common import portable_tree_hash, tree_hash
 from install_project_integration import combined_skill_hash, mcp_block
 
 
@@ -163,6 +163,65 @@ class ProjectProfileTests(unittest.TestCase):
         self.write(".codex/config.toml", block.replace("false", "true"))
         self.inventory([entry, mcp], [{**lock, "revision": "private-material"}, mcp_lock])
         self.assertEqual(self.codes(self.report()), {"state-drift", "hash-drift", "version-drift", "disabled"})
+
+    def test_portable_hash_only_accepts_line_ending_drift_after_explicit_migration(self):
+        location = ".agents/skills/systematic-debugging"
+        skill = self.write(location + "/SKILL.md", "first\nsecond\n")
+        raw = tree_hash(skill.parent)
+        item = {"id": "systematic-debugging", "installed_path": location, "content_sha256": raw}
+        entry = {"id": "superpowers", "type": "skill-project", "selected_skills": [item]}
+        portable = portable_tree_hash(skill.parent, raw)
+        self.inventory([entry], [entry])
+        self.write(location + "/SKILL.md", "first\r\nsecond\r\n")
+        self.assertIn("hash-drift", self.codes(self.report()))
+        pinned = [{**item, "portable_sha256": portable}]
+        self.inventory([entry], [{**entry, "selected_skills": pinned}])
+        self.assertIn("hash-drift", self.codes(self.report()))
+        self.inventory([entry], [{**entry, "selected_skills": pinned, "content_sha256": combined_skill_hash(pinned)}])
+        self.assertEqual(self.report()["health"]["skill_hashes_matched"], 1)
+        self.write(location + "/SKILL.md", "first\r\nthird\r\n")
+        self.assertIn("hash-drift", self.codes(self.report()))
+
+    def test_mcp_local_artifact_is_metadata_not_a_managed_config_block(self):
+        entry = {"id": "codegraph", "type": "mcp-local", "scope": "project"}
+        lock = {**entry, "artifact": "private-material.zip", "artifact_sha256": "a" * 64}
+        self.inventory([entry], [lock])
+        result = self.report("codegraph")
+        self.assertEqual(result["issues"], [])
+        self.assertIn("codegraph", result["profile"]["existing"])
+        self.assertNotIn("codegraph", {row["id"] for row in result["recommendations"]})
+        self.assertEqual(result["health"]["mcp_local_artifact_locks"], 1)
+        self.assertEqual(result["health"]["mcp_hashes_matched"], 0)
+        self.write(".codex/config.toml", '[mcp_servers.codegraph]\ncommand="private-material"')
+        self.assertEqual(self.report()["issues"], [])
+
+        for bad, code in (({"artifact_sha256": "invalid"}, "hash-drift"),
+                          ({"artifact": ""}, "invalid-data"),
+                          ({"type": "mcp-server"}, "lock-drift"),
+                          ({"source_url": "private-material"}, "source-migration")):
+            with self.subTest(code=code):
+                self.inventory([entry], [{**lock, **bad}])
+                result = self.report()
+                self.assertIn(code, self.codes(result))
+                self.assertEqual(result["health"]["mcp_local_artifact_locks"], 0)
+        managed = {**entry, "type": "mcp-server"}
+        self.inventory([managed], [{**lock, "type": "mcp-server"}])
+        self.assertIn("hash-drift", self.codes(self.report()))
+
+    def test_unlisted_selected_skill_does_not_imply_an_upstream_migration(self):
+        folder = ".agents/skills/private-material"
+        marker = self.write(folder + "/SKILL.md", "example")
+        item = {"id": "private-material", "installed_path": folder, "content_sha256": tree_hash(marker.parent)}
+        entry = {"id": "superpowers", "type": "skill-project", "selected_skills": [item]}
+        self.inventory([entry], [entry])
+        result = self.report()
+        self.assertEqual(self.codes(result), {"catalog-unlisted"})
+        self.assertEqual(result["health"]["skill_hashes_matched"], 1)
+        self.write(folder + "/SKILL.md", "changed")
+        self.assertIn("hash-drift", self.codes(self.report()))
+        self.inventory([{**entry, "selected_skills": [{**item, "source_url": "private-material"}]}],
+                       [{**entry, "selected_skills": [{**item, "source_url": "other"}]}])
+        self.assertEqual(self.codes(self.report()), {"hash-drift", "catalog-unlisted", "lock-drift"})
 
     def test_overlap_and_floating_selector_do_not_leak_configuration(self):
         self.write(".codex/config.toml", '[mcp_servers.playwright]\nargs=["private-material@latest"]\n'

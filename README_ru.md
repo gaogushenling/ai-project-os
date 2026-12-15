@@ -4,9 +4,11 @@
 
 **Продолжайте работу в новом сеансе с того места, где остановились.** Храните в Git правила проекта, команды тестирования и результаты проверок. Следующий разработчик или ИИ-агент сможет выяснить, что уже сделано и что осталось проверить.
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Только стандартная библиотека · [Apache-2.0](./LICENSE)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE)
 
 [Начало работы](./docs/getting-started_ru.md) · [Три примера](./examples/README_ru.md) · [Настройка клиентов](./docs/tools_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Протокол v1](./docs/protocol_ru.md) · [Пример из истории проекта](./examples/history/README_ru.md)
+
+[Поиск по разделам, проверка границ репозиториев и перенос хешей](./docs/workspace_ru.md) · v1.3.0
 
 ## Попробуйте передать задачу локально
 

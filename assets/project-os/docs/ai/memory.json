@@ -5,6 +5,6 @@
   "regressions": [],
   "entry_contract": {
     "required": ["id", "evidence", "resolution", "verified_at"],
-    "optional": ["triggers", "owner", "expires_at", "file_sha256"]
+    "optional": ["triggers", "owner", "expires_at", "file_sha256", "scope", "decision_key", "failure_key"]
   }
 }

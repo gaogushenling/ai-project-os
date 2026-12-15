@@ -55,9 +55,7 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("aios.py bridge", self.run_cli("doctor.py").stdout)
         self.assertEqual(entry.read_bytes(), b"private-marker")
 
-    @unittest.skipUnless(shutil.which("git"), "Git required")
-    def test_own_root_commit_and_unrecorded_edits(self):
-        self.git("init", "-q", "..")
+    def init_facts(self):
         self.run_cli("init_project_os.py").check_returncode()
         project = self.root / "docs/ai/project.json"
         facts = json.loads(project.read_bytes())
@@ -65,6 +63,91 @@ class DoctorTests(unittest.TestCase):
         facts["commands"] = {"test": "python -m unittest"}
         facts["quality_gates"] = ["unit tests"]
         project.write_text(json.dumps(facts), encoding="utf-8")
+
+    @unittest.skipUnless(shutil.which("git"), "Git required")
+    def test_deep_checks_relay_contract_independently_of_task_evidence(self):
+        self.init_facts()
+        self.git("init", "-q")
+        path = self.root / "docs/ai/routes.json"
+        data = json.loads(path.read_bytes())
+        resume = data["routes"]["resume"]
+        absent = resume["gates"].pop()
+        resume["gates"].append("private-marker")
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.git("add", ".gitignore", "AGENTS.md", ".agents", "docs")
+        self.git("commit", "-qm", "partial relay")
+        self.assertEqual(self.doctor("ready")["data"]["status"], "passed")
+        self.assertEqual(2, self.run_cli("relay.py", "--task", "APP-7", "--route", "verify").returncode)
+        for lang in ("zh", "en", "ja", "ru"):
+            output = self.root / (lang + ".html")
+            cli = self.run_cli("doctor.py", "--deep", "--format", "json", "--lang", lang, "--html", str(output))
+            self.assertEqual(1, cli.returncode, cli.stderr)
+            report = json.loads(cli.stdout)
+            self.assertEqual(report["status"], "partial")
+            self.assertEqual(report["checks"]["relay"]["missing_gates"], {"resume": [absent]})
+            self.assertIn(absent, str(report["actions"]))
+            html = output.read_text(encoding="utf-8")
+            self.assertIn(absent, html)
+            self.assertNotIn("private-marker", cli.stdout + html)
+        resume["gates"].append(absent)
+        del data["routes"]["operate"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.git("add", "docs/ai/routes.json")
+        self.git("commit", "-qm", "restore required relay gates")
+        cli = self.run_cli("doctor.py", "--task", "APP-7", "--format", "json")
+        self.assertEqual(0, cli.returncode, cli.stderr)
+        report = json.loads(cli.stdout)
+        self.assertEqual(report["checks"]["relay"]["status"], "passed")
+        self.assertEqual(report["insights"]["handoff"]["status"], "missing")
+        self.assertIn("resume", report["review"])
+
+    def test_strict_validates_local_mcp_locks_without_accessing_an_artifact_or_config(self):
+        self.init_facts()
+        manifest = self.root / "docs/ai/capabilities.json"
+        lock = self.root / "docs/ai/capabilities.lock.json"
+        entry = {"id": "codegraph", "type": "mcp-local", "scope": "project"}
+        declared = {**entry, "state": {"configured": True, "enabled": True, "installed": True, "verified": False}}
+        saved = {**entry, "artifact": "private-marker.zip", "artifact_sha256": "e" * 64}
+        data = json.loads(manifest.read_bytes())
+        data["capabilities"] = [declared]
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+        data = json.loads(lock.read_bytes())
+        for changes in ({}, {"type": "mcp-server"}, {"artifact_sha256": "f" * 63}, {"scope": "global"},
+                        {"artifact": ""}, {"artifact": ["private-marker"]}, {"source_url": "private-marker"}):
+            with self.subTest(changes=changes):
+                data["capabilities"] = [{**saved, **changes}]
+                lock.write_text(json.dumps(data), encoding="utf-8")
+                cli = self.run_cli("validate_project_os.py", "--strict", "--format", "json")
+                self.assertEqual(cli.returncode, int(bool(changes)), cli.stderr + cli.stdout)
+                self.assertNotIn("private-marker", cli.stdout + cli.stderr)
+
+    def test_deep_rejects_missing_route_unsafe_input_and_unconfirmed_operations(self):
+        self.init_facts()
+        path = self.root / "docs/ai/routes.json"
+        original = path.read_bytes()
+        for name in ("resume", "operate", "verify", "develop"):
+            data = json.loads(original)
+            routes = data["routes"]
+            if name == "resume":
+                del routes[name]
+            elif name == "operate":
+                routes[name]["requires_confirmation"] = False
+            elif name == "verify":
+                routes[name]["gates"] = ["private-marker"]
+            else:
+                (self.root / ".env.private-marker").write_bytes(b"")
+                routes[name]["read"] = [".env.private-marker"]
+            with self.subTest(name=name):
+                path.write_text(json.dumps(data), encoding="utf-8")
+                cli = self.run_cli("doctor.py", "--deep", "--format", "json")
+                self.assertEqual(1, cli.returncode, cli.stderr)
+                self.assertNotEqual(json.loads(cli.stdout)["checks"]["relay"]["status"], "passed")
+                self.assertNotIn("private-marker", cli.stdout + cli.stderr)
+
+    @unittest.skipUnless(shutil.which("git"), "Git required")
+    def test_own_root_commit_and_unrecorded_edits(self):
+        self.git("init", "-q", "..")
+        self.init_facts()
         checks = self.doctor()
         self.assertEqual(checks["data"]["status"], "passed")
         self.assertEqual(checks["entry"]["status"], "linked")

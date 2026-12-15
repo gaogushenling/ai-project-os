@@ -122,6 +122,40 @@ class MemoryReviewTests(unittest.TestCase):
         self.assertEqual(["a", "b", "c"], report["review_ids"])
         self.assertNotIn("promote_correction", {s["kind"] for s in report["suggestions"]})
 
+    def test_scope_and_topic_avoid_shared_word_false_positives(self):
+        self.save(entry("a", triggers=["shared", "when"]),
+                  entry("b", triggers=["shared", "how"], resolution="other"),
+                  entry("c", triggers=["shared", "how"], scope="another"))
+        data = json.loads(self.invoke("--review", "--format", "json"))
+        self.assertEqual([["a", "b"]], data["trigger_overlaps"])
+        self.assertEqual([], data["conflicts"])
+        self.assertEqual([], data["review_ids"])
+
+    def test_conflict_and_recurrence_work_across_sections_without_matching_prose(self):
+        self.data["tool_failures"] = [entry("t", failure_key="private-f", decision_key="private-d")]
+        self.data["regressions"] = [entry("r", failure_key="private-f", resolution="other",
+                                         decision_key="private-d", triggers=["different"])]
+        self.save(entry("old", decision_key="private-d", expires_at="2026-01-01"),
+                  entry("separate", decision_key="private-d", failure_key="private-f", scope="other"))
+        data = json.loads(self.invoke("--review", "--format", "json"))
+        self.assertEqual([["r", "t"]], data["conflicts"])
+        self.assertEqual([["r", "t"]], data["recurring_failures"])
+        self.assertEqual(["old"], data["stale_candidates"])
+        self.assertEqual(["old", "r", "t"], data["review_ids"])
+        self.assertNotIn("recurring_failure", {x["kind"] for x in data["suggestions"]})
+        self.data["regressions"][0]["decision_key"] = "separate"
+        self.save()
+        data = memory.review(self.root)
+        self.assertIn("recurring_failure", {x["kind"] for x in data["suggestions"]})
+        self.assertEqual(["r", "t"], data["review_ids"])
+
+    def test_untagged_and_ambiguous_entries_are_not_combined(self):
+        self.save(entry("a", triggers=[]), entry("b", triggers=[]))
+        self.assertFalse(memory.review(self.root)["duplicates"])
+        for field in ("scope", "decision_key", "failure_key"):
+            self.save(entry("a", **{field: ["private-key"]}))
+            self.invoke("--review", code=2)
+
     def test_default_audit_and_archive_roundtrip_keep_optional_fields(self):
         self.save(entry("a", file_sha256={"private-missing": "0" * 64}))
         before = self.path.read_bytes()

@@ -5,7 +5,9 @@ description: Load the minimum verified project or workspace facts, routes, capab
 
 # Project Memory
 
-<!-- AI Project OS 1.0.0 -->
+<!-- AI Project OS 1.3.0 -->
+
+Use `focus` for optional evidence ranges. Keep all required reads and gates. Check repository ownership before editing nested projects and verify memory findings against their sources.
 
 Load order only — the facts themselves live in `docs/ai` at the collaboration root, three directories above this skill directory. Resolve all memory and route paths from that root rather than the current shell directory. Child repositories reuse this entry; repository-specific facts load through routes.
 

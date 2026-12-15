@@ -10,12 +10,12 @@ from pathlib import Path
 import re
 
 if __package__:
-    from ._common import plain_target
+    from ._common import require_owned
     from .doctor import git
     from .find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
                                 portable_path, scan_log, validate_claim)
 else:
-    from _common import plain_target
+    from _common import require_owned
     from doctor import git
     from find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
                                portable_path, scan_log, validate_claim)
@@ -34,7 +34,7 @@ def record_handoff(root: Path, task: str, summary: str, files: list[str], check:
                    tried: list[str] | None = None) -> dict:
     """Record one caller-supplied claim, never a claim of independent verification."""
     root = root.resolve()
-    path = plain_target(root, LOGS / f"{dt.date.today()}.md")
+    path = require_owned(root, root / LOGS / f"{dt.date.today()}.md")
     if not path.parent.is_dir():
         raise ValueError("Expected an existing docs/ai/logs directory in the project")
     if any(p.name.casefold() == path.name and p.name != path.name for p in path.parent.iterdir()):

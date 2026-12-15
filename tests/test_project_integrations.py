@@ -146,6 +146,10 @@ class ProjectIntegrationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (source / "reference.md").write_text("evidence first\n", encoding="utf-8")
+            (source / ".git").mkdir()
+            (source / ".git/config").write_bytes(b"local checkout metadata")
+            (source / "sub").mkdir()
+            (source / "sub/.git").write_bytes(b"gitdir: elsewhere\n")
             self.initialize(target)
 
             result = self.run_script(
@@ -164,6 +168,9 @@ class ProjectIntegrationTests(unittest.TestCase):
             self.assertIn("project", result.stdout.lower())
             self.assertTrue((installed / "SKILL.md").is_file())
             self.assertTrue((installed / "reference.md").is_file())
+            self.assertFalse((installed / ".git").exists())
+            self.assertFalse((installed / "sub/.git").exists())
+            self.assertEqual(b"local checkout metadata", (source / ".git/config").read_bytes())
             manifest = json.loads(
                 (target / "docs/ai/capabilities.json").read_text(encoding="utf-8")
             )
@@ -288,6 +295,104 @@ class ProjectIntegrationTests(unittest.TestCase):
                     self.assertNotIn("Traceback", result.stderr)
                     self.assertEqual(before, path.read_bytes())
                     self.assertFalse((target / ".agents/skills/test-driven-development").exists())
+
+    def test_force_install_rejects_same_source_and_both_nested_directions(self) -> None:
+        for package, skill_id in (("superpowers", "systematic-debugging"), ("agent-skill-eval", "skill-eval")):
+            with self.subTest(skill=skill_id), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "project"
+                self.initialize(target)
+                destination = target / ".agents/skills" / skill_id
+                child = destination / "inner"
+                child.mkdir(parents=True)
+                for source in (destination, child, destination.parent):
+                    (source / "SKILL.md").write_bytes(source.name.encode())
+
+                def snapshot():
+                    return {p: p.read_bytes() for p in target.rglob("*") if p.is_file()}
+
+                before = snapshot()
+                for source in (destination, child, destination.parent):
+                    result = self.run_script(
+                        INSTALL_SCRIPT, "--target", str(target), "--id", package, "--skill", skill_id,
+                        "--source-dir", str(source), "--force", check=False)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("overlap", result.stderr)
+                    self.assertEqual(before, snapshot())
+
+    def test_force_install_preserves_previous_copy_after_copy_or_publish_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "project"
+            source = Path(tmp) / "source"
+            source.mkdir()
+            self.initialize(target)
+            (source / "SKILL.md").write_bytes(b"first")
+            self.run_script(INSTALL_SCRIPT, "--target", str(target), "--id", "superpowers",
+                            "--skill", "systematic-debugging", "--source-dir", str(source))
+            (source / "SKILL.md").write_bytes(b"second")
+            project = installer.find_integration(installer.read_json(installer.DEFAULT_CATALOG), "superpowers")
+            skill = installer.find_skill(project, "systematic-debugging")
+            root, manifest, lock = installer.ensure_project(target)
+            destination = root / ".agents/skills/systematic-debugging"
+            rename = Path.rename
+
+            def fail_publication(path, new):
+                if new == destination and (path / "SKILL.md").read_bytes() == b"second":
+                    raise OSError("publish failed")
+                return rename(path, new)
+
+            def snapshot():
+                return {p: p.read_bytes() for p in target.rglob("*") if p.is_file()}
+
+            before = snapshot()
+            for failure in (patch.object(shutil, "copytree", side_effect=OSError("copy failed")),
+                            patch.object(Path, "rename", fail_publication)):
+                with failure, self.assertRaisesRegex(OSError, "failed"):
+                    installer.install_skill(root, manifest, lock, project, skill, source_dir=source, force=True)
+                self.assertEqual(before, snapshot())
+                self.assertEqual(b"second", (source / "SKILL.md").read_bytes())
+                self.assertEqual({"project-memory", skill["id"]}, {p.name for p in destination.parent.iterdir()})
+
+    def test_failed_recovery_retains_a_complete_previous_installation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "source"
+            destination = root / "skills/sample"
+            source.mkdir()
+            destination.mkdir(parents=True)
+            (destination / "SKILL.md").write_bytes(b"original")
+            (source / "SKILL.md").write_bytes(b"replacement")
+            rename = Path.rename
+
+            def fail_renames_to_destination(path, new):
+                if new == destination:
+                    raise PermissionError("directory locked")
+                return rename(path, new)
+
+            with patch.object(Path, "rename", fail_renames_to_destination), self.assertRaises(ValueError) as error:
+                installer.stage_skill(root, source, destination, documents=False, force=True)
+            backup, = destination.parent.glob("*/previous")
+            self.assertIn(str(backup), str(error.exception))
+            self.assertEqual(b"original", (backup / "SKILL.md").read_bytes())
+
+    def test_installer_never_replaces_files_owned_by_a_nested_repository(self) -> None:
+        for boundary in ("docs", "docs/ai", ".agents/skills", ".agents/skills/systematic-debugging",
+                         ".agents/skills/systematic-debugging/examples", ".codex"):
+            with self.subTest(boundary=boundary), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "project"
+                source = Path(tmp) / "source"
+                source.mkdir()
+                (source / "SKILL.md").write_bytes(b"new")
+                self.initialize(target)
+                marker = target / boundary / ".git"
+                marker.parent.mkdir(parents=True, exist_ok=True)
+                marker.write_bytes(b"gitdir: elsewhere\n")
+                before = {p: p.read_bytes() for p in target.rglob("*") if p.is_file()}
+                args = (("--id", "context7", "--command", "npx") if boundary == ".codex" else
+                        ("--id", "superpowers", "--skill", "systematic-debugging", "--source-dir", str(source)))
+                refused = self.run_script(INSTALL_SCRIPT, "--target", str(target), *args, "--force", check=False)
+                self.assertNotEqual(0, refused.returncode)
+                self.assertNotIn("Traceback", refused.stderr)
+                self.assertEqual(before, {p: p.read_bytes() for p in target.rglob("*") if p.is_file()})
 
     def test_skill_install_does_not_overwrite_without_force(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

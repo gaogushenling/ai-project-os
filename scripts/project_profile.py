@@ -16,7 +16,8 @@ LIMITATIONS = [
     "Manifest reads stop at 1 MiB per file. Oversized dependency graphs are marked limited.",
     "Links are manifest evidence, not resolved installations. Name matches require verification.",
     "npm lock checks compare root declarations in adjacent package-lock.json v2/v3 only.",
-    "Capability hashes cover local files or managed blocks only. Runtime and upstream remain unchecked.",
+    "Capability hashes cover installed skills and managed MCP blocks. Local MCP artifact locks are metadata only.",
+    "Runtime and upstream remain unchecked.",
 ]
 
 
@@ -140,6 +141,8 @@ def render(report):
     health = report["health"]
     print(f'{health["declarations"]} declared collections/servers | {health["locks"]} locks | '
           f'{health["skill_hashes_matched"]} skill and {health["mcp_hashes_matched"]} MCP hashes matched')
+    if health["mcp_local_artifact_locks"]:
+        print(f'{health["mcp_local_artifact_locks"]} local MCP artifact locks (metadata only)')
     for issue in report["issues"]:
         print(f'! {issue["code"]} [{issue["id"]}] {issue["message"]}')
     for row in report["recommendations"]:

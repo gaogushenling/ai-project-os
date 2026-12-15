@@ -4,9 +4,11 @@
 
 **新しいセッションで、前回の続きから。** プロジェクトのルール、テストコマンド、引き継ぎの根拠を Git に残します。次の開発者や AI は、どこまで完了し、何を確認すべきかを元の記録からたどれます。
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 標準ライブラリのみ · [Apache-2.0](./LICENSE)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE)
 
 [導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md) · [引き継ぎ仕様 v1](./docs/protocol_ja.md) · [実際のプロジェクトでの検証](./examples/history/README_ja.md)
+
+[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · v1.3.0
 
 ## オフラインで引き継ぎを試す
 

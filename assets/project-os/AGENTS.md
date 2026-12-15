@@ -1,6 +1,8 @@
 # AI collaboration
 
-<!-- AI Project OS 1.0.0 -->
+<!-- AI Project OS 1.3.0 -->
+
+Use `focus` for optional evidence ranges. Keep all required reads and gates. Check repository ownership before editing nested projects and verify memory findings against their sources.
 
 This project or workspace uses one small collaboration layer. Its root is the directory containing this file and `docs/ai/project.json`; memory and route paths are relative to this root, even when the shell is in a child repository.
 

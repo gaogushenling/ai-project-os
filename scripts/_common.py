@@ -13,7 +13,7 @@ import re
 import stat
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.3.0"
 
 REQUIRED_ROUTE_GATES = {
     "develop": {
@@ -71,6 +71,25 @@ def plain_target(root: Path, relative: Path) -> Path:
     return path
 
 
+def require_owned(root: Path, path: Path) -> Path:
+    """Check an absolute file destination without crossing a nested Git boundary."""
+    if not root.is_absolute() or not path.is_absolute():
+        raise ValueError("Expected an absolute project root and destination")
+    relative = path.relative_to(root)
+    if not relative.parts or any(part.casefold() == ".git" for part in relative.parts):
+        raise ValueError("Expected a project file outside Git metadata")
+    plain_target(root, relative)
+    parent = root
+    for part in relative.parts[:-1]:
+        parent /= part
+        try:
+            (parent / ".git").lstat()
+        except FileNotFoundError:
+            continue
+        raise ValueError(f"Cannot write into a nested repository: {relative}")
+    return path
+
+
 def skill_selection(entry: dict) -> dict[str, str]:
     """Index a skill collection by ID without collapsing duplicate entries."""
     skills = entry.get("selected_skills", [])
@@ -94,23 +113,89 @@ def is_bytecode_cache(path: Path) -> bool:
     return path.parent.name == "__pycache__" and path.suffix == ".pyc" and path.is_file()
 
 
+def skill_files(path: Path) -> list[Path]:
+    """Enumerate without following links or silently skipping unreadable directories."""
+    files, pending = [], [path]
+    while pending:
+        item = pending.pop()
+        info = item.lstat()
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"Linked skill entry: {item.name}")
+        if stat.S_ISDIR(info.st_mode):
+            pending.extend(item.iterdir())
+        elif item != path and stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+            files.append(item)
+        else:
+            raise ValueError(f"Expected plain skill content: {item.name}")
+    return sorted(files)
+
+
+def _update_file(digest, relative: bytes, content: bytes) -> None:
+    for value in (relative, content):
+        digest.update(len(value).to_bytes(8, "big"))
+        digest.update(value)
+
+
 def tree_hash(path: Path, *, include_bytecode: bool = False) -> str:
-    """Deterministic SHA-256 over a directory's file paths and contents."""
+    """Preserve the v1.0 raw bytes and native Path ordering."""
     digest = hashlib.sha256()
-    files = sorted(item for item in path.rglob("*") if item.is_file())
-    for item in files:
-        if not include_bytecode and is_bytecode_cache(item):
-            continue
-        relative = item.relative_to(path).as_posix().encode("utf-8")
-        digest.update(len(relative).to_bytes(8, "big"))
-        digest.update(relative)
-        content = item.read_bytes()
-        digest.update(len(content).to_bytes(8, "big"))
-        digest.update(content)
+    for item in skill_files(path):
+        if include_bytecode or not is_bytecode_cache(item):
+            _update_file(digest, item.relative_to(path).as_posix().encode(), item.read_bytes())
     return digest.hexdigest()
 
 
-def matches_tree_hash(path: Path, expected: str) -> bool:
+_TEXT_SUFFIXES = {
+    ".md", ".txt", ".rst", ".csv", ".json", ".yaml", ".yml", ".toml", ".dot",
+    ".py", ".sh", ".ps1", ".js", ".mjs", ".ts", ".html", ".css", ".svg",
+}
+
+
+def _portable_bytes(item: Path, content: bytes) -> bytes:
+    """Only collapse CRLF in recognized UTF-8 text. Preserve lone CR and binary bytes."""
+    if item.suffix and item.suffix.lower() not in _TEXT_SUFFIXES:
+        return content
+    if b"\r\n" not in content:
+        return content
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        return content
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]|\r(?!\n)", text):
+        return content
+    return content.replace(b"\r\n", b"\n")
+
+
+def portable_tree_hash(path: Path, expected: str, *, check_raw: bool = True) -> str:
+    """Bind a path-sorted portable digest to an exact v1.0 lock, in one read per file."""
+    if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
+        raise ValueError("Expected a raw SHA-256 lock")
+    raw = hashlib.sha256()
+    leaves = []
+    for item in skill_files(path):
+        if is_bytecode_cache(item):
+            continue
+        relative = item.relative_to(path).as_posix().encode()
+        content = item.read_bytes()
+        if check_raw:
+            _update_file(raw, relative, content)
+        leaf = hashlib.sha256()
+        _update_file(leaf, relative, _portable_bytes(item, content))
+        leaves.append((relative, leaf.digest()))
+    if check_raw and raw.hexdigest() != expected:
+        raise ValueError(f"Raw skill hash mismatch for {path.name}. Migrate from the original verified checkout.")
+    # Native Path ordering varies with the OS. Always order leaves by UTF-8 path bytes.
+    digest = hashlib.sha256(b"ai-project-os/skill/utf8-lf/v1\0" + bytes.fromhex(expected))
+    for _, leaf_hash in sorted(leaves):
+        digest.update(leaf_hash)
+    return digest.hexdigest()
+
+
+def matches_tree_hash(path: Path, expected: str, *, lock: dict | None = None) -> bool:
+    if lock is not None and "portable_sha256" in lock:
+        if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
+            return False
+        return portable_tree_hash(path, expected, check_raw=False) == lock["portable_sha256"]
     if tree_hash(path) == expected:
         return True
     # A pre-upgrade lock may include bytecode. Only an exact legacy match is safe.

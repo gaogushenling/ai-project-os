@@ -4,9 +4,11 @@
 
 **换个会话，继续上次的工作。** 把项目规则、验证命令和交接证据留在仓库里。下一位开发者或 AI 可以追到原始记录，知道该从哪里开始、还差什么。
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 只用标准库 · [Apache-2.0](./LICENSE)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE)
 
 [接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
+
+[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · v1.3.0
 
 ## 先试一次离线交接
 

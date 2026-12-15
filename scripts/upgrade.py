@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview, apply or roll back a three-way upgrade of the two protocol files."""
+"""Preview, apply or roll back template upgrades or additive links for two native entries."""
 
 from __future__ import annotations
 
@@ -25,9 +25,65 @@ from bridge import CODEX_BLOCK, has_managed_block  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
 BASE = "be6078b"
-PREVIOUS = ("0.2.0", "0.3.0")
+PREVIOUS = ("0.2.0", "0.3.0", "1.0.0")
 PROTOCOLS = ("AGENTS.md", ".agents/skills/project-memory/SKILL.md")
 HISTORY = ".agents/local/upgrades"
+
+NATIVE_PREFIX = "<!-- ai-project-os:native"
+# Version the small pointer contract separately from full template releases.
+NATIVE_NOTES = {
+    "zh": (
+        "按项目原有规则读取 `.agents/skills/project-memory/SKILL.md`，保留所有必读材料、验收门禁和授权边界。",
+        "从协作层根目录按 `docs/ai/routes.json` 选择任务路由。`focus` 仅辅助定位材料。"
+        "跨仓前确认归属，复用记忆和交接结论前核对原始证据。",
+    ),
+    "en": (
+        "Read `.agents/skills/project-memory/SKILL.md` under local rules. Keep all required reads, checks and permissions.",
+        "Match `docs/ai/routes.json` at the collaboration root. Use `focus` only to locate evidence. "
+        "Check repository ownership and verify memory and handoffs against their sources before reuse.",
+    ),
+    "ja": (
+        "プロジェクトの規則に従って `.agents/skills/project-memory/SKILL.md` を読み、必読資料、検証条件、権限の範囲を守ります。",
+        "共同作業ルートの `docs/ai/routes.json` でルートを選びます。`focus` は資料の検索だけに使います。"
+        "リポジトリの管理範囲を確認し、メモリや引き継ぎを再利用する前に元の証拠と照合します。",
+    ),
+    "ru": (
+        "Прочитайте `.agents/skills/project-memory/SKILL.md` по правилам проекта. "
+        "Соблюдайте требования к чтению, проверкам и полномочиям.",
+        "Выберите маршрут в `docs/ai/routes.json` от корня совместной работы. Используйте `focus` только для поиска. "
+        "Уточните границы репозиториев и сверьте память и записи о передаче задач с первоисточниками.",
+    ),
+}
+
+
+def native_block(note: str) -> str:
+    return f"{NATIVE_PREFIX}:v1:begin -->\n{note}\n{NATIVE_PREFIX}:v1:end -->"
+
+
+def native_plan(files: dict[str, bytes], lang: str | None) -> dict[str, tuple[bytes, bytes]]:
+    """Append to two project-owned entries once. Never infer a template baseline."""
+    existing = any(NATIVE_PREFIX.encode() in data for data in files.values())
+    languages = {lang} if lang else set(NATIVE_NOTES)
+    changes = {}
+    for index, name in enumerate(PROTOCOLS):
+        before = files[name]
+        text = before.decode("utf-8-sig")
+        normalized = text.replace("\r\n", "\n")
+        if marker(normalized) or not normalized.strip() or "\0" in normalized:
+            raise ValueError(f"{name}: --native requires two nonempty, unversioned project-owned entries")
+        if name == "AGENTS.md":
+            has_managed_block(normalized, CODEX_BLOCK, name)  # Refuse broken bridge pointers.
+        if existing:
+            languages = {key for key in languages
+                         if f"\n{native_block(NATIVE_NOTES[key][index])}\n" in f"\n{normalized}\n"}
+            if normalized.count(NATIVE_PREFIX) != 2 or not languages:
+                raise ValueError(f"{name}: review incomplete, modified or mismatched native blocks")
+            continue
+        newline = "\r\n" if "\r\n" in text else "\n"
+        padding = "\n" if text.endswith("\n") else "\n\n"
+        suffix = padding + native_block(NATIVE_NOTES[lang or "zh"][index]) + "\n"
+        changes[name] = before, before + suffix.replace("\n", newline).encode("utf-8")
+    return changes
 
 
 def merge(base: str, local: str, incoming: str) -> str:
@@ -60,8 +116,8 @@ def merge(base: str, local: str, incoming: str) -> str:
     return bom + "".join(result)
 
 
-def safe(root: Path, name: str) -> Path:
-    """Reject links and Windows reparse points anywhere below the selected root."""
+def safe(root: Path, name: str, *, selecting_root: bool = False) -> Path:
+    """Reject links, reparse points and nested Git roots on protocol and backup paths."""
     path = root
     for part in Path(name).parts:
         path /= part
@@ -73,6 +129,8 @@ def safe(root: Path, name: str) -> Path:
             raise ValueError(f"Refusing linked path: {path}")
         if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode) and info.st_nlink == 1):
             raise ValueError(f"Expected a single regular file or directory: {path}")
+        if not selecting_root and stat.S_ISDIR(info.st_mode) and os.path.lexists(path / ".git"):
+            raise ValueError(f"Refusing to cross a nested Git boundary: {path}")
     return path
 
 
@@ -98,11 +156,16 @@ def marker(text: str) -> str | None:
     return match[1]
 
 
-def plan(root: Path, from_version: str | None) -> dict[str, tuple[bytes, bytes]]:
+def plan(root: Path, from_version: str | None, native: bool = False,
+         lang: str | None = None) -> dict[str, tuple[bytes, bytes]]:
+    files = {name: safe(root, name).read_bytes() for name in PROTOCOLS}
+    if native or any(NATIVE_PREFIX.encode() in data for data in files.values()):
+        if from_version:
+            raise ValueError("Native entries have no template baseline")
+        return native_plan(files, lang)
     changes = {}
     conflicts = []
-    for name in PROTOCOLS:
-        before = safe(root, name).read_bytes()
+    for name, before in files.items():
         local = before.decode("utf-8")
         normalized = local.removeprefix("\ufeff").replace("\r\n", "\n")
         try:
@@ -116,7 +179,8 @@ def plan(root: Path, from_version: str | None) -> dict[str, tuple[bytes, bytes]]
             origin = version or BASE
             base = (ROOT / "assets/baselines" / origin / (Path(name).name + ".txt")).read_text(encoding="utf-8")
             if not version and base not in normalized and from_version != BASE:
-                raise ValueError(f"unknown baseline. Verify its origin before using --from-version {BASE}")
+                raise ValueError(f"unknown baseline. Verify its origin before using --from-version {BASE}. "
+                                 "For two project-owned entries preview --native --dry-run --diff.")
             incoming = (ROOT / "assets/project-os" / name).read_text(encoding="utf-8")
             merged = merge(base, local, incoming)
             if marker(merged.removeprefix("\ufeff").replace("\r\n", "\n")) != VERSION:
@@ -154,6 +218,8 @@ def require_ignored_backup(backup: Path) -> None:
 
 
 def origins(changes: dict[str, tuple[bytes, bytes]]) -> str:
+    if any(NATIVE_PREFIX.encode() in new for _, new in changes.values()):
+        return "native"
     versions = {marker(old.decode("utf-8-sig").replace("\r\n", "\n")) or BASE
                 for old, _ in changes.values()}
     return " + ".join(sorted(versions)) or VERSION
@@ -243,17 +309,29 @@ def write_checked(root: Path, changes: dict[str, tuple[bytes, bytes]]) -> None:
 
 
 def run(target: Path, *, apply: bool = False, rollback: str | None = None,
-        from_version: str | None = None, dry_run: bool = False, diff: bool = False) -> None:
+        from_version: str | None = None, dry_run: bool = False, diff: bool = False,
+        native: bool = False, lang: str | None = None) -> None:
+    if native and (rollback is not None or from_version):
+        raise ValueError("--native cannot be combined with --rollback or --from-version")
+    if lang is not None and (not native or lang not in NATIVE_NOTES):
+        raise ValueError("Choose --lang with --native only")
     preview = dry_run or not (apply or rollback is not None)
     if diff and not preview:
         raise ValueError("--diff requires a preview. Add --dry-run and omit --apply.")
     target = target.absolute()
-    root = safe(target.parent, target.name).resolve(strict=True)
+    root = safe(target.parent, target.name, selecting_root=True).resolve(strict=True)
     for name in (*PROTOCOLS, HISTORY, ".gitignore"):
         safe(root, name)
     check(root)
-    changes = restore_plan(root, rollback) if rollback is not None else plan(root, from_version)
-    action = f"rollback {rollback}" if rollback else f"upgrade {origins(changes)} -> {VERSION}"
+    changes = restore_plan(root, rollback) if rollback is not None else plan(root, from_version, native, lang)
+    if rollback:
+        action = f"rollback {rollback}"
+    elif not changes:
+        action = "upgrade check (no protocol changes)"
+    elif origins(changes) == "native":
+        action = f"add native links (kit {VERSION})"
+    else:
+        action = f"upgrade {origins(changes)} -> {VERSION}"
     print(("DRY RUN " if preview else "") + action)
     for name in PROTOCOLS:
         print("change" if name in changes else "preserve", name)
@@ -283,6 +361,9 @@ def main() -> int:
     modes.add_argument("--apply", action="store_true", help="Apply an upgrade after checking both files")
     modes.add_argument("--rollback", metavar="ID", help="Restore an upgrade by ID unless --dry-run")
     parser.add_argument("--from-version", choices=[BASE], help="Confirmed origin for customized protocol files")
+    parser.add_argument("--native", action="store_true",
+                        help="Append managed links to two unversioned, project-owned entries")
+    parser.add_argument("--lang", choices=NATIVE_NOTES, help="Language for new --native links (default: zh)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")

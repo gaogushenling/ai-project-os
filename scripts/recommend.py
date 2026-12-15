@@ -19,7 +19,7 @@ import detect
 from _common import matches_tree_hash, plain_target, skill_selection
 from install_project_integration import combined_skill_hash
 from list_recommended_integrations import load_catalog
-from validate_project_os import mcp_managed_block
+from validate_project_os import local_mcp_issue, mcp_managed_block
 
 DATABASES = {
     "postgresql": {"pg", "postgres", "postgresql", "psycopg", "psycopg2", "psycopg2-binary", "asyncpg"},
@@ -218,7 +218,7 @@ def valid_digest(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def skill_matches(root, relative, expected, *, folder=".agents/skills", skill_id=None):
+def skill_matches(root, relative, expected, *, folder=".agents/skills", skill_id=None, lock=None):
     """Only inspect a direct skill installation in the configured folder."""
     path = relative_path(relative)
     if path.parent != relative_path(folder) or (skill_id is not None and path.name != skill_id):
@@ -238,12 +238,12 @@ def skill_matches(root, relative, expected, *, folder=".agents/skills", skill_id
                 size += plain_target(root, child.relative_to(root)).stat().st_size
             if count > 4096 or size > 32 * detect.MAX_BYTES:
                 raise ValueError("Skill inspection limit")
-    return matches_tree_hash(marker.parent, expected)
+    return matches_tree_hash(marker.parent, expected, lock=lock)
 
 
 def inventory(root, projects, choices, groups):
     issues, present = [], set()
-    health = {"skill_hashes_matched": 0, "mcp_hashes_matched": 0,
+    health = {"skill_hashes_matched": 0, "mcp_hashes_matched": 0, "mcp_local_artifact_locks": 0,
               "upstream": "unchecked", "runtime": "unchecked"}
 
     def warn(code, key, message):
@@ -328,7 +328,10 @@ def inventory(root, projects, choices, groups):
         entry, saved = entries.get(key, {}), locks.get(key, {})
         project = projects.get(key)
         check_versions(key, entry, saved)
-        if project and (entry or saved).get("type") != project["type"]:
+        kind = (entry or saved).get("type")
+        # The catalog describes a server. A project may pin a local release artifact
+        # instead of managing its client configuration through the installer.
+        if project and kind != project["type"] and not (kind == "mcp-local" and project["type"] == "mcp-server"):
             warn("invalid-data", key, "Declared type disagrees with the bundled catalog.")
         if not aligned(key):
             warn("lock-drift", key, "Manifest and lock disagree. Review both before installation.")
@@ -345,19 +348,27 @@ def inventory(root, projects, choices, groups):
         if isinstance(state, dict) and state.get("enabled") is False:
             warn("disabled", key, "Already declared but disabled. Review before enabling.")
         try:
-            if (entry or saved).get("type") == "skill-project":
+            if kind == "skill-project":
                 current, pinned = (skill_selection(row) if row else {} for row in (entry, saved))
                 present.update(current.keys() | pinned.keys())
                 if current != pinned:
                     warn("lock-drift", key, "Selected skills or installation paths differ.")
-                for sid in sorted(current.keys() | pinned.keys()):
-                    source = choices[sid][1]["source_url"] if sid in choices and choices[sid][0] == key else None
-                    if project and (not source or any(s.get("source_url", source) != source
-                                                      for doc in (entry, saved)
-                                                      for s in doc.get("selected_skills", []) if s["id"] == sid)):
-                        warn("source-migration", key, "Check selected skill locations against this catalog project.")
                 selected = saved.get("selected_skills", [])
                 declared = {s["id"]: s for s in entry.get("selected_skills", [])}
+                locked = {s["id"]: s for s in selected}
+                for sid in sorted(current.keys() | pinned.keys()):
+                    sources = [row["source_url"] for row in (declared.get(sid, {}), locked.get(sid, {}))
+                               if "source_url" in row]
+                    if len(sources) == 2 and sources[0] != sources[1]:
+                        warn("lock-drift", key, "Selected skill source differs from the lock.")
+                    if not project:
+                        continue
+                    if sid not in choices:
+                        warn("catalog-unlisted", key, "A selected skill is outside this catalog. Review its source manually.")
+                        continue
+                    owner, candidate = choices[sid]
+                    if owner != key or any(source != candidate["source_url"] for source in sources):
+                        warn("source-migration", key, "Check selected skill locations against this catalog project.")
                 revisions = {s["revision"] for s in selected if isinstance(s.get("revision"), str)}
                 if len(revisions) > 1:
                     warn("mixed-revisions", key, "Skills in this collection have different source revisions.")
@@ -367,19 +378,31 @@ def inventory(root, projects, choices, groups):
                         warn("version-drift", key, "Collection and selected skill revision metadata disagree.")
                 if not aligned(key) or current != pinned:
                     continue
-                if "content_sha256" in saved and (
+                portable = any("portable_sha256" in s for s in selected)
+                if ("content_sha256" in saved or portable) and (
                         not all(valid_digest(s.get("content_sha256")) for s in selected)
-                        or combined_skill_hash(selected) != saved["content_sha256"]):
+                        or combined_skill_hash(selected) != saved.get("content_sha256")):
                     warn("hash-drift", key, "The collection hash disagrees with the selected skill hashes.")
                     continue
                 for skill in selected:
                     sid, relative = skill["id"], skill["installed_path"]
                     check_versions(sid, declared.get(sid, {}), skill)
-                    if skill_matches(root, relative, skill.get("content_sha256"), folder=folder, skill_id=sid):
+                    if skill_matches(root, relative, skill.get("content_sha256"),
+                                     folder=folder, skill_id=sid, lock=skill):
                         health["skill_hashes_matched"] += 1
                     else:
                         warn("hash-drift", sid, "Check the installed skill and its locked content hash.")
-            elif (entry or saved).get("type") == "mcp-server" or key in choices:
+            elif kind == "mcp-local":
+                present.add(key)
+                if not aligned(key):
+                    continue
+                issue = local_mcp_issue(entry, saved)
+                if issue:
+                    warn(issue[0], key, issue[1])
+                else:
+                    # No artifact bytes or executables are accessed during inventory.
+                    health["mcp_local_artifact_locks"] += 1
+            elif kind == "mcp-server" or key in choices:
                 present.add(key)
                 if any(row.get("config_path", config) != config for row in (entry, saved)):
                     warn("lock-drift", key, "MCP configuration paths differ.")

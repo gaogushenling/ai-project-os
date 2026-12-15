@@ -25,7 +25,10 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import CLI_SECRET_PATTERNS, is_bytecode_cache, matches_tree_hash, skill_selection, tree_hash  # noqa: E402
+from _common import (  # noqa: E402
+    CLI_SECRET_PATTERNS, is_bytecode_cache, matches_tree_hash, plain_target, require_owned, skill_files,
+    skill_selection, tree_hash,
+)
 
 
 def read_json(path: Path) -> dict:
@@ -61,8 +64,8 @@ def find_skill(project: dict, skill_id: str) -> dict:
 
 def ensure_project(target: Path) -> tuple[Path, dict, dict]:
     root = target.resolve()
-    manifest_file = root / MANIFEST_PATH
-    lock_file = root / LOCK_PATH
+    manifest_file = require_owned(root, root / MANIFEST_PATH)
+    lock_file = require_owned(root, root / LOCK_PATH)
     if not manifest_file.is_file() or not lock_file.is_file():
         raise ValueError("Target is not initialized; run init_project_os.py first")
     manifest = read_json(manifest_file)
@@ -207,8 +210,9 @@ def copy_root_documents(source: Path, target: Path, *, root: bool = True) -> Non
             shutil.copy2(path, target / path.name)
 
 
-def ignored_bytecode(directory: str, names: list[str]) -> set[str]:
-    return {name for name in names if is_bytecode_cache(Path(directory) / name)}
+def ignored_skill_inputs(directory: str, names: list[str]) -> set[str]:
+    """Do not import Git metadata or turn the installation into a nested checkout."""
+    return {name for name in names if name.casefold() == ".git" or is_bytecode_cache(Path(directory) / name)}
 
 
 def combined_skill_hash(selected: list[dict]) -> str:
@@ -218,6 +222,66 @@ def combined_skill_hash(selected: list[dict]) -> str:
         digest.update(item["id"].encode("utf-8"))
         digest.update(content_hash.encode("ascii"))
     return digest.hexdigest()
+
+
+def check_skill_replacement(destination: Path) -> None:
+    """A forced replacement must not remove a repository inside the old package."""
+    pending = [destination]
+    while pending:
+        for item in pending.pop().iterdir():
+            if item.name.casefold() == ".git":
+                raise ValueError("Cannot replace a skill containing a nested repository")
+            info = item.lstat()
+            if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                raise ValueError("Review linked entries before replacing this skill")
+            if stat.S_ISDIR(info.st_mode):
+                pending.append(item)
+
+
+def stage_skill(root: Path, source: Path, destination: Path, *, documents: bool, force: bool) -> str:
+    """Prepare and hash a complete sibling tree before moving an existing install."""
+    # Compare filesystem identities to also catch aliases on case-insensitive volumes.
+    if (any(p.exists() and source.samefile(p) for p in (destination, *destination.parents))
+            or destination.exists() and any(destination.samefile(p) for p in source.parents)):
+        raise ValueError("Skill source and destination must not overlap")
+    if not (source / "SKILL.md").is_file():
+        raise ValueError("Selected skill source does not contain SKILL.md")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(dir=destination.parent))
+    staged, previous = work / "skill", work / "previous"
+    published = False
+    try:
+        if documents:
+            copy_root_documents(source, staged)
+        else:
+            skill_files(source)
+            shutil.copytree(source, staged, ignore=ignored_skill_inputs)
+        if not (staged / "SKILL.md").is_file():
+            raise ValueError("Selected skill source does not contain SKILL.md")
+        content_hash = tree_hash(staged)
+        require_owned(root, destination / "SKILL.md")
+        if destination.exists():
+            if not force:
+                raise ValueError("Skill appeared during installation")
+            check_skill_replacement(destination)
+            destination.rename(previous)
+        try:
+            staged.rename(destination)
+            published = True
+        except BaseException:
+            if previous.exists():
+                try:
+                    if destination.exists() or destination.is_symlink():
+                        raise FileExistsError("Skill changed during installation")
+                    previous.rename(destination)
+                except OSError as error:
+                    raise ValueError(f"Recover the previous skill manually from {previous}") from error
+            raise
+        return content_hash
+    finally:
+        # Never clean up the only copy when both publication and restoration fail.
+        if published or not previous.exists():
+            shutil.rmtree(work)
 
 
 def install_skill(
@@ -231,7 +295,7 @@ def install_skill(
     force: bool,
 ) -> None:
     skill_directory = project_relative_path(root, manifest["skill_directory"], "skill_directory")
-    destination = root / skill_directory / skill["id"]
+    destination = require_owned(root, root / skill_directory / skill["id"] / "SKILL.md").parent
     if destination.exists() and not force:
         raise ValueError(f"Skill already exists; use --force to replace it: {destination}")
 
@@ -249,27 +313,13 @@ def install_skill(
         sibling.setdefault("revision", existing_lock.get("revision", "unknown"))
         relative = project_relative_path(root, sibling["installed_path"], "installed_path")
         expected = sibling.get("content_sha256")
-        if not expected or not (root / relative).is_dir() or not matches_tree_hash(root / relative, expected):
+        marker = plain_target(root, relative / "SKILL.md")
+        if not expected or not marker.is_file() or not matches_tree_hash(marker.parent, expected, lock=sibling):
             raise ValueError(f"Cannot verify locked skill {relative}. Review its files before installing another skill.")
 
     with resolved_skill_source(project, skill, source_dir) as (source, revision):
-        if not (source / "SKILL.md").is_file():
-            raise ValueError("Selected skill source does not contain SKILL.md")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        if "/blob/" in skill.get("source_url", "") and github_skill_location(project, skill)[1] == ".":
-            # Finish checking and copying the entire package before replacing a valid install.
-            with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
-                staged = Path(tmp) / "skill"
-                copy_root_documents(source, staged)
-                if not (staged / "SKILL.md").is_file():
-                    raise ValueError("Selected skill source does not contain SKILL.md")
-                if destination.exists():
-                    shutil.rmtree(destination)
-                staged.rename(destination)
-        else:
-            if destination.exists():
-                shutil.rmtree(destination)
-            shutil.copytree(source, destination, ignore=ignored_bytecode)
+        documents = "/blob/" in skill.get("source_url", "") and github_skill_location(project, skill)[1] == "."
+        content_hash = stage_skill(root, source, destination, documents=documents, force=force)
 
     # Some repositories distribute individual skills under their own licenses.
     selection = {
@@ -300,7 +350,7 @@ def install_skill(
         {
             **selection,
             "revision": revision,
-            "content_sha256": tree_hash(destination),
+            "content_sha256": content_hash,
         },
     )
     lock_entry = base_lock_entry(project)
@@ -417,7 +467,7 @@ def configure_mcp(
         enabled=enabled,
     )
     mcp_config = project_relative_path(root, manifest["mcp_config"], "mcp_config")
-    config_path = root / mcp_config
+    config_path = require_owned(root, root / mcp_config)
     existing = config_path.read_text(encoding="utf-8") if config_path.is_file() else ""
     updated = replace_managed_block(existing, integration["id"], block, force=force)
     config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -516,8 +566,10 @@ def main() -> int:
             )
             state = "enabled" if args.enable else "disabled"
             outcome = f"Configured project MCP: {integration['id']} ({state})"
-        write_json(root / MANIFEST_PATH, manifest)
-        write_json(root / LOCK_PATH, lock)
+        manifest_path = require_owned(root, root / MANIFEST_PATH)
+        lock_path = require_owned(root, root / LOCK_PATH)
+        write_json(manifest_path, manifest)
+        write_json(lock_path, lock)
     except (OSError, ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

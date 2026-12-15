@@ -96,7 +96,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=Path("."))
     parser.add_argument("--format", choices=("text", "json"), default="text")
-    parser.add_argument("--deep", action="store_true", help="Include local memory, tool and context checks")
+    parser.add_argument("--deep", action="store_true", help="Check relay routes, local memory, tools and context")
     parser.add_argument("--task", help="Check the latest handoff for this exact task ID")
     parser.add_argument("--budget", type=int, help="Estimated context tokens per reading batch")
     parser.add_argument("--html", type=Path, help="Create a new standalone local .html report")
@@ -109,7 +109,16 @@ def main() -> int:
     root = args.target.resolve()
     report = inspect_project(root)
     if args.deep or args.task or args.budget or args.html:
-        from _report import attention, insights, render
+        from _report import attention, insights, relay_contract, relay_details, render
+        relay = relay_contract(root)
+        report["checks"]["relay"] = relay
+        if relay["status"] != "passed":
+            report["status"] = "partial"
+            missing = relay_details(relay)
+            advice = ("Restore required gates in docs/ai/routes.json. " + missing + "." if missing else
+                      "Check docs/ai/routes.json for invalid gates, linked or private paths and inputs over 32 MiB.")
+            report["actions"].append(advice + " Compare with assets/project-os/docs/ai/routes.json, "
+                                     "keep local rules and rerun doctor --deep.")
         extra = insights(root, args.task, args.budget or 4096)
         report["insights"] = extra
         report["review"] = attention(extra)
