@@ -8,7 +8,7 @@
 
 [接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
 
-[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · v1.4.0
+[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v2.0.0
 
 ## 先试一次离线交接
 
@@ -44,6 +44,16 @@ python scripts/aios.py benchmark --html cart.html
 </details>
 
 在临时项目中生成一份可直接解析的交接包，运行 `python scripts/aios.py demo --packet`。接手时用 `relay` 同时查看上次检查、决策依据、失败尝试、下一步和当前项目的检查要求。
+
+## 用两期证据复盘
+
+从已记录的结果找出值得复验的环节。先选一项问题，补充能暴露该问题的测试，再用下一期同口径的结果核对变化。
+
+```sh
+python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html --lang zh
+```
+
+[项目复盘与持续改进](./docs/review.md)
 
 ## 在你的项目中使用
 

@@ -13,6 +13,10 @@ The default preview lists file operations. Add `--diff` to `--dry-run` for a lin
 
 Omitting the action also previews. Preview creates no files. The upgrade covers only `AGENTS.md` and `.agents/skills/project-memory/SKILL.md`. It leaves facts, routes, memory, logs, installed capabilities, locks and ignore rules intact. Review new routes separately. Check the final diff and record the two reviewed files in the owning repository if appropriate. The only Git operation is a local, read-only ignore check before saving a backup.
 
+## Upgrade from 1.4 to 2.0
+
+Version 2.0 keeps Relay v1, v1 observations and existing `ai-project-os:native:v1` pointers. Projects using these pointers need no entry rewrite. To undo consecutive upgrades from 1.3 to 1.4 and then 2.0, first use the 2.0 backup ID to restore 1.4, then use the previous ID to restore 1.3. Preview each rollback and review local differences first.
+
 ## Connect two project-owned entries
 
 Use `--native` when the project maintains both `AGENTS.md` and `.agents/skills/project-memory/SKILL.md` without template version markers. Both files must be nonempty and the layer must pass ordinary validation. Check local version references and required checks at the collaboration root. Review the first command’s diff before running the second.
@@ -32,8 +36,8 @@ For a multi-repository workspace, run once at the chosen collaboration root. Nes
 
 The tool identifies the version of each file separately. Use the preview above to check which files show `change` or `preserve`. Avoid editing markers to bypass the merge or using `init --force` to overwrite customized instructions.
 
-- A single `<!-- AI Project OS 0.2.0 -->`, `<!-- AI Project OS 0.3.0 -->`, `<!-- AI Project OS 1.0.0 -->` or `<!-- AI Project OS 1.3.0 -->` marker selects the corresponding bundled template for a three-way merge with the local file and the `1.4.0` template. The files can come from different versions. Omit `--from-version`.
-- A single `<!-- AI Project OS 1.4.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, incomplete, conflicting or unsupported markers in either file stop the entire upgrade.
+- A single `<!-- AI Project OS 0.2.0 -->`, `<!-- AI Project OS 0.3.0 -->`, `<!-- AI Project OS 1.0.0 -->`, `<!-- AI Project OS 1.3.0 -->` or `<!-- AI Project OS 1.4.0 -->` marker selects the corresponding bundled template for a three-way merge with the local file and the `2.0.0` template. The files can come from different versions. Omit `--from-version`.
+- A single `<!-- AI Project OS 2.0.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, incomplete, conflicting or unsupported markers in either file stop the entire upgrade.
 - If a project-owned `AGENTS.md` has no version marker and retains the exact pointer added by `bridge --tool codex`, the upgrade preserves the entire file and merges only the project memory skill. Review edited pointers manually.
 - Unmarked files from `be6078b` are still supported. The tool recognizes the full original template even with a local header or footer. For edits inside that template, check Git history first. Only after confirming that origin, add `--from-version be6078b` to both preview and apply commands. Compare other origins manually.
 

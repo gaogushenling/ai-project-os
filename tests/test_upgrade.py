@@ -224,6 +224,10 @@ class UpgradeTests(unittest.TestCase):
                 "9e50cddecad8085d7010ff1d1b4e083c05cbe49076bcd20aec53f36f254e56ed",
                 "9f1e39e87002f2a02e315a1d81db988131473af1485251fd4b76d8cf7cea7d25",
             ),
+            "1.4.0": (  # 2dc69c0
+                "c156a0712245748a0535a9298fa7ab71ca42b36da3502e5eccbff9e94feeb68b",
+                "02253f382d00e3b5b03cb8cae3d66a1779eb3aa8207594f6a44049064b93cf23",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():
@@ -295,6 +299,39 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(after, self.files())
         self.cli("--rollback", backup.stem)
         self.assertEqual(before, self.files())
+
+    def test_140_upgrade_and_reverse_two_steps_without_losing_observations(self):
+        # Reproduce the published 1.4.0 backup layout. A 2.x kit must still be
+        # able to undo the earlier migration after reverting its own changes.
+        prior = {"base": "1.3.0", "version": "1.4.0", "created_at": "2026-01-01T00:00:00Z", "files": {}}
+        self.history.mkdir(parents=True)
+        appended = b"\nKeep project acceptance rules\n"
+        for name in (ENTRY, MEMORY):
+            old = self.baseline("1.3.0", name) + appended
+            updated = self.baseline("1.4.0", name) + appended
+            (self.root / name).write_bytes(updated)
+            prior["files"][name] = {"original": old.decode(), "after_sha256": hashlib.sha256(updated).hexdigest()}
+        raw = json.dumps(prior, ensure_ascii=False, indent=2).encode()
+        first = self.history / (hashlib.sha256(raw).hexdigest() + ".json")
+        first.write_bytes(raw)
+        before = self.files()
+        self.assertIn(f"1.4.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertEqual(before, self.files())
+        self.cli("--apply")
+        self.assertEqual({**before, **{k: v + appended for k, v in self.current.items()}}, self.files())
+        second, = set(self.history.glob("*.json")) - {first}
+        self.assertEqual("1.4.0", json.loads(second.read_bytes())["base"])
+        ledger = self.root / ".agents/local/observations.jsonl"
+        data = b'{"private":"added after upgrade"}\n'
+        ledger.write_bytes(data)
+        self.assertIn("changed after upgrade", self.cli("--rollback", first.stem, success=False))
+        self.cli("--rollback", second.stem)
+        self.assertEqual({**before, ".agents/local/observations.jsonl": data}, self.files())
+        self.cli("--rollback", first.stem)
+        for name in (ENTRY, MEMORY):
+            self.assertEqual(self.baseline("1.3.0", name) + appended, (self.root / name).read_bytes())
+        self.assertEqual(data, ledger.read_bytes())
+        self.assertEqual(raw, first.read_bytes())
 
     def native_pair(self):
         self.entry.write_bytes(b"\xef\xbb\xbf# Local rules\r\nRun local checks and ask before release.")

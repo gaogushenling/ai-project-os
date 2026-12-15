@@ -2,6 +2,11 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 2.0.0
+
+- Aggregate first verdicts across repositories, verify handoff decisions and compare adjacent periods. Handles restarted counters, duplicate aliases and UTC boundaries. [Review two periods of evidence](./docs/review_en.md)
+- Relay v1 and observation v1 remain compatible. Upgrade and roll back from 1.3 or 1.4.
+
 ## 1.4.0
 
 - Track first-pass acceptance, repeated failures, recovery decisions and usage. Observations, replays and demos stay separate. [Measure real task outcomes](./docs/outcomes_en.md)

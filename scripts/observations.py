@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from datetime import date
 from io import BytesIO
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,13 @@ _METRICS = {"acceptance", "failures", "resume", "usage"}
 
 class ObservationError(ValueError):
     """Only expose fixed reason codes. Never include the input, a path or an identifier."""
+
+
+def task_key(key: str) -> str:
+    """Use the same opaque task identity across first-attempt and recovery checks."""
+    if re.fullmatch(r"task-[0-9a-f]{64}", key):
+        return key
+    return "task-" + hashlib.sha256(b"ai-project-os/outcomes/task/v1\0" + key.encode("utf-8")).hexdigest()
 
 
 def _identifier(value) -> None:
@@ -111,7 +119,7 @@ def validate_rows(rows: list[dict]) -> list[dict]:
             raise ObservationError("duplicate-event")
         ids.add(row["id"])
         if "acceptance" in row:
-            attempt = (row["kind"], row["task"], row["acceptance"]["attempt"])
+            attempt = (row["kind"], task_key(row["task"]), row["acceptance"]["attempt"])
             if attempt in attempts:
                 raise ObservationError("duplicate-attempt")
             attempts.add(attempt)

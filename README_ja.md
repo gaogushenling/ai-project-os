@@ -8,7 +8,7 @@
 
 [導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md) · [引き継ぎ仕様 v1](./docs/protocol_ja.md) · [実際のプロジェクトでの検証](./examples/history/README_ja.md)
 
-[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · [実際の作業結果を測定する](./docs/outcomes_ja.md) · v1.4.0
+[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · [実際の作業結果を測定する](./docs/outcomes_ja.md) · [2 期間の結果を比較する](./docs/review_ja.md) · v2.0.0
 
 ## オフラインで引き継ぎを試す
 
@@ -44,6 +44,16 @@ python scripts/aios.py benchmark --html cart.html
 </details>
 
 `python scripts/aios.py demo --packet` で一時プロジェクトの引き継ぎデータを生成できます。`relay` は直近の確認結果、判断の理由、失敗した試み、次の作業、現在の確認条件をまとめて表示します。
+
+## 2 期間の結果を比較する
+
+実測で見つかった問題を一つ選び、検出できるテストを追加します。次の期間で同じ条件を使って変化を確認します。
+
+```sh
+python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html --lang ja
+```
+
+[作業結果の振り返り](./docs/review_ja.md)
 
 ## 自分のプロジェクトに導入する
 

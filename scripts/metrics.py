@@ -71,7 +71,7 @@ def summarize(rows: list[dict], kind: str = "observed",
             seen.update(failures)
             continue
         window.append(row)
-        task = row["task"]
+        task = observations.task_key(row["task"])
         tasks.add(task)
         if "acceptance" in row:
             outcome = row["acceptance"]

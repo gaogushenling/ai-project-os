@@ -5,9 +5,9 @@ description: Load the minimum verified project or workspace facts, routes, capab
 
 # Project Memory
 
-<!-- AI Project OS 1.4.0 -->
+<!-- AI Project OS 2.0.0 -->
 
-When asked to measure outcomes, use explicit observations. Keep missing values unknown. Separate observed tasks, replays and demos. Never copy private session logs into project history.
+Use `insights` for outcome reviews. Separate live observations, replays and demos. Require independent recovery verdicts, leave gaps unknown and keep raw sessions private. Reviews grant no approvals.
 
 Use `focus` for optional evidence ranges. Keep all required reads and gates. Check repository ownership before editing nested projects and verify memory findings against their sources.
 
