@@ -8,7 +8,7 @@
 
 [接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
 
-[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · v1.3.0
+[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · v1.4.0
 
 ## 先试一次离线交接
 

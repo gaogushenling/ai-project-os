@@ -25,6 +25,8 @@ COMMANDS = {
     "context": ("context", "Inspect routes, gates and file sizes"),
     "handoff": ("handoff", "Record a reported check and fingerprints of its inputs"),
     "case-study": ("case_study", "Replay handoffs across pinned public Git revisions"),
+    "observe": ("observations", "Preview or append one outcome to a local, ignored journal"),
+    "metrics": ("metrics", "Measure acceptance, recurrence, recovery and recorded usage"),
     "benchmark": ("benchmark", "Replay the cart regression or summarize paired measurements"),
     "recommend": ("recommend", "Match a task and local stack to a short list of tools"),
     "relay": ("relay", "Read a versioned handoff with current routes, gates and evidence"),

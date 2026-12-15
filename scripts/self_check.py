@@ -17,7 +17,7 @@ SCRIPTS = ROOT / "scripts"
 DOCUMENTS = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "references/recommended-integrations", "docs/protocol", "examples/history/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -68,6 +68,7 @@ def main() -> int:
     args = parser.parse_args()
     documents = check_documentation()
     run(str(SCRIPTS / "aios.py"), "relay", "--schema")
+    run(str(SCRIPTS / "aios.py"), "metrics", "--demo")
 
     for script in sorted(SCRIPTS.glob("*.py")):
         compile(script.read_bytes(), str(script), "exec")

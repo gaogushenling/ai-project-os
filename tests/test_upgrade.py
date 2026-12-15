@@ -220,6 +220,10 @@ class UpgradeTests(unittest.TestCase):
                 "310600b935d25dbad52f317908fc781e3dda033cb152032a1b4f0a5235bd37fc",
                 "760660a453d33c213243ffe599d9a7ee329710253d1e2829465d5e13f038c8ed",
             ),
+            "1.3.0": (  # 9d03761
+                "9e50cddecad8085d7010ff1d1b4e083c05cbe49076bcd20aec53f36f254e56ed",
+                "9f1e39e87002f2a02e315a1d81db988131473af1485251fd4b76d8cf7cea7d25",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():
@@ -261,6 +265,34 @@ class UpgradeTests(unittest.TestCase):
         self.cli("--apply")
         backup, = self.history.glob("*.json")
         self.assertEqual("1.0.0", json.loads(backup.read_bytes())["base"])
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
+    def test_from_130_preserves_local_observations_and_rules_through_rollback(self):
+        local = self.root / ".agents/local/observations.jsonl"
+        local.parent.mkdir(exist_ok=True)
+        local.write_bytes(b'{"private":"must not be parsed or copied into the backup"}\r\n')
+
+        def customized(data):
+            return b"\xef\xbb\xbf" + (data + b"\nLocal project policy\n").replace(b"\n", b"\r\n")
+
+        for name in (ENTRY, MEMORY):
+            (self.root / name).write_bytes(customized(self.baseline("1.3.0", name)))
+        before = self.files()
+        preview = self.cli("--dry-run", "--diff")
+        self.assertIn(f"1.3.0 -> {upgrade.VERSION}", preview)
+        self.assertNotIn("must not be parsed", preview)
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+        self.cli("--apply")
+        after = {**before, **{name: customized(data) for name, data in self.current.items()}}
+        self.assertEqual(after, self.files())
+        self.cli("--apply")
+        backup, = self.history.glob("*.json")
+        self.assertNotIn(b"must not be parsed", backup.read_bytes())
+        self.assertEqual("1.3.0", json.loads(backup.read_bytes())["base"])
+        self.cli("--rollback", backup.stem, "--dry-run")
+        self.assertEqual(after, self.files())
         self.cli("--rollback", backup.stem)
         self.assertEqual(before, self.files())
 

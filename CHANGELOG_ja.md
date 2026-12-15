@@ -2,6 +2,11 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | **日本語** | [Русский](./CHANGELOG_ru.md)
 
+## 1.4.0
+
+- 初回検収、エラーの再発、再開判定、使用量を記録します。実測、再現、デモを分けて集計します。 [実際の作業結果を測定する](./docs/outcomes_ja.md)
+- `observe` · `metrics --demo` · `metrics --stdin`
+
 ## 1.3.0
 
 - 所属リポジトリの確認、資料の部分検索、任意のローカル分かち書きによるトークン集計に対応しました。 [複数リポジトリでの実践](./docs/workspace_ja.md)

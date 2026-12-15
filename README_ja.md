@@ -8,7 +8,7 @@
 
 [導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md) · [引き継ぎ仕様 v1](./docs/protocol_ja.md) · [実際のプロジェクトでの検証](./examples/history/README_ja.md)
 
-[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · v1.3.0
+[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · [実際の作業結果を測定する](./docs/outcomes_ja.md) · v1.4.0
 
 ## オフラインで引き継ぎを試す
 

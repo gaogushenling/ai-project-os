@@ -2,6 +2,11 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.4.0
+
+- Track first-pass acceptance, repeated failures, recovery decisions and usage. Observations, replays and demos stay separate. [Measure real task outcomes](./docs/outcomes_en.md)
+- `observe` · `metrics --demo` · `metrics --stdin`
+
 ## 1.3.0
 
 - Check repository ownership, locate relevant passages and optionally count tokens locally. [Working across repositories](./docs/workspace_en.md)

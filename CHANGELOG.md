@@ -2,6 +2,11 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.4.0
+
+- 记录首次验收、重复错误、恢复判断和用量，真实任务、历史回放和演示分别统计。 [用真实任务衡量效果](./docs/outcomes.md)
+- `observe` · `metrics --demo` · `metrics --stdin`
+
 ## 1.3.0
 
 - 为多仓工作区增加归属检查、按段检索和可选的本地分词统计。 [多仓项目实战](./docs/workspace.md)
