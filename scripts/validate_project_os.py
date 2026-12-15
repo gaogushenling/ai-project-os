@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import SECRET_PATTERNS, tree_hash  # noqa: E402
+from _common import SECRET_PATTERNS, matches_tree_hash, skill_selection  # noqa: E402
 
 
 REQUIRED_FILES = (
@@ -190,6 +190,21 @@ def validate_route_targets(
     if not isinstance(route, dict) or not isinstance(route.get("read"), list):
         findings.append(Finding("ERROR", "json-contract", f"Route {name!r} must define a read list", "docs/ai/routes.json"))
         return
+    if "requires_confirmation" in route and not isinstance(route["requires_confirmation"], bool):
+        findings.append(Finding(
+            "ERROR", "json-contract", f"Route {name!r} requires_confirmation must be boolean", "docs/ai/routes.json"
+        ))
+    for key in ("signals", "gates"):
+        if key not in route:
+            continue
+        values = route[key]
+        if (not isinstance(values, list) or (key == "signals" and not values)
+                or any(not isinstance(value, str) or not value.strip() for value in values)):
+            findings.append(Finding(
+                "ERROR", "json-contract",
+                f"Route {name!r} has invalid {key}. Provide a list of non-blank strings.",
+                "docs/ai/routes.json",
+            ))
     for relative in route["read"]:
         if not isinstance(relative, str):
             findings.append(Finding("ERROR", "json-contract", f"Route {name!r} has a non-string target", "docs/ai/routes.json"))
@@ -251,7 +266,9 @@ def validate(target: Path) -> list[Finding]:
             for name, required_gates in REQUIRED_ROUTE_GATES.items():
                 route = route_items.get(name, {})
                 actual_gates = route.get("gates", []) if isinstance(route, dict) else []
-                missing_gates = required_gates - set(actual_gates if isinstance(actual_gates, list) else [])
+                if not isinstance(actual_gates, list):
+                    actual_gates = []
+                missing_gates = required_gates - {gate for gate in actual_gates if isinstance(gate, str)}
                 if missing_gates:
                     findings.append(
                         Finding(
@@ -264,7 +281,7 @@ def validate(target: Path) -> list[Finding]:
 
     capabilities = parsed.get("docs/ai/capabilities.json")
     capability_lock = parsed.get("docs/ai/capabilities.lock.json")
-    manifest_ids: set[str] = set()
+    manifest_entries: dict[str, dict] = {}
     lock_ids: set[str] = set()
     if isinstance(capabilities, dict):
         if capabilities.get("default_scope") != "project":
@@ -308,7 +325,9 @@ def validate(target: Path) -> list[Finding]:
                     )
                     continue
                 capability_id = item["id"]
-                manifest_ids.add(capability_id)
+                if capability_id in manifest_entries:
+                    findings.append(Finding("ERROR", "json-contract", f"Duplicate capability: {capability_id}", "docs/ai/capabilities.json"))
+                manifest_entries[capability_id] = item
                 if item.get("scope") != "project":
                     findings.append(
                         Finding(
@@ -374,15 +393,22 @@ def validate(target: Path) -> list[Finding]:
             )
         locked_items = capability_lock.get("capabilities")
         if isinstance(locked_items, list):
-            lock_ids = {
-                item["id"]
-                for item in locked_items
-                if isinstance(item, dict) and isinstance(item.get("id"), str)
-            }
             for item in locked_items:
                 if not isinstance(item, dict) or not isinstance(item.get("id"), str):
                     continue
                 locked_id = item["id"]
+                lock_path = "docs/ai/capabilities.lock.json"
+                if locked_id in lock_ids:
+                    findings.append(Finding("ERROR", "json-contract", f"Duplicate lock: {locked_id}", lock_path))
+                lock_ids.add(locked_id)
+                entry = manifest_entries.get(locked_id)
+                if entry and "skill-project" in (entry.get("type"), item.get("type")):
+                    try:
+                        if skill_selection(entry) != skill_selection(item):
+                            raise ValueError("Selected skill IDs or installed paths differ")
+                    except ValueError as error:
+                        findings.append(Finding("ERROR", "capability-lock-drift", f"{locked_id}: {error}", lock_path))
+                        continue
                 if item.get("type") == "skill-project":
                     selected = item.get("selected_skills", [])
                     if not isinstance(selected, list):
@@ -405,7 +431,7 @@ def validate(target: Path) -> list[Finding]:
                                 )
                             )
                             continue
-                        if tree_hash(skill_root) != expected:
+                        if not matches_tree_hash(skill_root, expected):
                             findings.append(
                                 Finding(
                                     "ERROR",
@@ -456,6 +482,7 @@ def validate(target: Path) -> list[Finding]:
                                 "docs/ai/capabilities.lock.json",
                             )
                         )
+    manifest_ids = set(manifest_entries)
     if manifest_ids != lock_ids:
         findings.append(
             Finding(

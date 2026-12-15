@@ -2,9 +2,8 @@
 """Initialize the minimal AI Project OS layer at a project or workspace root.
 
 Template and protocol files can be refreshed with --force. Project data
-files under docs/ai (facts, memory, capability manifest and lock) are
-never overwritten once they exist; resetting them requires deleting them
-first.
+files under docs/ai, including custom routes and daily logs, are never
+overwritten once they exist. Merge new route definitions explicitly.
 
 Reuse an existing ancestor layer by default. A separate child layer requires
 an explicit --allow-nested choice; --force does not bypass this boundary.
@@ -31,6 +30,7 @@ GITIGNORE_ASSET = ASSET_ROOT / ".gitignore.append"
 # with --force. They accumulate user-filled facts and install state.
 STATE_FILES = {
     Path("docs/ai/project.json"),
+    Path("docs/ai/routes.json"),
     Path("docs/ai/memory.json"),
     Path("docs/ai/capabilities.json"),
     Path("docs/ai/capabilities.lock.json"),
@@ -127,7 +127,7 @@ def initialize(
         relative = render_path(source.relative_to(ASSET_ROOT), date)
         destination = resolved / relative
         exists = destination.exists()
-        if exists and relative in STATE_FILES:
+        if exists and (relative in STATE_FILES or relative.is_relative_to("docs/ai/logs")):
             action = "protected"
         elif exists and not force:
             action = "skipped"
@@ -157,7 +157,7 @@ def main() -> int:
         help="Date for the initial log (YYYY-MM-DD)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing")
-    parser.add_argument("--force", action="store_true", help="Overwrite generated files")
+    parser.add_argument("--force", action="store_true", help="Refresh protocol templates, preserving project data, routes and logs")
     parser.add_argument(
         "--allow-nested",
         action="store_true",

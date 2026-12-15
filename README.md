@@ -149,6 +149,12 @@ Complete the verified project facts in `docs/ai/project.json`, review task route
 
 After initialization, start the AI at the collaboration root (the parent for a shared workspace) and state the task normally. Once the entry is loaded, compatible agents automatically apply the project protocol; explicit `$ai-project-os` invocation is a fallback when automatic instruction loading is unavailable.
 
+To resume a task, add a line such as `- [handoff:APP-1] tests passed | 37ac021 | 12 checks | reviewer to verify UI` to `docs/ai/logs/YYYY-MM-DD.md`. Run this from the kit to [find recent handoffs](./docs/getting-started.md#resume-a-task).
+
+```powershell
+python scripts/find_handoffs.py --target <project-root> --task APP-1
+```
+
 Validate a target project:
 
 ```powershell
@@ -161,7 +167,7 @@ Strict mode treats unfilled project placeholders as failures too:
 python scripts/validate_project_os.py --target <project-root> --strict
 ```
 
-The validator also recomputes the lock file's content hashes — directory hashes of installed skills and hashes of managed MCP config blocks — and fails on content drift, warning when a lock entry lacks a hash field.
+The validator compares skill IDs and paths across the manifest and lock. It checks skill directory hashes and managed MCP block hashes, reports changed content as an error and warns about missing hashes. New skill hashes exclude only `__pycache__/*.pyc` bytecode.
 
 Run the complete self-check when maintaining this repository:
 
@@ -174,7 +180,7 @@ python -m unittest discover -s tests -v
 
 - `SKILL.md` keeps only the cross-project protocol
 - Project facts, commands, and boundaries belong to the project
-- Existing files are not overwritten by default; `--force` only refreshes template and protocol files, and the filled state files under `docs/ai/` (project facts, memory, capability manifest, and lock) are never overwritten by the initializer — delete them manually to reset
+- Existing files are preserved by default. Even with `--force`, the initializer preserves project facts, routes, memory, capability manifests and locks, and daily logs.
 - The default install scope is the project; global capabilities are only for personal preferences that genuinely apply across all repositories
 - No dependence on a specific OS, IDE, model, or private tool path; the MCP config path and skill directory are declared by the project, with the template providing defaults only
 - Never commit secrets, connection strings, or machine-private values

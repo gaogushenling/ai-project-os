@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import py_compile
 import subprocess
 import sys
 import tempfile
@@ -53,7 +52,7 @@ def check_bilingual_docs() -> None:
 
 def run(*args: str) -> None:
     subprocess.run(
-        [sys.executable, *args],
+        [sys.executable, "-B", *args],
         cwd=ROOT,
         text=True,
         stdout=subprocess.PIPE,
@@ -66,7 +65,7 @@ def main() -> int:
     check_bilingual_docs()
 
     for script in sorted(SCRIPTS.glob("*.py")):
-        py_compile.compile(str(script), doraise=True)
+        compile(script.read_bytes(), str(script), "exec")
 
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "smoke-project"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -87,6 +88,111 @@ class ProjectIntegrationTests(unittest.TestCase):
             )
             self.assertEqual("local", locked["revision"])
             self.assertRegex(locked["content_sha256"], r"^[0-9a-f]{64}$")
+
+    def test_bytecode_is_excluded_without_hiding_skill_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "project"
+            source = root / "source"
+            cache = Path("scripts/__pycache__/helper.cpython-312.pyc")
+            (source / cache.parent).mkdir(parents=True)
+            (source / cache).write_bytes(b"source cache")
+            (source / cache.parent / "data.txt").write_bytes(b"tracked")
+            (source / "SKILL.md").write_bytes(b"test")
+            self.initialize(target)
+            self.run_script(INSTALL_SCRIPT, "--target", str(target), "--id", "superpowers",
+                            "--skill", "systematic-debugging", "--source-dir", str(source))
+            installed = target / ".agents/skills/systematic-debugging"
+            self.assertFalse((installed / cache).exists())
+            self.assertEqual(b"tracked", (installed / cache.parent / "data.txt").read_bytes())
+            (installed / cache).write_bytes(b"runtime cache")
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
+            for extra in ("scripts/__pycache__/data.txt", "scripts/standalone.pyc", "SKILL.md"):
+                with self.subTest(extra=extra):
+                    path = installed / extra
+                    previous = path.read_bytes() if path.exists() else None
+                    path.write_bytes(b"modified")
+                    result = self.run_script(VALIDATE_SCRIPT, "--target", str(target), check=False)
+                    self.assertIn("capability-hash-mismatch", result.stdout)
+                    if previous is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(previous)
+
+            # Pre-upgrade locks included every file, with length-prefixed paths and bytes.
+            legacy = hashlib.sha256()
+            for path in sorted(p for p in installed.rglob("*") if p.is_file()):
+                for part in (path.relative_to(installed).as_posix().encode(), path.read_bytes()):
+                    legacy.update(len(part).to_bytes(8, "big") + part)
+            lock = target / "docs/ai/capabilities.lock.json"
+            data = json.loads(lock.read_text(encoding="utf-8"))
+            data["capabilities"][0]["selected_skills"][0]["content_sha256"] = legacy.hexdigest()
+            lock.write_text(json.dumps(data), encoding="utf-8")
+            before = lock.read_bytes()
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
+            self.assertEqual(before, lock.read_bytes())
+            (installed / "SKILL.md").write_bytes(b"changed")
+            result = self.run_script(VALIDATE_SCRIPT, "--target", str(target), check=False)
+            self.assertIn("capability-hash-mismatch", result.stdout)
+
+    def test_installing_another_skill_cannot_relock_unrelated_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "project"
+            source = root / "source"
+            source.mkdir()
+            (source / "SKILL.md").write_bytes(b"source")
+            self.initialize(target)
+            args = ("--target", str(target), "--id", "superpowers", "--source-dir", str(source))
+            self.run_script(INSTALL_SCRIPT, *args, "--skill", "systematic-debugging")
+            first = target / ".agents/skills/systematic-debugging/SKILL.md"
+            first.write_bytes(b"unexpected change")
+            lock = target / "docs/ai/capabilities.lock.json"
+            before = lock.read_bytes()
+            result = self.run_script(INSTALL_SCRIPT, *args, "--skill", "test-driven-development", check=False)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("systematic-debugging", result.stderr)
+            self.assertEqual(before, lock.read_bytes())
+            self.assertFalse((target / ".agents/skills/test-driven-development").exists())
+            first.write_bytes(b"source")
+            # Old collection locks stored a single source revision at the top level.
+            old = json.loads(lock.read_text(encoding="utf-8"))
+            old["capabilities"][0]["revision"] = "a" * 40
+            old["capabilities"][0]["selected_skills"][0].pop("revision", None)
+            lock.write_text(json.dumps(old), encoding="utf-8")
+            self.run_script(INSTALL_SCRIPT, *args, "--skill", "test-driven-development")
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
+            project = json.loads(lock.read_text(encoding="utf-8"))["capabilities"][0]
+            self.assertEqual("mixed", project["revision"])
+            self.assertEqual({"systematic-debugging": "a" * 40, "test-driven-development": "local"},
+                             {s["id"]: s["revision"] for s in project["selected_skills"]})
+
+    def test_mismatched_skill_selections_block_validation_and_installation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "project"
+            source = root / "source"
+            source.mkdir()
+            (source / "SKILL.md").write_bytes(b"source")
+            self.initialize(target)
+            args = ("--target", str(target), "--id", "superpowers", "--source-dir", str(source))
+            self.run_script(INSTALL_SCRIPT, *args, "--skill", "systematic-debugging")
+            path = target / "docs/ai/capabilities.lock.json"
+            lock = json.loads(path.read_text(encoding="utf-8"))
+            project = lock["capabilities"][0]
+            first = project["selected_skills"][0]
+            for selection in ([], [None], [first, first], [dict(first, installed_path="wrong")]):
+                with self.subTest(selection=selection):
+                    project["selected_skills"] = selection
+                    path.write_text(json.dumps(lock), encoding="utf-8")
+                    before = path.read_bytes()
+                    result = self.run_script(VALIDATE_SCRIPT, "--target", str(target), check=False)
+                    self.assertIn("capability-lock-drift", result.stdout)
+                    result = self.run_script(INSTALL_SCRIPT, *args, "--skill", "test-driven-development", check=False)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(before, path.read_bytes())
+                    self.assertFalse((target / ".agents/skills/test-driven-development").exists())
 
     def test_skill_install_does_not_overwrite_without_force(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

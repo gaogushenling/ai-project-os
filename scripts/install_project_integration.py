@@ -24,7 +24,7 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import CLI_SECRET_PATTERNS, tree_hash  # noqa: E402
+from _common import CLI_SECRET_PATTERNS, is_bytecode_cache, matches_tree_hash, skill_selection, tree_hash  # noqa: E402
 
 
 def read_json(path: Path) -> dict:
@@ -183,12 +183,14 @@ def resolved_skill_source(
         yield resolved, revision
 
 
-def combined_skill_hash(root: Path, selected: list[dict]) -> str:
+def ignored_bytecode(directory: str, names: list[str]) -> set[str]:
+    return {name for name in names if is_bytecode_cache(Path(directory) / name)}
+
+
+def combined_skill_hash(selected: list[dict]) -> str:
     digest = hashlib.sha256()
     for item in sorted(selected, key=lambda value: value["id"]):
-        path = root / item["installed_path"]
-        content_hash = tree_hash(path)
-        item["content_sha256"] = content_hash
+        content_hash = item["content_sha256"]
         digest.update(item["id"].encode("utf-8"))
         digest.update(content_hash.encode("ascii"))
     return digest.hexdigest()
@@ -209,19 +211,32 @@ def install_skill(
     if destination.exists() and not force:
         raise ValueError(f"Skill already exists; use --force to replace it: {destination}")
 
+    # Check before copying so adding one skill cannot silently re-lock another.
+    project_id = project["id"]
+    empty = {"type": "skill-project"}
+    existing_manifest = next((item for item in manifest["capabilities"] if item.get("id") == project_id), empty)
+    existing_lock = next((item for item in lock["capabilities"] if item.get("id") == project_id), empty)
+    if skill_selection(existing_manifest) != skill_selection(existing_lock):
+        raise ValueError(f"Manifest and lock disagree on the selected skills for {project_id}")
+    selected_lock = [dict(item) for item in existing_lock.get("selected_skills", [])]
+    for sibling in selected_lock:
+        if sibling.get("id") == skill["id"]:
+            continue
+        sibling.setdefault("revision", existing_lock.get("revision", "unknown"))
+        relative = project_relative_path(root, sibling["installed_path"], "installed_path")
+        expected = sibling.get("content_sha256")
+        if not expected or not (root / relative).is_dir() or not matches_tree_hash(root / relative, expected):
+            raise ValueError(f"Cannot verify locked skill {relative}. Review its files before installing another skill.")
+
     with resolved_skill_source(project, skill, source_dir) as (source, revision):
         if not (source / "SKILL.md").is_file():
             raise ValueError("Selected skill source does not contain SKILL.md")
         if destination.exists():
             shutil.rmtree(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source, destination)
+        shutil.copytree(source, destination, ignore=ignored_bytecode)
 
-    existing_manifest = next(
-        (item for item in manifest["capabilities"] if item.get("id") == project["id"]),
-        None,
-    )
-    selected_manifest = list(existing_manifest.get("selected_skills", [])) if existing_manifest else []
+    selected_manifest = existing_manifest.get("selected_skills", [])
     selected_manifest = merge_by_id(
         selected_manifest,
         {
@@ -244,24 +259,21 @@ def install_skill(
     )
     manifest["capabilities"] = merge_by_id(manifest["capabilities"], manifest_entry)
 
-    existing_lock = next(
-        (item for item in lock["capabilities"] if item.get("id") == project["id"]),
-        None,
-    )
-    selected_lock = list(existing_lock.get("selected_skills", [])) if existing_lock else []
     selected_lock = merge_by_id(
         selected_lock,
         {
             "id": skill["id"],
             "installed_path": (skill_directory / skill["id"]).as_posix(),
+            "revision": revision,
+            "content_sha256": tree_hash(destination),
         },
     )
     lock_entry = base_lock_entry(project)
     lock_entry.update(
         {
-            "revision": revision,
+            "revision": revision if all(s["revision"] == revision for s in selected_lock) else "mixed",
             "selected_skills": selected_lock,
-            "content_sha256": combined_skill_hash(root, selected_lock),
+            "content_sha256": combined_skill_hash(selected_lock),
         }
     )
     lock["capabilities"] = merge_by_id(lock["capabilities"], lock_entry)

@@ -149,6 +149,12 @@ python scripts/init_project_os.py --target <project-root>
 
 初始化后，在协作层根目录启动 AI（共享工作区使用父目录）并直接描述任务。入口加载后，兼容的 Agent 会自动应用项目协议；工具无法自动加载项目指令时，可以显式调用 `$ai-project-os` 作为兜底。
 
+跨会话交接时，在 `docs/ai/logs/YYYY-MM-DD.md` 里加一行，例如 `- [handoff:APP-1] 测试通过 | 37ac021 | 12 项通过 | 待评审人核对界面`。在工具包根目录运行以下命令即可[查找最近的交接记录](./docs/getting-started_zh.md#按任务续办)。
+
+```powershell
+python scripts/find_handoffs.py --target <project-root> --task APP-1
+```
+
 校验目标项目：
 
 ```powershell
@@ -161,7 +167,7 @@ python scripts/validate_project_os.py --target <project-root>
 python scripts/validate_project_os.py --target <project-root> --strict
 ```
 
-校验器还会重算锁文件记录的内容哈希——已安装技能的目录哈希与 MCP 托管配置块哈希，内容漂移直接判失败；锁条目缺少哈希字段则提示警告。
+校验器会逐项比对清单与锁文件中的技能 ID 和路径，重算技能目录和 MCP 托管配置块的哈希。内容变化会报错，缺少哈希会告警。新版技能目录哈希只排除 `__pycache__/*.pyc` 字节码缓存。
 
 维护本仓库时运行完整自检：
 
@@ -174,7 +180,7 @@ python -m unittest discover -s tests -v
 
 - `SKILL.md` 只保留跨项目通用协议
 - 项目事实、命令和边界归项目所有
-- 默认不覆盖已有文件；`--force` 只刷新模板与协议文件，`docs/ai/` 下已填写的状态文件（项目事实、记忆、能力清单与锁文件）永不被初始化器覆盖，需要重置时手动删除对应文件
+- 默认保留已有文件。即使指定 `--force`，初始化器也会保留项目事实、路由、记忆、能力清单、锁文件和每日日志。
 - 默认安装作用域是项目；全局能力只用于确实跨所有仓库生效的个人偏好
 - 不依赖特定操作系统、IDE、模型或私有工具路径；MCP 配置路径与 Skill 目录由项目声明，模板只提供默认值
 - 不把密钥、连接串或本机敏感资料写入可提交文件

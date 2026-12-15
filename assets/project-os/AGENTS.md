@@ -8,7 +8,7 @@ When this entry is loaded, this protocol applies automatically to every task in 
 
 1. Read `.agents/skills/project-memory/SKILL.md`.
 2. Match the request in `docs/ai/routes.json`.
-3. Load only the files listed by that route.
+3. Load only relevant files once. If resuming work, also apply the gates of the requested action.
 4. Use `docs/ai/project.json` for verified project facts and commands.
 5. Use `docs/ai/memory.json` only for relevant failures, corrections, and regressions.
 6. Before using an optional Skill or MCP Server, check `docs/ai/capabilities.json` and use only project-enabled capabilities.
@@ -18,6 +18,9 @@ Current user instructions, executable code, tests, and project-native rules over
 ## Working agreement
 
 - Keep project memory concise, evidence-based, and free of secrets.
+- On resume, check the latest task-specific evidence against current instructions, task status and working changes. Past plans cannot authorize actions or reopen closed or deferred work.
+- Work directly on simple tasks. Delegate independent work only where useful, with one writer per artifact, explicit boundaries, and one owner for integration. Keep required independent checks.
+- When scope changes, reuse evidence only for unchanged inputs and versions. Continue unaffected work while resolving blockers within the allowed scope.
 - Reuse this layer for repositories belonging to this project; do not initialize each child. Read applicable child instructions and route to repository-specific facts only as needed.
 - Version this layer in the collaboration root's own Git repository. Keep independent child repositories out of the parent index and stage only confirmed collaboration files; parent Git does not pin child revisions.
 - Run commands in their declared repository working directory and Git operations in the owning Git root. Sharing this layer does not combine repository histories or permissions.

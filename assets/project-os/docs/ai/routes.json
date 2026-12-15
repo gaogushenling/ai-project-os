@@ -4,6 +4,11 @@
     "read": ["docs/ai/project.json"]
   },
   "routes": {
+    "resume": {
+      "signals": ["resume", "handoff", "continue work", "续办", "接手", "继续处理"],
+      "read": ["docs/ai/project.json", "docs/ai/memory.json"],
+      "gates": ["check_latest_task_evidence", "reconfirm_scope_from_current_instructions"]
+    },
     "understand": {
       "signals": ["explain", "status", "architecture", "how it works", "理解", "现状", "架构"],
       "read": ["docs/ai/project.json"]

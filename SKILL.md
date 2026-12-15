@@ -65,7 +65,7 @@ Then apply; existing files are not overwritten by default:
 python scripts/init_project_os.py --target <project-root>
 ```
 
-The initializer only prepares layer files; it does not initialize Git, stage, commit, or push. Establish and verify the root's Git ownership as part of adoption. `--force` only refreshes template and protocol files; filled state files under `docs/ai/` are never overwritten — delete them manually to reset.
+The initializer prepares files only. Establish and verify the root's Git ownership separately. `--force` can refresh protocol templates but preserves existing facts, routes, memory, capability records and daily logs. Merge new routes explicitly.
 
 The initializer refuses a second layer below an existing ancestor layer, including during dry-run and with `--force`. Use `--allow-nested` only for an explicitly chosen independent project; it does not merge or migrate layers. Route targets must remain inside the collaboration root after path resolution.
 
@@ -81,6 +81,8 @@ The initializer refuses a second layer below an existing ancestor layer, includi
 Write each fact into the file it best matches. Never write methodology manuals, chat transcripts, secrets, or guesses into project memory.
 
 Memory is tightly coupled to code: after the code, tests, or approach a record depends on changes, re-verify that record; entries past `expires_at` must be reviewed and updated or removed, not reused.
+
+To resume work, find the latest matching `[handoff:TASK-ID]` in dated logs with `scripts/find_handoffs.py --target <project-root> --task TASK-ID` or an exact search. Check current scope, state, and the requested action's gates before proceeding. Delegate only independent work with clear ownership.
 
 ## Conflict handling
 

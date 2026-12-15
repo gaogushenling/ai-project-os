@@ -62,7 +62,7 @@ python scripts/init_project_os.py --target <project-root> --dry-run
 python scripts/init_project_os.py --target <project-root>
 ```
 
-初始化器只准备协作层文件，不执行 Git 初始化、暂存、提交或推送。完整接入需要另行建立并核实根目录的 Git 归属。`--force` 只刷新模板与协议文件；`docs/ai/` 下已填写的状态文件永不被覆盖，需要重置时手动删除对应文件。
+初始化器只准备协作层文件，接入时另行核实根目录的 Git 归属。`--force` 可刷新协议模板，保留已有的项目事实、路由、记忆、能力记录和每日日志。新路由需手动合并。
 
 初始化器发现祖先已有协作层时拒绝在下面新建第二份，预演和 `--force` 也不能绕过。仅在用户明确选择独立项目时使用 `--allow-nested`，该选项不会合并或迁移旧层。路径解析后的路由目标必须仍在协作层根目录内。
 
@@ -78,6 +78,8 @@ python scripts/init_project_os.py --target <project-root>
 把事实写进最匹配的文件。不把方法论手册、聊天记录、密钥或猜测写进项目记忆。
 
 记忆与代码强相关：相关代码、测试或方案变更后，复核对应记忆是否仍然成立；带 `expires_at` 的条目到期后应复核并更新或移除，而不是继续引用。
+
+续办时，用 `scripts/find_handoffs.py --target <project-root> --task TASK-ID` 或精确搜索查找每日日志中最新的 `[handoff:TASK-ID]`。按当前授权、实际状态和本次操作的门禁判断能否继续。只拆分能独立执行且职责明确的工作。
 
 ## 冲突处理
 

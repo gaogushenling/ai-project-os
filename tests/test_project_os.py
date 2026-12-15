@@ -330,6 +330,89 @@ class ProjectOsTests(unittest.TestCase):
             self.assertNotEqual("user file\n", agreement.read_text(encoding="utf-8"))
             self.assertIn("AI collaboration", agreement.read_text(encoding="utf-8"))
 
+    def test_force_preserves_custom_routes_and_existing_daily_log(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            self.init(target)
+            routes = target / "docs/ai/routes.json"
+            log = target / "docs/ai/logs/2026-08-25.md"
+            custom = json.loads(routes.read_text(encoding="utf-8"))
+            custom["routes"]["review"]["signals"].append("our-review")
+            routes.write_text(json.dumps(custom), encoding="utf-8")
+            log.write_bytes(b"- [handoff:APP-1] deferred\r\n")
+            before = {p: p.read_bytes() for p in (routes, log)}
+            for flags in (("--force", "--dry-run"), ("--force",)):
+                output = self.init(target, *flags).stdout
+                for path, data in before.items():
+                    self.assertEqual(data, path.read_bytes())
+                    self.assertIn("protected   " + path.relative_to(target).as_posix(), output)
+
+    def test_resume_finds_exact_task_across_logs_and_preserves_real_action_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            self.init(target)
+            routes = json.loads((target / "docs/ai/routes.json").read_text(encoding="utf-8"))["routes"]
+            self.assertIn("resume", routes["resume"]["signals"])
+            self.assertIn("续办", routes["resume"]["signals"])
+            self.assertIn("check_latest_task_evidence", routes["resume"]["gates"])
+            self.assertTrue(routes["operate"]["requires_confirmation"])
+            logs = target / "docs/ai/logs"
+            (logs / "2026-08-25.md").write_text("- [handoff:APP-1] open\n", encoding="utf-8")
+            (logs / "2026-08-26.md").write_text(
+                "- [handoff:APP-1] checked\n- [handoff:APP-10] unrelated\n"
+                "- [handoff:APP-1] deferred\n", encoding="utf-8",
+            )
+            (logs / "notes.md").write_text("- [handoff:APP-1] draft\n", encoding="utf-8")
+            before = {p: p.read_bytes() for p in logs.iterdir()}
+            script = ROOT / "scripts/find_handoffs.py"
+            def find(task: str, limit: str = "3") -> list:
+                result = self.run_script(script, "--target", str(target), "--task", task, "--limit", limit)
+                return json.loads(result.stdout)
+            records = find("APP-1")
+            self.assertEqual(["deferred", "checked", "open"], [r["summary"] for r in records])
+            self.assertEqual("docs/ai/logs/2026-08-26.md", records[0]["path"])
+            self.assertEqual(3, records[0]["line"])
+            self.assertEqual(records[:1], find("APP-1", "1"))
+            self.assertEqual([], find("APP-2"))
+            self.assertEqual(before, {p: p.read_bytes() for p in logs.iterdir()})
+
+    def test_resume_skips_markdown_examples_and_recognizes_utf8_bom(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            self.init(target)
+            logs = target / "docs/ai/logs"
+            (logs / "2026-08-26.md").write_text(
+                "- [handoff:任务-1] closed\n~~~text\n- [handoff:任务-1] example\n~~~\n"
+                "````md\n```\n- [handoff:任务-1] another example\n````\n",
+                encoding="utf-8-sig",
+            )
+            script = ROOT / "scripts/find_handoffs.py"
+            result = self.run_script(script, "--target", str(target), "--task", "任务-1")
+            self.assertEqual([{"path": "docs/ai/logs/2026-08-26.md", "line": 1, "summary": "closed"}],
+                             json.loads(result.stdout))
+
+    def test_malformed_route_fields_report_findings_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            self.init(target)
+            path = target / "docs/ai/routes.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["routes"].pop("resume", None)  # Older layers have no resume route.
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
+            data["routes"]["develop"]["gates"].append({"invalid": True})
+            data["routes"]["operate"]["requires_confirmation"] = "false"
+            data["routes"]["review"]["signals"] = "review"
+            data["routes"]["understand"]["signals"] = []
+            data["routes"]["verify"]["signals"] = [" "]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            result = self.run_script(VALIDATE_SCRIPT, "--target", str(target), "--format", "json", check=False)
+            self.assertEqual(1, result.returncode)
+            self.assertNotIn("Traceback", result.stderr)
+            errors = [f["message"] for f in json.loads(result.stdout)["findings"] if f["level"] == "ERROR"]
+            for name in ("develop", "review", "understand", "verify", "operate"):
+                self.assertTrue(any(name in message for message in errors), name)
+
     def test_gitignore_update_is_idempotent_and_preserves_user_rules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)

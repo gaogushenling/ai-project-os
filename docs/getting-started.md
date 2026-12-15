@@ -215,11 +215,27 @@ During work, the AI should:
 
 Update project facts when the project changes. Do not use project memory as a conversation transcript or general documentation dump.
 
+### Resume a task
+
+If another session will need to continue the work, append one line to `docs/ai/logs/YYYY-MM-DD.md`. Use a stable task key and include the status, revision or environment, verification evidence, and the next step and owner.
+
+```text
+- [handoff:APP-1] tests passed | 37ac021 | 12 checks | reviewer to verify UI
+```
+
+From the kit root, look up the last three entries for that exact, case-sensitive key.
+
+```powershell
+python scripts/find_handoffs.py --target <project-root> --task APP-1 --limit 3
+```
+
+The read-only command returns JSON with the path, line number and summary, newest date and last line first. It skips fenced code examples. An empty array means no matches. Check the current task status, working tree, and authorization before acting. Apply the requested action's normal gates even on resume.
+
 ## Updating an initialized project
 
-Pull or download a newer AI Project OS version, run `--dry-run` against the initialized project, and review the proposed additions. A normal re-run preserves existing files and filled state. `--force` refreshes template and protocol files but still protects the filled state files under `docs/ai/`; merge intentional local changes carefully.
+Run the new initializer with `--dry-run` and review the proposed changes. A normal re-run preserves existing files. `--force` can refresh protocol templates, including edited instructions, but preserves existing project data, routes and daily logs. Existing layers work without `resume`. To adopt it, merge that route from `assets/project-os/docs/ai/routes.json` and review the updated instructions alongside your local changes.
 
-Always validate after an update. Installed third-party skills and managed MCP blocks are checked against their lock hashes.
+Validate after updating. New skill installs and hashes skip `__pycache__/*.pyc`. Older hashes that include bytecode are accepted only on an exact match. If a sibling skill has changed, review it before adding another skill from that collection. Each skill keeps its revision, and `mixed` indicates different revisions within a collection. Managed MCP blocks retain their own hash checks.
 
 ## Rollback and removal
 
