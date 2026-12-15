@@ -14,6 +14,10 @@ AI Project OS 为现有项目或产品工作区增加一层轻量、可移植的
 
 初始化器只准备文件，不会执行 `git init`、重组 Git 仓库、安装可选工具、启用 MCP Server 或连接生产系统。协作层根目录没有 Git 时，可以预演或准备文件，但不能宣称已完成完整接入。
 
+## 先试一个示例
+
+在工具包根目录运行 `python scripts/aios.py demo` 体验[三个临时项目](../examples/README_zh.md)。写入前先用 `python scripts/aios.py detect --target ../notes` [探测项目](./adoption_zh.md)，将 `../notes` 换成实际协作层根目录。完成后运行 `python scripts/aios.py doctor --target ../notes`。原入口未接通时先预览[共享指令](./tools_zh.md)，再在实际客户端验收一项任务。
+
 ## 把这个仓库交给 AI
 
 这是推荐方式。将本仓库与需要接入的项目一起交给 AI，然后告诉它：
@@ -232,6 +236,8 @@ python scripts/find_handoffs.py --target <project-root> --task APP-1 --limit 3
 只读查询以 JSON 返回文件路径、行号和摘要，按日期从新到旧、同日从下往上排序，跳过围栏代码块中的示例。空数组表示没有匹配记录。行动前核对当前任务状态、工作区和授权范围，续办时仍须满足本次操作的门禁。
 
 ## 更新已初始化项目
+
+先运行 `python scripts/aios.py upgrade --target ../notes --dry-run`。[升级和回退指南](./upgrade_zh.md)说明可识别的基线、冲突处理和备份编号。用初始化器补缺失文件，用[维护命令](./maintenance_zh.md)检查上下文和记忆。
 
 用新版初始化器执行 `--dry-run` 并检查改动。正常重复运行会保留已有文件。`--force` 可刷新协议模板，包括已修改的指令文件，但会保留现有项目数据、路由和每日日志。旧项目可继续使用。如需接入续办路由，手动合并 `assets/project-os/docs/ai/routes.json` 中的 `resume`，再对照本地改动检查新版指令。
 

@@ -4,6 +4,10 @@
 
 AI Project OS adds a small, portable collaboration layer to an existing project or product workspace. It gives an AI a project-owned entry point for facts, task routing, useful memory, capability state, and delivery checks. Its root can contain several independent Git repositories; it does not replace their documentation, Git workflow, or engineering standards.
 
+## Follow one example
+
+Run `python scripts/aios.py demo` from the kit to see [three temporary projects](../examples/). [Discover the target](./adoption.md) with `python scripts/aios.py detect --target ../notes` before writing. Replace `../notes` with the collaboration root. Use `python scripts/aios.py doctor --target ../notes` after setup. If an existing entry is disconnected, preview a [shared instruction pointer](./tools.md). Check the client with one real task.
+
 ## What you need
 
 - Python 3.11 or later
@@ -232,6 +236,8 @@ python scripts/find_handoffs.py --target <project-root> --task APP-1 --limit 3
 The read-only command returns JSON with the path, line number and summary, newest date and last line first. It skips fenced code examples. An empty array means no matches. Check the current task status, working tree, and authorization before acting. Apply the requested action's normal gates even on resume.
 
 ## Updating an initialized project
+
+Preview `python scripts/aios.py upgrade --target ../notes --dry-run` first. The [upgrade and rollback guide](./upgrade.md) explains the supported baseline, conflict handling and backup ID. Use the initializer for missing files and the [maintenance commands](./maintenance.md) for context and memory reviews.
 
 Run the new initializer with `--dry-run` and review the proposed changes. A normal re-run preserves existing files. `--force` can refresh protocol templates, including edited instructions, but preserves existing project data, routes and daily logs. Existing layers work without `resume`. To adopt it, merge that route from `assets/project-os/docs/ai/routes.json` and review the updated instructions alongside your local changes.
 

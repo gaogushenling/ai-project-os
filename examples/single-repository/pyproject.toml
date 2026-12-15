@@ -1,0 +1,4 @@
+[project]
+name = "sample-notes"
+version = "0.1.0"
+description = "Offline notes fixture"

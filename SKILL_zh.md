@@ -50,6 +50,8 @@
 
 ## 初始化
 
+在工具包目录用 `python scripts/aios.py detect --target <project-root>` 收集候选证据，核实原生命令和项目边界。接入后对同一目标运行 `doctor`，再在客户端验收一项任务。入口未接通时预演 `bridge`，更新协议时预演 `upgrade`。
+
 所有 `scripts/...` 命令都从本技能包目录定位，不能相对目标项目或当前终端目录查找。`--target` 使用已确认的协作层根目录；在其他目录运行时使用解析后的脚本和目标路径。写入已有项目前先预演：
 
 ```powershell

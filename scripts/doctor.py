@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Inspect local adoption without changing the project or contacting a remote."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from validate_project_os import REQUIRED_FILES, validate  # noqa: E402
+
+
+def git(root: Path, *args: str) -> bytes | None:
+    """Use the chosen root's Git context, never inherited worktree overrides."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    try:
+        result = subprocess.run(
+            ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", *args],
+            cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def records_status(root: Path) -> str:
+    files = [*REQUIRED_FILES, ".gitignore"]
+    logs = "docs/ai/logs"
+    paths = [*files, logs]
+    tree = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *paths)
+    if tree is None:
+        return "no_commit"
+    committed = set(tree.split(b"\0"))
+    required = {name.encode() for name in files}
+    required.update(p.relative_to(root).as_posix().encode() for p in (root / logs).glob("*.md"))
+    if not required.issubset(committed):
+        return "pending"
+    changes = git(root, "status", "--porcelain=v1", "-z", "-uno", "--ignore-submodules=all", "--", *paths)
+    if changes is None:
+        return "unconfirmed"
+    return "pending" if changes else "committed"
+
+
+def linked(root: Path) -> bool:
+    loader = ".agents/skills/project-memory/SKILL.md"
+    try:
+        return (
+            loader in (root / "AGENTS.md").read_text(encoding="utf-8")
+            and "docs/ai/routes.json" in (root / loader).read_text(encoding="utf-8")
+        )
+    except (OSError, UnicodeError):
+        return False
+
+
+def inspect_project(root: Path) -> dict:
+    checks = {}
+    actions = []
+    try:
+        findings = validate(root)
+        errors = sum(item.level == "ERROR" for item in findings)
+        warnings = sum(item.level == "WARNING" for item in findings)
+        # Findings may contain local paths or user-controlled strings. Return codes only.
+        checks["data"] = {
+            "status": "failed" if errors else "warnings" if warnings else "passed",
+            "errors": errors, "warnings": warnings, "codes": sorted({f.code for f in findings}),
+        }
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+        checks["data"] = {"status": "unconfirmed"}
+    if checks["data"]["status"] != "passed":
+        actions.append("Review validate_project_os.py --target <root> --strict locally and resolve outstanding findings.")
+
+    checks["entry"] = {"status": "linked" if linked(root) else "unconfirmed"}
+    if checks["entry"]["status"] != "linked":
+        actions.append("Preserve native instructions. Preview python scripts/aios.py bridge --tool codex --target <root> and check the loader references docs/ai/routes.json.")
+
+    owns_root = git(root, "rev-parse", "--is-inside-work-tree", "--show-prefix") == b"true\n\n"
+    checks["git"] = {"status": "root" if owns_root else "unconfirmed"}
+    if not owns_root:
+        actions.append("Confirm Git availability and the intended collaboration root. An ancestor repository does not establish ownership.")
+    checks["records"] = {"status": records_status(root) if owns_root else "unconfirmed"}
+    if checks["records"]["status"] != "committed":
+        actions.append("Review the core layer, ignore rules and daily logs in the owning repository. Record only approved files in a commit.")
+    return {
+        "status": "partial" if actions else "ready", "checks": checks, "actions": actions,
+        "scope": "Local files and Git only. Links are textual. Agent loading, runtime and product acceptance were not tested.",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", type=Path, default=Path("."))
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    args = parser.parse_args()
+    report = inspect_project(args.target.resolve())
+    if args.format == "json":
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"Adoption: {report['status']}")
+        for name, result in report["checks"].items():
+            print(f"{name}: {result['status']}", *result.get("codes", []))
+        print(report["scope"])
+        for action in report["actions"]:
+            print(f"- {action}")
+    return int(report["status"] != "ready")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

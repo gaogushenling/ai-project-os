@@ -5,6 +5,8 @@ description: Load the minimum verified project or workspace facts, routes, capab
 
 # Project Memory
 
+<!-- AI Project OS 0.2.0 -->
+
 Load order only — the facts themselves live in `docs/ai` at the collaboration root, three directories above this skill directory. Resolve all memory and route paths from that root rather than the current shell directory. Child repositories reuse this entry; repository-specific facts load through routes.
 
 1. Match the request against `docs/ai/routes.json`.
@@ -15,6 +17,6 @@ Load order only — the facts themselves live in `docs/ai` at the collaboration 
 6. For a relevant known failure, correction, or regression, use `docs/ai/memory.json`.
 7. Update memory only with verified, reusable evidence. When another session needs context, append a single `- [handoff:TASK-ID] status | revision or environment | evidence | gap and next owner` line to the daily log. Use a stable task key and avoid copying transcripts.
 8. When facts conflict, use git history in each document's owning repository (`git log -1 --format=%cs -- <repo-relative-path>`) and `verified_at` for memory entries; non-Git files need verified source dates or an explicit unknown. Check older constraints dropped during a change and record confirmed resolutions with `verified_at`.
-9. Review related memory after the code, tests, or approach it depends on changes; entries past `expires_at` must be re-verified or removed, not reused.
+9. Review related memory after its inputs change. Recheck expired entries before reuse. Use the kit's `scripts/memory.py` to review duplicates, conflicts and archive candidates. Preserve evidence and resolve conflicts before merging. Use `scripts/context.py` to inspect estimated context when needed.
 
 Never store secrets or machine-private values in committed project memory. Project MCP configuration may reference environment variable names, but must not contain their values.

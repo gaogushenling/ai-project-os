@@ -37,7 +37,8 @@ STATE_FILES = {
 }
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import SECRET_PATTERNS  # noqa: E402
+from _common import SECRET_PATTERNS, plain_target  # noqa: E402
+from bridge import codex_connected  # noqa: E402
 
 
 def assert_safe_asset(path: Path) -> None:
@@ -94,13 +95,19 @@ def update_gitignore(target: Path, *, dry_run: bool) -> str:
     assert_safe_asset(GITIGNORE_ASSET)
     block = GITIGNORE_ASSET.read_text(encoding="utf-8").strip() + "\n"
     path = target / ".gitignore"
-    existing = path.read_text(encoding="utf-8") if path.exists() else ""
-    if block.strip() in existing:
+    original = path.read_bytes() if path.exists() else b""
+    try:
+        existing = original.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise ValueError("Existing .gitignore must be UTF-8. Review its encoding before initialization.") from error
+    if block.strip() in existing.replace("\r\n", "\n"):
         return "skipped"
     if not dry_run:
         path.parent.mkdir(parents=True, exist_ok=True)
         separator = "" if not existing or existing.endswith("\n") else "\n"
-        path.write_text(existing + separator + block, encoding="utf-8", newline="\n")
+        newline = "\r\n" if "\r\n" in existing else "\n"
+        with path.open("ab") as stream:
+            stream.write((separator + block).replace("\n", newline).encode("utf-8"))
     return "appended"
 
 
@@ -123,8 +130,14 @@ def initialize(
             "explicitly chosen; --force does not bypass this check."
         )
     results: list[tuple[str, str]] = []
-    for source in asset_files():
-        relative = render_path(source.relative_to(ASSET_ROOT), date)
+    sources = [(source, render_path(source.relative_to(ASSET_ROOT), date)) for source in asset_files()]
+    # Reject redirected destinations before creating any part of the layer.
+    plain_target(resolved, Path(".gitignore"))
+    for _, relative in sources:
+        plain_target(resolved, relative)
+    # Verify local rules before creating protocol or state files.
+    ignore_action = update_gitignore(resolved, dry_run=dry_run)
+    for source, relative in sources:
         destination = resolved / relative
         exists = destination.exists()
         if exists and (relative in STATE_FILES or relative.is_relative_to("docs/ai/logs")):
@@ -143,7 +156,7 @@ def initialize(
                 destination.write_text(rendered, encoding="utf-8", newline="\n")
         results.append((action, relative.as_posix()))
 
-    results.append((update_gitignore(resolved, dry_run=dry_run), ".gitignore"))
+    results.append((ignore_action, ".gitignore"))
     return results
 
 
@@ -176,10 +189,22 @@ def main() -> int:
         )
     except (OSError, ValueError) as error:
         parser.error(str(error))
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     mode = "DRY RUN" if args.dry_run else "INITIALIZED"
     print(f"AI Project OS {mode}: {target.resolve()}")
     for action, relative in results:
         print(f"{action:11} {relative}")
+    if ("skipped", "AGENTS.md") in results:
+        entry = target / "AGENTS.md"
+        try:
+            connected = (entry.resolve().is_relative_to(target.resolve())
+                         and codex_connected(entry.read_text(encoding="utf-8-sig")))
+        except (OSError, ValueError):
+            connected = False
+        if not connected:
+            print("Review the existing AGENTS.md. Preview a minimal bridge with "
+                  "python scripts/aios.py bridge --tool codex --target <project-root>")
     return 0
 
 

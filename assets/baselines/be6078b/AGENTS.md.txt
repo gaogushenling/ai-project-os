@@ -1,0 +1,38 @@
+# AI collaboration
+
+This project or workspace uses one small collaboration layer. Its root is the directory containing this file and `docs/ai/project.json`; memory and route paths are relative to this root, even when the shell is in a child repository.
+
+When this entry is loaded, this protocol applies automatically to every task in its project scope. The user does not need to invoke `$ai-project-os` explicitly. Open a shared workspace at this root; child-only sessions may need to load this entry explicitly.
+
+## Start here
+
+1. Read `.agents/skills/project-memory/SKILL.md`.
+2. Match the request in `docs/ai/routes.json`.
+3. Load only relevant files once. If resuming work, also apply the gates of the requested action.
+4. Use `docs/ai/project.json` for verified project facts and commands.
+5. Use `docs/ai/memory.json` only for relevant failures, corrections, and regressions.
+6. Before using an optional Skill or MCP Server, check `docs/ai/capabilities.json` and use only project-enabled capabilities.
+
+Current user instructions, executable code, tests, and project-native rules override recorded memory when they conflict.
+
+## Working agreement
+
+- Keep project memory concise, evidence-based, and free of secrets.
+- On resume, check the latest task-specific evidence against current instructions, task status and working changes. Past plans cannot authorize actions or reopen closed or deferred work.
+- Work directly on simple tasks. Delegate independent work only where useful, with one writer per artifact, explicit boundaries, and one owner for integration. Keep required independent checks.
+- When scope changes, reuse evidence only for unchanged inputs and versions. Continue unaffected work while resolving blockers within the allowed scope.
+- Reuse this layer for repositories belonging to this project; do not initialize each child. Read applicable child instructions and route to repository-specific facts only as needed.
+- Version this layer in the collaboration root's own Git repository. Keep independent child repositories out of the parent index and stage only confirmed collaboration files; parent Git does not pin child revisions.
+- Run commands in their declared repository working directory and Git operations in the owning Git root. Sharing this layer does not combine repository histories or permissions.
+- When sources conflict, check recency in each source's owning Git repository (`git log -1 --format=%cs -- <repo-relative-path>`): prefer the newer source, then review older constraints dropped during the switch. Untracked or locally modified files count as newest; for non-Git files use verified source dates or report unknown recency. Record confirmed resolutions in project memory.
+- Review recorded failures and corrections after the code or tests they depend on change; re-verify or remove entries past `expires_at` instead of reusing them.
+- Keep capability declarations and locks project-scoped; never commit credential values.
+- Start non-trivial work from the user-visible outcome and real constraints, not from available technology or a generic checklist.
+- Define the user, current flow, target flow, smallest complete scope, important failure paths, and acceptance evidence before implementation.
+- Check UI, API, backend, data, transactions, idempotency, concurrency, indexes, performance, permissions, audit, and observability only when relevant to the outcome or a material risk.
+- Classify adjacent issues as a blocker, required risk, or later improvement. Implement only blockers and required risks; record later improvements without expanding the task.
+- Communicate the conclusion first, in plain language, with only the detail the reader needs to decide, implement, or verify.
+- Run the project-native checks recorded in `docs/ai/project.json` before claiming verification.
+- Ask before production changes, destructive data operations, credential handling, or other actions marked for confirmation.
+- Record a failure or correction only when it changes future decisions.
+- At delivery, separate implementation, engineering verification, and product acceptance; do not claim a higher level without evidence.

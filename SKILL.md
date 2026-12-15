@@ -53,6 +53,8 @@ Parent Git owns the shared layer and selected workspace documents; code stays in
 
 ## Initialization
 
+From the kit, use `python scripts/aios.py detect --target <project-root>` to gather candidates. Confirm native commands and scope. After setup run `doctor` with the same target and verify one task in the client. Preview `bridge` for disconnected instructions and `upgrade` for protocol changes.
+
 Resolve every `scripts/...` command from this skill kit's directory, not the target or current shell directory. Pass the confirmed collaboration root as `--target`; when running elsewhere use resolved script and target paths. Dry-run before writing into an existing project:
 
 ```powershell

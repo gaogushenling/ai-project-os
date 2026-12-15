@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import stat
 from pathlib import Path
 
 AWS_KEY_PATTERN = re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
@@ -35,6 +36,27 @@ CLI_SECRET_PATTERNS = (
     PRIVATE_KEY_PATTERN,
     re.compile(r"(?i)(?:api[_-]?key|token|password|secret)\s*[:=]\s*\S{8,}"),
 )
+
+
+def plain_target(root: Path, relative: Path) -> Path:
+    """Check a fixed kit destination before creating or editing a project file."""
+    if relative.is_absolute() or relative.anchor or ".." in relative.parts:
+        raise ValueError(f"Expected a project-relative path: {relative}")
+    path = root
+    for part in relative.parts:
+        path /= part
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"Review linked path manually: {relative}")
+        if path == root / relative:
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError(f"Expected a single regular file: {relative}")
+        elif not stat.S_ISDIR(info.st_mode):
+            raise ValueError(f"Expected a directory above {relative}")
+    return path
 
 
 def skill_selection(entry: dict) -> dict[str, str]:

@@ -1,5 +1,7 @@
 # AI collaboration
 
+<!-- AI Project OS 0.2.0 -->
+
 This project or workspace uses one small collaboration layer. Its root is the directory containing this file and `docs/ai/project.json`; memory and route paths are relative to this root, even when the shell is in a child repository.
 
 When this entry is loaded, this protocol applies automatically to every task in its project scope. The user does not need to invoke `$ai-project-os` explicitly. Open a shared workspace at this root; child-only sessions may need to load this entry explicitly.
@@ -19,7 +21,10 @@ Current user instructions, executable code, tests, and project-native rules over
 
 - Keep project memory concise, evidence-based, and free of secrets.
 - On resume, check the latest task-specific evidence against current instructions, task status and working changes. Past plans cannot authorize actions or reopen closed or deferred work.
-- Work directly on simple tasks. Delegate independent work only where useful, with one writer per artifact, explicit boundaries, and one owner for integration. Keep required independent checks.
+- Agree on the outcome from the request. Resolve reversible details locally. Ask only when missing information affects the result, authorization or risk.
+- Answer questions directly. For a small change use one owner and a focused acceptance check. For larger changes define inputs, expected behavior and evidence before editing.
+- Delegate parallel work only when it helps. Assign separate write scopes, one owner per artifact and one integrator. Preserve required independent review. If independent review is unavailable, report that gap.
+- Verify the integrated result with a user scenario. Fix in-scope failures and recheck affected evidence. If blocked, finish independent work and state the unresolved dependency.
 - When scope changes, reuse evidence only for unchanged inputs and versions. Continue unaffected work while resolving blockers within the allowed scope.
 - Reuse this layer for repositories belonging to this project; do not initialize each child. Read applicable child instructions and route to repository-specific facts only as needed.
 - Version this layer in the collaboration root's own Git repository. Keep independent child repositories out of the parent index and stage only confirmed collaboration files; parent Git does not pin child revisions.

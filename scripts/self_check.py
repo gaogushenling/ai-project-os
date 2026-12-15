@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,11 @@ SCRIPTS = ROOT / "scripts"
 # human-facing document ships with a linked Chinese translation.
 BILINGUAL_DOCS = (
     (ROOT / "README.md", ROOT / "README_zh.md"),
+    (ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING_zh.md"),
+    (ROOT / "CHANGELOG.md", ROOT / "CHANGELOG_zh.md"),
+    (ROOT / "examples/README.md", ROOT / "examples/README_zh.md"),
+    *((ROOT / "docs" / f"{name}.md", ROOT / "docs" / f"{name}_zh.md")
+      for name in ("tools", "upgrade", "maintenance", "adoption")),
     (ROOT / "SKILL.md", ROOT / "SKILL_zh.md"),
     (ROOT / "docs" / "getting-started.md", ROOT / "docs" / "getting-started_zh.md"),
     (
@@ -62,6 +68,9 @@ def run(*args: str) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--demo", action="store_true", help="Also run all three offline Git examples")
+    args = parser.parse_args()
     check_bilingual_docs()
 
     for script in sorted(SCRIPTS.glob("*.py")):
@@ -99,6 +108,9 @@ def main() -> int:
         )
         run(str(SCRIPTS / "validate_project_os.py"), "--target", str(target))
 
+    if args.demo:
+        run(str(SCRIPTS / "demo.py"))
+        print("OFFLINE EXAMPLES CHECKED")
     print("BILINGUAL DOCS CHECKED")
     print("PROJECT INTEGRATIONS CHECKED")
     print("SELF CHECK PASSED")
