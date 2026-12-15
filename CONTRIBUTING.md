@@ -1,18 +1,18 @@
-# Help improve AI Project OS
+# 参与 AI Project OS
 
-**English** | [中文](./CONTRIBUTING_zh.md)
+**中文** | [English](./CONTRIBUTING_en.md) | [日本語](./CONTRIBUTING_ja.md) | [Русский](./CONTRIBUTING_ru.md)
 
-A reproducible adoption problem is a useful first contribution. Start with [the offline examples](./examples/). Try the same task from your editor and note the first instruction, directory or command that was wrong.
+可复现的接入问题就是有价值的首次贡献。先跑[离线示例](./examples/README.md)，再从自己的编辑器试一次，记录第一次选错的指令、工作目录或命令。
 
-- [Report a setup or upgrade problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md). Include the smallest synthetic folder layout and the exact failed command.
-- [Suggest a workflow](https://github.com/gaogushenling/ai-project-os/issues/new?template=workflow.md). Describe the user outcome and what evidence would convince you it works.
-- For a client compatibility report, include the client version, starting directory, overrides and what the agent actually read. Follow the [client checklist](./docs/tools.md).
+- [报告接入或升级问题](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md)，附上最小虚构目录和失败命令。
+- [提出工作流建议](https://github.com/gaogushenling/ai-project-os/issues/new?template=workflow.md)，说明用户目标和能证明它达成的证据。
+- 报告客户端兼容性时，参照[客户端验收清单](./docs/tools.md)，记录版本、启动目录、覆盖规则和实际读取内容。
 
-Remove credentials, real handoffs, private hostnames and local paths. Keep sensitive reports out of public issues. English and Chinese contributions are welcome.
+提交之前移除凭据、真实交接、内部域名和本机路径。涉及敏感信息的报告不要公开发布。欢迎使用中文、英文、日文或俄文参与。
 
-## Before a pull request
+## 提交改动之前
 
-Use Python 3.11+ and Git. Run from the root of the kit.
+在工具包根目录使用 Python 3.11+ 和 Git 执行以下检查。
 
 ```sh
 python -m unittest discover -s tests -v
@@ -20,8 +20,12 @@ python scripts/aios.py check --demo
 git diff --check
 ```
 
-Keep the runtime standard-library only. Add a regression test, describe the smallest user-visible change, and update both languages. Use temporary projects. Verify previews leave files unchanged and any write has a recovery path. For a protocol update, preserve the previous released templates as a baseline and test a customized upgrade and rollback.
+保持运行时只依赖标准库。新增回归测试，说明用户能观察到的变化，同步四种语言的文档。在临时项目中确认预演无写入且变更可恢复。修改协议时保留上一发布版本的模板基线，测试含本地定制的升级与回退。
 
-## What helps us prioritize
+## 文档语言
 
-The most useful reports include existing rules that need to coexist, clients that cannot discover a parent layer, and repeated corrections that cost a maintainer time. Report observed results and limitations. The demo checks local behavior only.
+中文是默认语言，文件名不加语言后缀。英文、日文、俄文分别使用 `_en.md`、`_ja.md`、`_ru.md`。保留每页的语言导航，正文链接指向同语种文档，命令保持可运行。旧的 `_zh.md` 文件保留为中文入口。
+
+## 我们希望收到的反馈
+
+特别欢迎已有规则共存、子仓启动找不到父层、同一错误需要反复纠正等案例。请区分实际观察和推断。演示仅检验本地行为。

@@ -1,0 +1,72 @@
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FAMILIES = (
+    "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
+    "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
+    "docs/upgrade", "references/recommended-integrations",
+)
+LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_languages_link_the_same_document(self):
+        for family in FAMILIES:
+            for suffix, label in LANGUAGES.items():
+                with self.subTest(document=family, language=label):
+                    path = ROOT / f"{family}{suffix}.md"
+                    self.assertTrue(path.is_file(), path.name)
+                    body = path.read_text(encoding="utf-8")
+                    nav = next(line for line in body.splitlines() if "**" + label + "**" in line)
+                    self.assertIn(nav, body[:900])
+                    for other, name in LANGUAGES.items():
+                        if suffix != other:
+                            self.assertIn(f"[{name}](./{Path(family).name}{other}.md)", nav)
+                    self.assertGreater(len(body.splitlines()), 10)
+
+    def test_previous_chinese_urls_still_reach_the_same_guide(self):
+        for family in FAMILIES:
+            with self.subTest(document=family):
+                alias = (ROOT / f"{family}_zh.md").read_text(encoding="utf-8")
+                self.assertIn(f"](./{Path(family).name}.md)", alias)
+
+    def test_homepage_examples_and_navigation_stay_localized(self):
+        for suffix in LANGUAGES:
+            with self.subTest(suffix=suffix):
+                home = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+                self.assertIn("python scripts/aios.py demo", home[:1400])
+                self.assertIn("python scripts/aios.py doctor", home)
+                self.assertIn(f"](./examples/README{suffix}.md)", home)
+                self.assertIn(f"](./docs/getting-started{suffix}.md)", home)
+                self.assertIn(f"](./CONTRIBUTING{suffix}.md)", home)
+                self.assertIn(f"](./CHANGELOG{suffix}.md)", home)
+                self.assertIn("DEMO-7", home)
+        self.assertIn("先试一次离线交接", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_translations_retain_executable_examples(self):
+        def commands(path):
+            text = path.read_text(encoding="utf-8")
+            return [re.split(r"\s+--task\s+", line.strip())[0]
+                    for line in text.splitlines()
+                    if re.match(r"^\s*(python (?:-B )?scripts/|git clone )", line)]
+
+        for family in FAMILIES:
+            reference = commands(ROOT / f"{family}.md")
+            for suffix in ("_en", "_ja", "_ru"):
+                with self.subTest(document=family, suffix=suffix):
+                    self.assertCountEqual(reference, commands(ROOT / f"{family}{suffix}.md"))
+
+    def test_self_check_includes_four_languages(self):
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/self_check.py")],
+                                capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("44 DOCUMENTS CHECKED", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

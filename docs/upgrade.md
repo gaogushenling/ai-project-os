@@ -1,33 +1,33 @@
-# Upgrade a collaboration layer
+# 升级协作层
 
-**English** | [中文](./upgrade_zh.md)
+**中文** | [English](./upgrade_en.md) | [日本語](./upgrade_ja.md) | [Русский](./upgrade_ru.md)
 
-Run these commands from the kit with Python 3.11 or newer. Select the existing collaboration root. Stop other writers and review uncommitted changes first.
+从工具仓库运行以下命令，使用 Python 3.11 或更高版本。目标为已有协作层根目录。先检查未提交改动并暂停其他写入。
 
 ```sh
 python -B scripts/upgrade.py --target <root> --dry-run
 python -B scripts/upgrade.py --target <root> --apply
 ```
 
-Omitting the action also previews. Preview creates no files. The upgrade covers only `AGENTS.md` and `.agents/skills/project-memory/SKILL.md`. It leaves facts, routes, memory, logs, installed capabilities, locks and ignore rules intact. Review new routes separately. Check the final diff and record the two reviewed files in the owning repository if appropriate. The only Git operation is a local, read-only ignore check before saving a backup.
+省略操作参数也只预演，预演不创建文件。工具只升级 `AGENTS.md` 和 `.agents/skills/project-memory/SKILL.md`，保留项目事实、路由、记忆、日志、已安装能力、锁和忽略规则。新路由需另行比对。完成后检查差异，按所属仓库流程记录经审查的协议变更。涉及 Git 的操作仅限保存备份前的本地只读忽略检查。
 
-## Customized instructions
+## 保留本地定制
 
-The kit ships the exact two templates from `be6078b`. A complete original template can be recognized even with a local header or footer. The current `0.2.0` version marker preserves existing customizations on subsequent runs. A marker identifies a version and does not certify the text. Duplicate or unsupported markers in either protocol stop the whole upgrade, even if the file also contains a complete current template.
+工具内置 `be6078b` 的两份原始模板。只在模板前后增加文字时仍可自动识别。重复运行时，已有 `0.2.0` 标记的协议会保留本地定制。版本标记只表明版本，不能证明文本完整。任一协议出现重复或不支持的版本标记，会停止整次升级，即使文件中也包含完整的当前模板。
 
-If the origin is unknown, check repository history. Only after verifying that the local edits were based on `be6078b`, add `--from-version be6078b` to the preview and apply commands. The tool compares each local file and the incoming template to that baseline. It preserves independent line edits, including local UTF-8 BOM and CRLF. Overlapping edits or competing insertions stop both updates before writing. Resolve conflicts manually against the old and new templates and review the result. For any other origin, compare manually.
+来源不明时先检查版本历史。确认本地定制基于 `be6078b` 后，才在预演和应用命令中加入 `--from-version be6078b`。工具分别比对旧模板、本地文件和新模板，合并互不重叠的行级修改，保留本地 UTF-8 BOM 和 CRLF。若修改重叠或在同一处插入不同内容，两份协议都不写入。请对照新旧模板手工处理冲突并审查结果。其他来源也需人工比对。
 
-## Recover a previous version
+## 回退到先前版本
 
-An actual change first saves original text, the source and target versions, and expected post-upgrade hashes under `.agents/local/upgrades/`. These records can contain private project instructions. Keep them local and use only a trusted rollback ID from this project's upgrade output. Each ID is the SHA-256 of the record.
+有实际更新时，工具先在 `.agents/local/upgrades/` 保存原文、来源和目标版本及升级后应有的文件哈希。记录可能含项目私有指令，限本地保存。仅使用本项目可信升级输出中的回退 ID，该 ID 为记录内容的 SHA-256。
 
-Inside a Git working tree, the upgrade checks the exact prospective JSON file with `git check-ignore` before creating its backup directory or writing either protocol. If Git cannot confirm the file is ignored, the upgrade stops. Check for later negations and nested `.gitignore` files that override `.agents/local/`, then rerun the preview and apply steps. Preview alone does not create or check a backup ID. A directory outside Git can still use a local backup.
+在 Git 工作树内，工具先用 `git check-ignore` 核实即将生成的具体 JSON 文件是否被忽略，再创建备份目录和写入协议。Git 无法确认时会停止升级。可检查后续的反向规则和下级 `.gitignore` 是否覆盖了 `.agents/local/`，处理后再预演和应用。单独预演不会生成或检查备份 ID。Git 工作树外的目录仍可使用本地备份。
 
 ```sh
 python -B scripts/upgrade.py --target <root> --rollback <id> --dry-run
 python -B scripts/upgrade.py --target <root> --rollback <id>
 ```
 
-Rollback checks the backup and all affected files before restoring anything. Later changes to any affected file block the whole rollback. Compare manually with the saved originals in that case. The record remains available after rollback.
+回退前先核验备份和全部受影响文件。只要一份文件在升级后又有改动，就停止整批回退，需人工对照备份原文。回退后保留记录。
 
-Ordinary layer validation runs before and after writing. Errors block the operation. Each replacement is atomic per file. If an observed write or validation failure occurs, the tool attempts to restore the previous bytes and refuses to overwrite concurrent edits. A process crash, storage failure or another writer can require manual recovery. Keep an independent backup. Run [the validator](./getting-started.md) separately with `--strict` to treat warnings as failures.
+写入前后均执行普通协作层校验，错误会阻止操作。每个文件单独原子替换。捕获到写入或校验失败时，工具尝试恢复操作前的原始字节，遇到并发改动会拒绝覆盖。进程意外终止、存储故障或并发写入仍可能需要人工恢复，请保留独立备份。需要将警告也视为失败时，另行运行[严格校验](./getting-started.md)并加上 `--strict`。

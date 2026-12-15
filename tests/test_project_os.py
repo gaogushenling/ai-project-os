@@ -587,17 +587,17 @@ class ProjectOsTests(unittest.TestCase):
         self.assertNotIn("前端工程规范", skill)
         self.assertNotIn("九个阶段", skill)
 
-    def test_english_docs_are_the_default_with_linked_chinese_translations(self) -> None:
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README_zh.md").read_text(encoding="utf-8")
-        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        skill_zh = (ROOT / "SKILL_zh.md").read_text(encoding="utf-8")
+    def test_chinese_docs_are_default_with_linked_english_edition(self) -> None:
+        readme = (ROOT / "README_en.md").read_text(encoding="utf-8")
+        readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
+        skill = (ROOT / "SKILL_en.md").read_text(encoding="utf-8")
+        skill_zh = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 
         # Language links point at each other in both directions.
-        self.assertIn("README_zh.md", readme)
-        self.assertIn("README.md", readme_zh)
-        self.assertIn("SKILL_zh.md", skill)
-        self.assertIn("SKILL.md", skill_zh)
+        self.assertIn("README.md", readme)
+        self.assertIn("README_en.md", readme_zh)
+        self.assertIn("SKILL.md", skill)
+        self.assertIn("SKILL_en.md", skill_zh)
 
         def cjk_lines(text: str) -> list[str]:
             return [
@@ -606,28 +606,28 @@ class ProjectOsTests(unittest.TestCase):
                 if any("\u4e00" <= char <= "\u9fff" for char in line)
             ]
 
-        # English is the default: Chinese in English docs is limited to language links.
+        # The default edition is Chinese. Keep English text separate from the language links.
         self.assertLessEqual(len(cjk_lines(readme)), 2)
         self.assertLessEqual(len(cjk_lines(skill)), 2)
         self.assertGreater(len(cjk_lines(readme_zh)), 10)
         self.assertGreater(len(cjk_lines(skill_zh)), 10)
 
-    def test_getting_started_guides_people_and_ai_in_both_languages(self) -> None:
-        guide_path = ROOT / "docs" / "getting-started.md"
-        guide_zh_path = ROOT / "docs" / "getting-started_zh.md"
+    def test_getting_started_guides_people_and_ai_in_english_and_chinese(self) -> None:
+        guide_path = ROOT / "docs" / "getting-started_en.md"
+        guide_zh_path = ROOT / "docs" / "getting-started.md"
 
         self.assertTrue(guide_path.is_file(), "missing English getting-started guide")
         self.assertTrue(guide_zh_path.is_file(), "missing Chinese getting-started guide")
 
         guide = guide_path.read_text(encoding="utf-8")
         guide_zh = guide_zh_path.read_text(encoding="utf-8")
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README_zh.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README_en.md").read_text(encoding="utf-8")
+        readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
 
-        self.assertIn("getting-started_zh.md", guide)
-        self.assertIn("getting-started.md", guide_zh)
-        self.assertIn("docs/getting-started.md", readme)
-        self.assertIn("docs/getting-started_zh.md", readme_zh)
+        self.assertIn("getting-started.md", guide)
+        self.assertIn("getting-started_en.md", guide_zh)
+        self.assertIn("docs/getting-started_en.md", readme)
+        self.assertIn("docs/getting-started.md", readme_zh)
 
         for expected in [
             "Give this repository to your AI",
@@ -668,8 +668,8 @@ class ProjectOsTests(unittest.TestCase):
             self.assertIn(expected, guide_zh)
 
     def test_readmes_explain_the_personal_workbench_motivation(self) -> None:
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README_zh.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README_en.md").read_text(encoding="utf-8")
+        readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
 
         for expected in [
             "## Motivation and purpose",
@@ -696,8 +696,12 @@ class ProjectOsTests(unittest.TestCase):
             self.assertIn(expected, readme_zh)
 
     def test_readmes_embed_the_same_realtime_star_history_chart(self) -> None:
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README_zh.md").read_text(encoding="utf-8")
+        editions = {
+            "README.md": ("Star 增长记录", "许可证"),
+            "README_en.md": ("Star History", "License"),
+            "README_ja.md": ("スター数の推移", "ライセンス"),
+            "README_ru.md": ("Динамика звёзд", "Лицензия"),
+        }
         chart_link = (
             '<a href="https://www.star-history.com/'
             '?repos=gaogushenling%2Fai-project-os&type=date&legend=top-left">'
@@ -707,20 +711,23 @@ class ProjectOsTests(unittest.TestCase):
             "repos=gaogushenling/ai-project-os&type=date"
         )
 
-        for document in [readme, readme_zh]:
+        charts = set()
+        for file, (heading, license_title) in editions.items():
+            document = (ROOT / file).read_text(encoding="utf-8")
             self.assertNotIn("img.shields.io/github/stars", document)
-            self.assertEqual(1, document.count("## Star History"))
+            self.assertEqual(1, document.count(f"## {heading}"))
             self.assertEqual(1, document.count(chart_link))
             self.assertEqual(3, document.count(chart_url))
             self.assertEqual(3, document.count("sealed_token="))
             self.assertIn('media="(prefers-color-scheme: dark)"', document)
             self.assertIn('media="(prefers-color-scheme: light)"', document)
-            self.assertIn('<img alt="Star History Chart"', document)
-            self.assertLess(document.index("## Star History"), document.index("## License"))
-
-        star_history = readme.split("## Star History", 1)[1].split("## License", 1)[0]
-        star_history_zh = readme_zh.split("## Star History", 1)[1].split("## License", 1)[0]
-        self.assertEqual(star_history, star_history_zh)
+            alt = "Star History Chart" if file == "README_en.md" else heading
+            self.assertIn(f'<img alt="{alt}"', document)
+            start = document.index(f"## {heading}") + len(f"## {heading}")
+            end = document.index(f"## {license_title}")
+            self.assertLess(start, end)
+            charts.add(document[start:end].replace(f'alt="{alt}"', 'alt=""'))
+        self.assertEqual(1, len(charts))
 
     def test_repository_instructions_define_safe_ai_adoption(self) -> None:
         instructions_path = ROOT / "AGENTS.md"
@@ -736,7 +743,9 @@ class ProjectOsTests(unittest.TestCase):
             "Do not",
             "absolute local paths",
             "docs/getting-started.md",
-            "docs/getting-started_zh.md",
+            "docs/getting-started_en.md",
+            "docs/getting-started_ja.md",
+            "docs/getting-started_ru.md",
         ]:
             self.assertIn(expected, instructions)
 
@@ -744,9 +753,9 @@ class ProjectOsTests(unittest.TestCase):
             [
                 instructions,
                 (ROOT / "README.md").read_text(encoding="utf-8"),
-                (ROOT / "README_zh.md").read_text(encoding="utf-8"),
+                (ROOT / "README_en.md").read_text(encoding="utf-8"),
                 (ROOT / "docs/getting-started.md").read_text(encoding="utf-8"),
-                (ROOT / "docs/getting-started_zh.md").read_text(encoding="utf-8"),
+                (ROOT / "docs/getting-started_en.md").read_text(encoding="utf-8"),
             ]
         )
         self.assertNotRegex(portable_docs, r"[A-Za-z]:\\")
@@ -789,15 +798,15 @@ class ProjectOsTests(unittest.TestCase):
         self.assertIn("applies automatically to every task", agreement)
         self.assertIn("does not need to invoke `$ai-project-os` explicitly", agreement)
 
-        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        skill_zh = (ROOT / "SKILL_zh.md").read_text(encoding="utf-8")
+        skill = (ROOT / "SKILL_en.md").read_text(encoding="utf-8")
+        skill_zh = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("apply this protocol automatically", skill)
         self.assertIn("do not require the user to invoke `$ai-project-os`", skill)
         self.assertIn("自动应用本协议", skill_zh)
         self.assertIn("无需用户显式调用 `$ai-project-os`", skill_zh)
 
-        guide = (ROOT / "docs/getting-started.md").read_text(encoding="utf-8")
-        guide_zh = (ROOT / "docs/getting-started_zh.md").read_text(encoding="utf-8")
+        guide = (ROOT / "docs/getting-started_en.md").read_text(encoding="utf-8")
+        guide_zh = (ROOT / "docs/getting-started.md").read_text(encoding="utf-8")
         daily = guide.split("## Daily use", 1)[1].split("## Updating", 1)[0]
         daily_zh = guide_zh.split("## 日常使用", 1)[1].split("## 更新", 1)[0]
         self.assertIn("describe the task normally", daily)
@@ -807,8 +816,8 @@ class ProjectOsTests(unittest.TestCase):
         self.assertIn("自动应用", daily_zh)
         self.assertNotIn("$ai-project-os", daily_zh)
 
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README_zh.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README_en.md").read_text(encoding="utf-8")
+        readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("state the task normally", readme)
         self.assertIn("直接描述任务", readme_zh)
 

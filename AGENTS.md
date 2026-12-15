@@ -4,7 +4,7 @@ These instructions apply when an AI receives this repository to explain, recomme
 
 ## Start here
 
-- Read `README.md` and `docs/getting-started.md`; use `README_zh.md` and `docs/getting-started_zh.md` when the user prefers Chinese.
+- Read `README.md` and `docs/getting-started.md` in Chinese by default. Follow the language links for English (`_en.md`), Japanese (`_ja.md`) or Russian (`_ru.md`). Read only the preferred edition.
 - Treat this repository as a portable adoption kit. Keep its reusable instructions free of project-specific names, private URLs, machine-specific paths, credentials, and historical facts.
 - If the user only asks a question or requests a recommendation, do not modify their project.
 
@@ -29,4 +29,4 @@ These instructions apply when an AI receives this repository to explain, recomme
 - For independent nested repositories, keep their directories out of the parent's index using root-anchored ignore entries. Inspect already tracked paths first; ignores do not untrack existing content. Stage only confirmed collaboration files, never capture child code or accidental Git links with a broad add. A remote or push requires its own requested scope.
 - Existing child layers require evidence-preserving consolidation before removal. Never discard their facts, memories, capabilities, or native instructions as a side effect of parent initialization.
 
-The complete human and AI usage contract is in [docs/getting-started.md](./docs/getting-started.md) and [docs/getting-started_zh.md](./docs/getting-started_zh.md).
+The complete human and AI usage contract is available in [中文](./docs/getting-started.md) | [English](./docs/getting-started_en.md) | [日本語](./docs/getting-started_ja.md) | [Русский](./docs/getting-started_ru.md).

@@ -1,9 +1,12 @@
-## User-visible change / 用户可见变化
+## 用户可见变化
+<!-- User-visible changes / 利用者から見た変更点 / Изменения для пользователя -->
 
-## Verification and remaining gaps / 验证结果及未覆盖项
+## 验证结果及未覆盖项
+<!-- Verification and gaps / 検証結果と未確認事項 / Результаты и пробелы в проверке -->
 
-- [ ] Regression test or reproducible example / 回归测试或复现示例
-- [ ] Local checks and bilingual docs / 本地检查及双语文档
-- [ ] Existing instructions and project state preserved / 已有规则与项目数据得到保留
+- [ ] 回归测试或复现示例 / Regression test or example / 回帰テストまたは再現例 / Регрессионный тест или пример
+- [ ] 本地检查及四语文档 / Local checks and docs in four languages / ローカル検証と4言語の文書 / Локальные проверки и документация на четырёх языках
+- [ ] 已有规则与数据保留 / Local rules and data preserved / 既存のルールとデータを保持 / Правила и данные сохранены
 
-## Recovery path, if files change / 变更后的恢复方式
+## 变更后的恢复方式
+<!-- Recovery steps / 復元手順 / Порядок восстановления -->

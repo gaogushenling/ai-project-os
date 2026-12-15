@@ -1,12 +1,16 @@
 ---
-name: Workflow idea / 工作流建议
-about: Describe a recurring task and a measurable outcome / 描述常见任务和验收方法
+name: 工作流建议 / Workflow / 作業手順 / Рабочий процесс
+about: 任务与验收方法。Task and acceptance criteria. 作業と確認方法。Задача и критерии приёмки.
 ---
 
-### Task and user / 谁在做什么
+### 谁在做什么
+<!-- Task and user / 利用者と作業内容 / Кто выполняет задачу и в чём она состоит -->
 
-### What costs you time today / 现在的困难
+### 现在的困难
+<!-- What takes time / 時間がかかる箇所 / Что отнимает время -->
 
-### How to tell the change works / 如何验证
+### 如何验证
+<!-- Evidence of success / 結果の確認方法 / Как проверить результат -->
 
-### Existing rules that must be preserved / 需要保留的原有规范
+### 需要保留的原有规范
+<!-- Existing rules to preserve / 維持すべきルール / Какие правила нужно сохранить -->

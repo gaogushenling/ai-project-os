@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,47 +14,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 
-# Bilingual documentation layout: English is the default, and every
-# human-facing document ships with a linked Chinese translation.
-BILINGUAL_DOCS = (
-    (ROOT / "README.md", ROOT / "README_zh.md"),
-    (ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING_zh.md"),
-    (ROOT / "CHANGELOG.md", ROOT / "CHANGELOG_zh.md"),
-    (ROOT / "examples/README.md", ROOT / "examples/README_zh.md"),
-    *((ROOT / "docs" / f"{name}.md", ROOT / "docs" / f"{name}_zh.md")
-      for name in ("tools", "upgrade", "maintenance", "adoption")),
-    (ROOT / "SKILL.md", ROOT / "SKILL_zh.md"),
-    (ROOT / "docs" / "getting-started.md", ROOT / "docs" / "getting-started_zh.md"),
-    (
-        ROOT / "references" / "recommended-integrations.md",
-        ROOT / "references" / "recommended-integrations_zh.md",
-    ),
+DOCUMENTS = (
+    "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
+    "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
+    "docs/upgrade", "references/recommended-integrations",
 )
+LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
 
-def has_cjk(text: str) -> bool:
-    return any("\u4e00" <= char <= "\u9fff" for char in text)
-
-
-def check_bilingual_docs() -> None:
-    """Verify the bilingual docs: English defaults, zh translations, mutual links."""
-    for default, translated in BILINGUAL_DOCS:
-        if not default.is_file():
-            raise ValueError(f"Missing default documentation: {default.relative_to(ROOT)}")
-        if not translated.is_file():
-            raise ValueError(f"Missing Chinese translation: {translated.relative_to(ROOT)}")
-        default_text = default.read_text(encoding="utf-8")
-        translated_text = translated.read_text(encoding="utf-8")
-        if translated.name not in default_text or default.name not in translated_text:
-            raise ValueError(
-                f"Language links missing between {default.name} and {translated.name}"
-            )
-        cjk_lines = [line for line in default_text.splitlines() if has_cjk(line)]
-        if len(cjk_lines) > 2:
-            raise ValueError(
-                f"{default.relative_to(ROOT)} must default to English; "
-                f"found {len(cjk_lines)} Chinese lines"
-            )
+def check_documentation() -> int:
+    """Check navigation, language markers and relative links in the published guides."""
+    markers = {"": r"[\u4e00-\u9fff]", "_ja": r"[ぁ-んァ-ン]", "_ru": r"[а-яА-Я]"}
+    editions = {ROOT / f"{doc}{code}.md": code for doc in DOCUMENTS for code in LANGUAGES}
+    for path, code in editions.items():
+        if not path.is_file():
+            raise ValueError(f"Missing document: {path.relative_to(ROOT)}")
+        text = path.read_text(encoding="utf-8")
+        name = path.stem.removesuffix(code)
+        nav = " | ".join(
+            f"**{label}**" if lang == code else f"[{label}](./{name}{lang}.md)"
+            for lang, label in LANGUAGES.items()
+        )
+        if nav not in text[:900]:
+            raise ValueError(f"Check language links: {path.relative_to(ROOT)}")
+        body = text.replace(nav, "")
+        if code in markers and len(re.findall(markers[code], body)) < 20:
+            raise ValueError(f"Missing {LANGUAGES[code]} content in {path.name}")
+        if code == "_en" and len(re.findall(r"[\u4e00-\u9fff]", body)) > 20:
+            raise ValueError(f"Check English content in {path.name}")
+        for link in re.findall(r"\]\((\.[^)\s]+)\)", body):
+            dest = (path.parent / link.split("#")[0]).resolve()
+            if not dest.is_relative_to(ROOT) or not dest.exists():
+                raise ValueError(f"Broken link in {path.name}: {link}")
+            if dest in editions and editions[dest] != code:
+                raise ValueError(f"Wrong language in {path.name}: {link}")
+    return len(editions)
 
 
 def run(*args: str) -> None:
@@ -71,7 +66,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="Also run all three offline Git examples")
     args = parser.parse_args()
-    check_bilingual_docs()
+    documents = check_documentation()
 
     for script in sorted(SCRIPTS.glob("*.py")):
         compile(script.read_bytes(), str(script), "exec")
@@ -111,7 +106,7 @@ def main() -> int:
     if args.demo:
         run(str(SCRIPTS / "demo.py"))
         print("OFFLINE EXAMPLES CHECKED")
-    print("BILINGUAL DOCS CHECKED")
+    print(f"{documents} DOCUMENTS CHECKED")
     print("PROJECT INTEGRATIONS CHECKED")
     print("SELF CHECK PASSED")
     return 0

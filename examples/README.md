@@ -1,28 +1,28 @@
-# A handoff you can reproduce
+# 一次可复现的跨会话交接
 
-**English** | [中文](./README_zh.md) · [Back to the kit](../README.md)
+**中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md) · [返回首页](../README.md)
 
-From the kit root with Python 3.11+ and Git, run one command. No network, API key or model is needed.
+在工具包根目录执行以下命令。只需 Python 3.11+ 和 Git，无需网络、密钥或模型。
 
 ```sh
 python scripts/aios.py demo
 ```
 
-| Scenario | Starting point | What the exercise checks |
+| 场景 | 初始条件 | 验证内容 |
 | --- | --- | --- |
-| [Single repository](./single-repository/) | Python manifest | A preview writes nothing. An initialized, uncommitted layer is still partial. |
-| [Multi-repository workspace](./multi-repository/) | A web client and Java API | Discovery finds both Git roots. The shared layer records neither child's code nor a Git link. |
-| [Existing project](./existing-project/) | Native instructions for note imports | Doctor catches the disconnected entry even with valid data. Adding a pointer preserves the original bytes. |
+| [单仓库](./single-repository/) | Python 项目清单 | 预演没有写入，初始化后尚未提交时接入仍不完整 |
+| [多仓库工作区](./multi-repository/) | 前端和 Java 接口各有独立 Git | 探测识别两个子仓，父仓不包含子仓代码或 Git 链接 |
+| [已有规范的项目](./existing-project/) | 已有关于笔记导入的项目规则 | 即使数据校验通过，体检仍能发现入口未接通。接通后原文字节保持不变 |
 
-The demo copies only fixture files into fresh temporary directories and makes local example commits in them. It fills sample facts, checks the actual routes and validates the layer. It writes a successful validation handoff for `DEMO-7` and a distractor for `DEMO-70`. A fresh process must retrieve exactly the first record. Doctor must then report `ready`, and the temporary directories are cleaned up.
+演示仅把样例文件复制到临时目录并在其中创建本地示例提交。它填入示例事实，检查路由并验证协作层。随后为 `DEMO-7` 写下校验通过的交接记录，再加一条编号相近的 `DEMO-70`。新进程必须只取回前者。最终体检应显示 `ready`，临时目录会自动清理。
 
 ```sh
 python scripts/aios.py demo --scenario existing-project --format json
 python scripts/aios.py demo --scenario multi-repository
 ```
 
-## Evaluate a real workflow
+## 怎样评估真实效果
 
-Use the same task, commit and client settings in two fresh sessions on disposable copies. Keep one copy unchanged and adopt the layer in the other. Ask each client to locate the test command and its working directory, recover the same handoff and explain the pending acceptance check. Make the same source evidence available in both copies.
+选择同一任务、提交和客户端设置，在两份临时副本中分别新建会话。保留其中一份原样，另一份接入协作层。让两个会话定位测试命令及执行目录、恢复同一条交接记录、说明待验收事项。确保两边都能查到相同的原始证据。
 
-Record correct answers, user corrections and elapsed time for each run. Repeat and keep failures. Report the project, model, number of trials and median time. Report token counts only if the client measures them. Demo output reports local file sizes and setup checks. It makes no claim about model quality or time saved.
+每轮记录答对项数、人工纠正次数和耗时。重复多次，保留失败样本，报告项目、模型、试验次数与耗时中位数。仅在客户端实际测量时报告 Token 用量。演示命令只报告文件体积和接入结果，无法据此推断模型质量或节约了多少时间。

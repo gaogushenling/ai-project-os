@@ -1,105 +1,105 @@
-# Getting Started with AI Project OS
+# AI Project OS 入门指南
 
-**English** | [中文](./getting-started_zh.md)
+**中文** | [English](./getting-started_en.md) | [日本語](./getting-started_ja.md) | [Русский](./getting-started_ru.md)
 
-AI Project OS adds a small, portable collaboration layer to an existing project or product workspace. It gives an AI a project-owned entry point for facts, task routing, useful memory, capability state, and delivery checks. Its root can contain several independent Git repositories; it does not replace their documentation, Git workflow, or engineering standards.
+AI Project OS 为现有项目或产品工作区增加一层轻量、可移植的 AI 协作能力，让 AI 从项目自身读取事实、任务路由、有效记忆、能力状态和交付检查。协作层根目录可以包含多个独立 Git 仓库；它不替代各仓库的项目文档、Git 工作流或工程规范。
 
-## Follow one example
+## 使用前准备
 
-Run `python scripts/aios.py demo` from the kit to see [three temporary projects](../examples/). [Discover the target](./adoption.md) with `python scripts/aios.py detect --target ../notes` before writing. Replace `../notes` with the collaboration root. Use `python scripts/aios.py doctor --target ../notes` after setup. If an existing entry is disconnected, preview a [shared instruction pointer](./tools.md). Check the client with one real task.
+- Python 3.11 或更高版本
+- AI 可以访问本仓库，或本仓库与目标项目位于同一台机器
+- 对目标项目具有读取权限
+- 写入前确认目标工作区是干净的，或已了解其中的现有改动
+- 完整接入需要协作层根目录拥有自己的 Git 仓库，并为共享记录形成已审查的本地提交
 
-## What you need
+初始化器只准备文件，不会执行 `git init`、重组 Git 仓库、安装可选工具、启用 MCP Server 或连接生产系统。协作层根目录没有 Git 时，可以预演或准备文件，但不能宣称已完成完整接入。
 
-- Python 3.11 or later
-- This repository available to the AI or on the same machine as the target project
-- Read access to the target project
-- A clean or understood target working tree before files are written
-- A Git repository owned by the collaboration root and a reviewed local commit of shared records for complete adoption
+## 先试一个示例
 
-The initializer only prepares files. It does not run `git init`, reorganize repositories, install optional tools, enable MCP servers, or contact production systems. Without Git at the collaboration root, a dry-run or file preparation is possible, but complete adoption is still pending.
+在工具包根目录运行 `python scripts/aios.py demo` 体验[三个临时项目](../examples/README.md)。写入前先用 `python scripts/aios.py detect --target ../notes` [探测项目](./adoption.md)，将 `../notes` 换成实际协作层根目录。完成后运行 `python scripts/aios.py doctor --target ../notes`。原入口未接通时先预览[共享指令](./tools.md)，再在实际客户端验收一项任务。
 
-## Give this repository to your AI
+## 把这个仓库交给 AI
 
-This is the recommended path. Share this repository together with the project you want to adopt, then say:
+这是推荐方式。将本仓库与需要接入的项目一起交给 AI，然后告诉它：
 
-> Help me adopt AI Project OS in this project. Inspect it read-only first, recommend the right scope, show the dry-run result, and ask me only about decisions that materially change the result.
+> 请帮我在这个项目中接入 AI Project OS。先只读检查，推荐合适的作用范围，展示预演结果，只在会实质影响结果时让我决策。
 
-The AI should:
+AI 应该：
 
-1. Read this guide and the repository-level `AGENTS.md`.
-2. Inspect the target without changing it.
-3. Identify existing Git roots, tracked or ignored nested repositories, project instructions, `docs/ai/` in ancestors and relevant children, submodules, working-tree changes, and the actual product boundary.
-4. Reuse a covering layer or recommend one initialization root for the product, and explain where shared and repository-specific facts should live. Do not initialize each child simply because it has its own Git root.
-5. Explain the generated files, current limitations, and rollback path, along with the owning Git repository and tracking scope. Reuse the root's existing Git repository; if absent, include its creation explicitly in the adoption plan.
-6. Run a dry-run.
-7. Ask the user only when the target, authority boundary, overwrite behavior, or Git organization requires a real choice. A user's explicit request for a parent Git repository authorizes that part of the confirmed plan; do not ask for the same authorization again.
-8. Establish the authorized owning Git repository if needed, initialize after the scope is clear, validate the files and tracking boundary, and explain daily use. Report any pending commit separately; creating files or running `git init` alone does not produce a recorded version.
+1. 阅读本指南和仓库根目录的 `AGENTS.md`。
+2. 在不修改目标项目的前提下完成检查。
+3. 识别已有 Git 根目录、已跟踪或被忽略的嵌套仓库、项目指令、祖先及相关子目录中的 `docs/ai/`、Submodule、工作区改动和真实产品边界。
+4. 复用覆盖该范围的已有协作层，或为整个产品推荐一个初始化根目录，并解释共享事实与仓库专属事实分别放在哪里。不能仅因子目录有独立 Git 就逐个初始化。
+5. 说明生成文件、当前限制和回退方式，以及所属 Git 仓库和跟踪范围。根目录已有 Git 时复用；没有时将建立 Git 明确纳入接入计划。
+6. 执行预演。
+7. 只在目标目录、事实权威边界、覆盖行为或 Git 组织方式存在真实选择时询问用户。用户已明确要求父目录建立 Git，即已授权已确认计划中的这一步，不要重复索取同一授权。
+8. 按授权补齐所属 Git 仓库，范围明确后初始化，验证文件及跟踪边界，并说明日常使用方式。尚未提交的事项单独报告；仅生成文件或执行 `git init` 不会形成已记录的版本。
 
-The AI may decide safe and reversible details from inspected evidence. It must not silently restructure Git repositories, overwrite existing instructions, write machine-specific paths into committed files, or enable optional capabilities.
+AI 可以依据检查结果自行决定安全、可恢复的细节，但不能静默重组 Git 仓库、覆盖已有指令、把本机路径写入提交文件或启用可选能力。
 
-## Manual setup
+## 手动接入
 
-Clone the kit and enter its directory:
+克隆并进入本仓库：
 
 ```powershell
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
 ```
 
-Run the commands below from the kit checkout, with `--target` pointing to the confirmed collaboration root. If working elsewhere, use the resolved script and target paths; initialization does not copy these maintenance scripts into the target. Preview all planned files before writing:
+下面的命令从本接入工具仓库运行，`--target` 指向已确认的协作层根目录。在其他目录工作时，使用解析后的脚本和目标路径；初始化不会将这些维护脚本复制进目标项目。写入前先预览全部计划文件：
 
 ```powershell
 python scripts/init_project_os.py --target <project-root> --dry-run
 ```
 
-Initialize after reviewing the preview:
+确认预演结果后初始化：
 
 ```powershell
 python scripts/init_project_os.py --target <project-root>
 ```
 
-The initializer preserves existing files by default. Do not use `--force` until you have reviewed which template and protocol files it refreshes. It also refuses to create a layer below an existing ancestor layer, even with `--force` or `--dry-run`. Use `--allow-nested` only when an independent nested project deliberately needs its own layer; it does not consolidate existing layers.
+初始化器默认保留已有文件。在确认 `--force` 会刷新哪些模板和协议文件之前，不要使用它。祖先目录已有协作层时，它也会拒绝在下面新建第二份，`--force` 和 `--dry-run` 都不能绕过。仅当嵌套目录是有意独立管理的项目时才使用 `--allow-nested`；该选项不会合并现有协作层。
 
-## Choose the project root
+## 选择项目根目录
 
-### Single repository
+### 单仓库
 
-For a standalone product in one repository, use its Git repository root as `<project-root>`. If it already belongs to a product workspace with a shared layer, reuse that layer instead. The generated files can be committed with their owning repository.
+单个仓库承载独立产品时，使用其 Git 仓库根目录作为 `<project-root>`。如果它已经属于有共享协作层的产品工作区，则复用共享层。生成文件可以跟随所属仓库提交。
 
-### Multi-repository workspace
+### 多仓库工作区
 
-For several repositories belonging to one product under a common parent, prefer one layer at that parent, with its own Git repository to version shared records. The collaboration root is the product/context boundary; child Git repositories retain their code and independent histories. Reuse an existing parent Git repository, or include creating one in an explicitly authorized adoption plan. Do not choose an unrelated collection of projects as one workspace merely to reduce file count.
+同一产品的多个仓库位于共同父目录时，优先只在该父目录放一份协作层，并由父目录自己的 Git 仓库记录共享资料的版本。协作层根目录是产品和上下文边界，子 Git 仓库保留代码和独立历史。父目录已有 Git 时复用；没有时，将建立 Git 纳入明确授权的接入计划。不能为了减少文件数量，把存放多个无关项目的大目录当成一个工作区。
 
-For example, initialize only `product-workspace/`:
+例如，只初始化 `product-workspace/`：
 
 ```text
 product-workspace/
-  .git/                       # shared records and selected workspace documents
-  .gitignore                  # excludes complete child repository directories
+  .git/                       # 共享记录和选定的工作区文档
+  .gitignore                  # 排除完整子仓库目录
   AGENTS.md
   .agents/skills/project-memory/SKILL.md
-  docs/ai/                     # one shared layer
-  api/.git/                    # independent code repository
-  web/.git/                    # independent code repository
+  docs/ai/                     # 唯一共享协作层
+  api/.git/                    # 独立代码仓库
+  web/.git/                    # 独立代码仓库
 ```
 
-Keep ownership and execution explicit:
+明确区分数据归属和执行位置：
 
-- Shared identity, repository roles, cross-repository decisions, memory, and acceptance rules live in the parent layer. In `docs/ai/project.json`, give the parent `{"path": ".", "role": "workspace-control"}` and add children such as `{"path": "api", "role": "backend"}` and `{"path": "web", "role": "frontend"}`. Use verified roles rather than leaving the template's `.` labeled as the primary code repository.
-- Repository-specific facts can live in optional `docs/ai/repositories/api.json` and `web.json`, loaded only by matching routes. Existing native instructions, README files, and code stay in their repositories; route to them rather than copying their contents.
-- Every repository command declares a workspace-relative working directory: for example, `{"command": "npm test", "cwd": "web"}`. Do not run a child's command in the parent or assume all repositories share tools and verification status. This is an example, not a verified command.
-- Git status, diff, commit, and history checks run in the owning repository: shared records in the parent, code in each child. The parent Git repository does not automatically pin child revisions or combine their histories.
-- Portable paths are relative to the collaboration root. Machine-specific checkout mappings remain local-only, and routes cannot escape the root, including through symlinks.
+- 产品身份、仓库角色、跨仓决策、记忆和共同验收规则放在父层。`docs/ai/project.json` 中将父仓库记录为 `{"path": ".", "role": "workspace-control"}`，再加入 `{"path": "api", "role": "backend"}`、`{"path": "web", "role": "frontend"}` 等子仓库。角色应来自核实，不将模板中的 `.` 继续标为主代码仓库。
+- 仓库专属事实可按需放在 `docs/ai/repositories/api.json`、`web.json`，只由命中的路由加载。子仓库已有指令、README 和代码保留在原位置，通过路由引用，不复制整份内容。
+- 每个仓库命令明确相对工作区的执行目录，例如 `{"command": "npm test", "cwd": "web"}`。不能在父目录直接执行子仓库命令，也不能假定多个仓库共用工具和验证状态。这里仅展示格式，不代表命令已经核实。
+- Git 状态、差异、提交和历史检查在所属仓库执行：共享记录在父仓库，代码在各子仓库。父 Git 不会自动锁定子仓库版本，也不会合并它们的历史。
+- 可移植路径相对协作层根目录；本机检出映射保持仅本地使用。路由不能越出根目录，通过符号链接越界也不允许。
 
-Open the AI at the parent workspace for daily use. Parent-only files are not guaranteed to be discovered by a session started at a child Git root. Codex, for example, normally searches project instructions and skills only within its detected project/Git scope ([AGENTS.md discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [skill discovery](https://learn.chatgpt.com/docs/build-skills)). If child-only sessions are required, explicitly load the parent `AGENTS.md` and memory entry, or deliberately add a thin relative pointer that preserves native child rules. A pointer is not another initialization, and it does not make parent MCP configuration automatically available. Verify configuration discovery and trust in the chosen tool separately.
+日常使用优先在父工作区打开 AI。从子 Git 根单独启动时，不保证会发现仅放在父目录的文件。例如 Codex 通常只在检测到的项目/Git 范围内发现指令和 Skill（[AGENTS.md 发现规则](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Skill 发现规则](https://learn.chatgpt.com/docs/build-skills)）。需要独立进入子仓库时，显式读取父级 `AGENTS.md` 和记忆入口，或有意增加保留原生子仓规则的轻量相对指针。指针不是第二次初始化，也不会使父级 MCP 配置自动可用；需要另行核实所用工具的配置发现规则及信任状态。
 
-If the parent has no Git repository yet, treat generated files as preparation, and establish the authorized parent Git repository before declaring complete adoption. The initializer does not do this for you. Do not move checkouts or convert them to submodules as a side effect. For unrelated products or intentionally standalone projects, separate initialization remains appropriate.
+父目录尚无 Git 时，生成文件只算准备工作；完成完整接入前，应按授权建立父 Git 仓库。初始化器不会代为执行这一步。不能顺带移动检出目录或将子仓库转换为 Submodule。无关产品或有意独立使用的项目仍适合分别初始化。
 
-### Version the shared workspace safely
+### 安全记录共享工作区的版本
 
-The default parent tracking scope is the shared AI layer, its ignore rules, and workspace documents the user has selected. Exclude complete independent child repositories with root-anchored ignore entries. The parent still reads their files through routes, while each child owns its code history.
+父仓库默认只跟踪共享 AI 层、其忽略规则和用户选定的工作区文档。使用根目录锚定的忽略项排除完整独立子仓库；父层仍可通过路由读取子仓库文件，各子仓库继续管理代码历史。
 
-Before writing, verify the chosen product boundary and the actual repository roots. These read-only commands are examples for children named `api` and `web`; use inspected names:
+写入前先核实选定的产品边界和真实 Git 根。下面以 `api`、`web` 为例展示只读检查，使用时替换为已核实的目录名：
 
 ```powershell
 git -C <project-root> rev-parse --show-toplevel
@@ -112,22 +112,22 @@ git -C <project-root>/web rev-parse --show-toplevel
 git -C <project-root>/web status --short
 ```
 
-If the parent has no Git repository, its Git checks may fail; if they resolve to an ancestor, that ancestor is not a Git repository owned by the selected root. If an existing parent already tracks child files or has `160000` gitlink entries, record that evidence and resolve the tracking/topology choice before changing its index. Ignore rules do not untrack existing entries. Deliberately chosen existing submodules keep their authorized topology; do not remove their gitlinks to satisfy the independent-child example below.
+父目录没有 Git 时，对它的 Git 检查可能失败；若解析到祖先 Git 根，也不代表选定根目录已拥有自己的仓库。父仓库已经跟踪子目录文件或存在模式为 `160000` 的 gitlink 时，先记录证据，解决跟踪范围和拓扑选择，再修改索引。添加忽略规则不会取消已有跟踪。有意采用的现有 Submodule 应保留其已授权拓扑，不能为了满足下文独立子仓库范例而移除 gitlink。
 
-Run the initializer's dry-run from the kit checkout as shown above. Only after the scope and parent-Git plan are confirmed, create Git when the root does not already own a repository:
+先按上文从本接入工具仓库执行初始化器预演。只有范围和父 Git 计划已确认，且根目录没有自己的 Git 仓库时，才执行：
 
 ```powershell
 git -C <project-root> init
 ```
 
-Then run the initializer from the kit checkout, complete the verified facts, and add these entries to the parent's `.gitignore`, preserving its existing rules. Substitute actual child directory names and inspect any later rules that could override these exclusions:
+随后从接入工具仓库运行初始化器，补全核实过的事实，并在父 `.gitignore` 中添加以下规则，保留已有规则。目录名以实际子仓库为准，并检查后面的规则是否会覆盖这些排除项：
 
 ```gitignore
 /api/
 /web/
 ```
 
-Review the full file inventory, including untracked files and logs, and keep private materials and local checkout mappings excluded. Before staging, confirm the child directories are ignored. Stage only the reviewed shared-layer paths and ignore file; add selected workspace documents by exact path in a separate command:
+检查完整文件清单，包括未跟踪文件和日志，排除私有资料及本机检出映射。暂存前确认子目录已被忽略，再只暂存核实过的共享层路径和忽略文件；用户选定的工作区文档另用准确路径添加：
 
 ```powershell
 git -C <project-root> check-ignore -- api/ web/
@@ -138,7 +138,7 @@ git -C <project-root> ls-files --stage
 git -C <project-root> ls-files --stage -- api web
 ```
 
-Do not use `git add .` or force-add child directories. For this independent-child layout, the final parent index must contain neither `160000` gitlinks nor child code; the last command must have no output. Review all staged content before committing. When the user requests recording the collaboration layer in parent Git, a reviewed local commit within the confirmed scope is already authorized; follow the project's commit process without asking again. Remote creation/configuration and pushing require their own authorization. For example, after review:
+不要使用 `git add .`，也不要强行添加子目录。在这种独立子仓库布局中，最终父索引不能包含 `160000` gitlink 或子仓库代码，最后一条命令必须没有输出。提交前审查全部暂存内容。用户要求以父 Git 记录协作层时，已授权在确认范围内完成经审查的本地记录，按项目提交流程执行，不重复询问；远端创建、配置及推送仍需相应授权。例如审查后执行：
 
 ```powershell
 git -C <project-root> commit -m "Initialize shared AI collaboration layer"
@@ -146,158 +146,158 @@ git -C <project-root> show --stat --oneline HEAD
 git -C <project-root> status --short
 ```
 
-Check that the local commit contains only the intended shared records. If Git identity is missing or project rules prevent a commit, report "version recording pending"; do not change global identity or treat `git init` as history. Complete adoption still awaits the recorded version.
+核对本地提交只包含预期共享记录。缺少 Git 身份或项目规则禁止提交时，报告“版本记录待完成”，不修改全局身份，也不把 `git init` 当作已有历史；形成已记录版本前，完整接入仍待完成。
 
-Parent Git versions shared facts; it does not make a parent clone reproduce child repositories or lock their revisions. If revision pinning is required, let the user choose an explicit manifest or submodule workflow. Do not change repository structure automatically.
+父 Git 记录共享事实的版本，不能保证克隆父仓库即可复现子仓库，也不会锁定其版本。确有版本锁定需求时，由用户明确选择版本清单或 Submodule 流程，不自动改变仓库结构。
 
-### Git submodules
+### Git Submodule
 
-Submodules are useful when a parent repository must pin and reproduce exact child revisions. They add operational cost: cloning, branch switching, updates, CI, and detached-HEAD behavior need deliberate handling.
+当父仓库需要锁定并复现子仓库的准确版本时，可以使用 Submodule。它也会增加克隆、分支切换、更新、CI 和 detached HEAD 等操作成本，需要团队明确管理方式。
 
-AI Project OS may describe an existing submodule layout, but it must not convert repositories into submodules without an explicit user request.
+AI Project OS 可以描述已有的 Submodule 结构，但没有用户明确要求时，不能把现有仓库自动转换为 Submodule。
 
-### Ignored nested repositories
+### 被父仓库忽略的嵌套仓库
 
-Ignored nested repositories are the default for a shared parent Git repository whose children retain independent histories. The parent versions the collaboration layer and selected workspace documents. It does not automatically record child remotes or revisions, so a fresh parent clone cannot reproduce the complete workspace by itself.
+子仓库保留独立历史时，父 Git 默认忽略完整子仓库目录，记录共享协作层和选定工作区文档。它不会自动记录子仓库的远端和版本，所以只克隆父仓库无法复现完整工作区。
 
-Use this as a local organization choice, not as evidence that the parent owns or versions the child repositories. Record only portable logical roles in committed files and keep local checkout mappings ignored.
+应把它当成本地组织方式，不能据此认定父仓库拥有或管理子仓库版本。提交文件只记录可移植的逻辑角色，本地检出映射保持忽略。
 
-Independent sibling repositories outside the initialized root remain outside the current route-safety boundary. For one product, choose a suitable common parent before initializing, if its scope is authorized. Otherwise keep only logical relationships or use separate layers. Do not add out-of-root route targets.
+位于初始化根目录之外的独立同级仓库仍超出当前路由安全边界。同一产品可在范围已授权的前提下，初始化前选择合适的共同父目录；否则只记录逻辑关系或使用独立层。不要添加越过根目录的路由目标。
 
-### Consolidate existing child layers
+### 合并已有的子目录协作层
 
-Parent initialization preserves existing files and does not automatically migrate or remove child layers. Before consolidating:
+父层初始化会保留已有文件，不会自动迁移或删除子层。合并前应：
 
-1. Inventory and back up every child layer, its instruction changes, capability manifest/lock, and ignore-rule additions from the current files. Check each child working tree and index; untracked or uncommitted files can still contain valuable verified facts. A copy of `HEAD` alone is not a backup of this state.
-2. Run a dry-run for the confirmed parent, establish its authorized Git repository and child exclusions, then initialize. Reconcile shared facts once; preserve repository-specific facts, sources, verification dates, and memory with explicit repository attribution.
-3. Rebase file references and command working directories to the parent. An old `cwd: "."` becomes the owning child's relative path; inspect structured paths rather than blindly replacing text. Resolve conflicting instructions and duplicate capability IDs or differing locked versions before choosing one shared configuration.
-4. Validate the parent layer and exercise relevant routes and command directories. Verify how the AI loads the parent entry in real use. Layer validation does not verify business builds or tool connections.
-5. Only after migration and removal scope are authorized, remove confirmed redundant layer files and obsolete instruction sections. Preserve native child rules and unrelated `docs/`, skills, configuration, and ignore entries. A thin pointer may remain if child-only sessions need it.
+1. 从当前文件清点并备份所有子层、指令改动、能力清单/锁文件及忽略规则增量。分别检查子仓库工作区和索引；未跟踪或未提交文件也可能包含有价值的已核实事实。只备份 `HEAD` 不能保留这些状态。
+2. 对已确认的父目录先预演，按授权建立所属 Git 仓库和子仓库忽略项，再初始化。共享事实只保留一份；仓库专属事实、来源、验证日期和记忆应保留，并明确所属仓库。
+3. 将文件引用和命令工作目录改为相对父目录。旧的 `cwd: "."` 应改为所属子目录；逐项检查结构化路径，不盲目全文替换。先解决指令冲突、重复能力 ID 或不同锁定版本，再决定共享配置。
+4. 校验父层，并检查相关路由和命令目录；在实际使用中验证 AI 如何加载父入口。协作层校验不能证明业务构建通过或工具已连接。
+5. 迁移和删除范围获授权后，才移除已确认冗余的协作层文件和失效指令段落。保留子仓原生规则及无关的 `docs/`、Skill、配置和忽略项；需要子仓独立会话时可以保留轻量指针。
 
-Keep the backup until the consolidated layer is accepted. To roll back, restore only the changed layer files and instruction/ignore additions from the inventory; do not reset child repositories or rewrite history.
+父层验收前保留备份。回退时根据清单恢复改动过的协作层文件和指令/忽略增量，不重置子仓库或改写历史。
 
-## Complete the generated project facts
+## 补全生成的项目事实
 
-After initialization, review these files:
+初始化后检查以下文件：
 
-- `docs/ai/project.json`: product identity, owners, fact sources, repositories, commands, quality gates, and confirmation boundaries
-- `docs/ai/routes.json`: task signals, files to load, and delivery gates
-- `docs/ai/memory.json`: verified failures and corrections that should change future behavior
-- `docs/ai/capabilities.json`: project-level skill and MCP locations plus installed capability state
-- `AGENTS.md`: concise project agreement that every compatible AI can read
+- `docs/ai/project.json`：产品身份、负责人、事实来源、仓库、命令、质量门禁和确认边界
+- `docs/ai/routes.json`：任务信号、按需加载的文件和交付门禁
+- `docs/ai/memory.json`：会影响未来执行的已验证失败和纠偏
+- `docs/ai/capabilities.json`：项目级 Skill、MCP 位置和已安装能力状态
+- `AGENTS.md`：兼容 AI 都可以读取的简洁项目协议
 
-Replace all relevant `TODO` placeholders with verified project facts. Keep secrets, credentials, personal paths, and temporary observations out of committed files.
+用经过核实的项目事实替换相关 `TODO` 占位符。密钥、凭据、个人路径和临时观察不得写入提交文件。
 
-Validate the result:
+验证结果：
 
 ```powershell
 python scripts/validate_project_os.py --target <project-root>
 ```
 
-When all placeholders are intentionally completed, use strict mode:
+所有占位信息都已按项目实际情况补全后，使用严格模式：
 
 ```powershell
 python scripts/validate_project_os.py --target <project-root> --strict
 ```
 
-Review the owning Git repository's staged diff and tracking boundary. Commit only the reviewed shared-layer files and selected workspace documents when committing is authorized. Report missing Git ownership or a pending first commit explicitly; file preparation and file validation alone do not establish version history.
+检查所属 Git 仓库的暂存差异和跟踪边界；得到提交授权后，只提交审查过的共享层文件和选定工作区文档。缺少所属 Git 或尚未形成首个提交时应明确报告；只准备文件或通过文件校验，不代表已有版本历史。
 
-## Daily use
+## 日常使用
 
-Start the AI at the collaboration root (the parent for a shared workspace) and describe the task normally. Once the entry is loaded, the project protocol automatically applies through compatible agents: they read `AGENTS.md`, enter project memory, and route the request. A child-only session may need explicit parent loading as described above. For example:
+在协作层根目录启动 AI（共享工作区使用父目录）并直接描述任务。入口加载后，兼容的 Agent 会自动应用项目 `AGENTS.md`、进入项目记忆并匹配任务路由。仅在子仓库启动的会话可能需要按上文显式加载父入口。例如：
 
-> Investigate this request. Load only the relevant project facts, define the smallest complete outcome, and state the verification evidence before delivery.
+> 调查这个需求。只加载相关项目事实，定义最小完整结果，并在交付前说明验证证据。
 
-During work, the AI should:
+工作过程中，AI 应该：
 
-1. Read the project `AGENTS.md`.
-2. Enter through `.agents/skills/project-memory/SKILL.md`.
-3. Match the task in `docs/ai/routes.json` and load only the listed files.
-4. Use commands and boundaries recorded in `docs/ai/project.json` and routed repository facts; resolve file paths from the collaboration root and execute commands in their declared working directories.
-5. Record only failures or corrections that will change later execution.
-6. Separate implementation, engineering verification, and product acceptance in its final report.
+1. 阅读项目的 `AGENTS.md`。
+2. 通过 `.agents/skills/project-memory/SKILL.md` 进入项目记忆。
+3. 在 `docs/ai/routes.json` 中匹配任务，只加载列出的文件。
+4. 使用 `docs/ai/project.json` 和路由到的仓库事实中记录的命令和边界；文件路径相对协作层根目录解析，命令在声明的工作目录执行。
+5. 只记录会改变后续执行方式的失败或纠偏。
+6. 在最终回执中区分代码实现、工程验证和产品验收。
 
-Update project facts when the project changes. Do not use project memory as a conversation transcript or general documentation dump.
+项目发生变化时更新对应事实。不要把项目记忆当成聊天记录或通用文档堆放区。
 
-### Resume a task
+### 按任务续办
 
-If another session will need to continue the work, append one line to `docs/ai/logs/YYYY-MM-DD.md`. Use a stable task key and include the status, revision or environment, verification evidence, and the next step and owner.
+如果需要下次接手，在 `docs/ai/logs/YYYY-MM-DD.md` 中追加一行。使用固定任务编号，依次记录状态、版本或环境、验证证据、待办事项和负责人。
 
 ```text
-- [handoff:APP-1] tests passed | 37ac021 | 12 checks | reviewer to verify UI
+- [handoff:APP-1] 测试通过 | 37ac021 | 12 项通过 | 待评审人核对界面
 ```
 
-From the kit root, look up the last three entries for that exact, case-sensitive key.
+在工具包根目录按任务编号精确查询最近三条记录，编号区分大小写。
 
 ```powershell
 python scripts/find_handoffs.py --target <project-root> --task APP-1 --limit 3
 ```
 
-The read-only command returns JSON with the path, line number and summary, newest date and last line first. It skips fenced code examples. An empty array means no matches. Check the current task status, working tree, and authorization before acting. Apply the requested action's normal gates even on resume.
+只读查询以 JSON 返回文件路径、行号和摘要，按日期从新到旧、同日从下往上排序，跳过围栏代码块中的示例。空数组表示没有匹配记录。行动前核对当前任务状态、工作区和授权范围，续办时仍须满足本次操作的门禁。
 
-## Updating an initialized project
+## 更新已初始化项目
 
-Preview `python scripts/aios.py upgrade --target ../notes --dry-run` first. The [upgrade and rollback guide](./upgrade.md) explains the supported baseline, conflict handling and backup ID. Use the initializer for missing files and the [maintenance commands](./maintenance.md) for context and memory reviews.
+先运行 `python scripts/aios.py upgrade --target ../notes --dry-run`。[升级和回退指南](./upgrade.md)说明可识别的基线、冲突处理和备份编号。用初始化器补缺失文件，用[维护命令](./maintenance.md)检查上下文和记忆。
 
-Run the new initializer with `--dry-run` and review the proposed changes. A normal re-run preserves existing files. `--force` can refresh protocol templates, including edited instructions, but preserves existing project data, routes and daily logs. Existing layers work without `resume`. To adopt it, merge that route from `assets/project-os/docs/ai/routes.json` and review the updated instructions alongside your local changes.
+用新版初始化器执行 `--dry-run` 并检查改动。正常重复运行会保留已有文件。`--force` 可刷新协议模板，包括已修改的指令文件，但会保留现有项目数据、路由和每日日志。旧项目可继续使用。如需接入续办路由，手动合并 `assets/project-os/docs/ai/routes.json` 中的 `resume`，再对照本地改动检查新版指令。
 
-Validate after updating. New skill installs and hashes skip `__pycache__/*.pyc`. Older hashes that include bytecode are accepted only on an exact match. If a sibling skill has changed, review it before adding another skill from that collection. Each skill keeps its revision, and `mixed` indicates different revisions within a collection. Managed MCP blocks retain their own hash checks.
+更新后重新校验。新版安装和计算技能哈希时跳过 `__pycache__/*.pyc`。旧锁如果包含字节码，只有原始哈希完全匹配才会通过。增装同组技能前，先核对已有技能的变更。各技能分别保留来源版本，集合显示 `mixed` 表示版本不同。MCP 托管配置块仍单独校验哈希。
 
-## Rollback and removal
+## 回退与卸载
 
-There is no automatic uninstall command because initialization may preserve or coexist with project files that were already present. Use the owning Git repository's evidence and the pre-adoption inventory/current-file backup to remove only what adoption actually changed. If only non-Git file preparation was performed, use that inventory and backup; it was not complete adoption:
+项目初始化可能保留或复用原本就存在的文件，因此不提供自动卸载命令。应结合所属 Git 仓库的证据、接入前清单及当前文件备份，只撤销接入过程实际产生的改动。若只进行了非 Git 文件准备，则使用对应清单和备份；这不算完整接入：
 
-1. Review `git status`, staged and unstaged diffs, and untracked files before removing anything. Preserve pre-existing uncommitted facts; restoring `HEAD` does not restore those facts.
-2. If adoption is still uncommitted, delete only the files that the dry-run identified as newly created. Manually undo additions to pre-existing files; never delete an entire file that existed before adoption.
-3. If adoption was committed as a dedicated change, prefer `git revert <adoption-commit>` so shared history remains intact and the exact change is recoverable.
-4. To reset filled project state, back it up if needed, remove the relevant state files under `docs/ai/`, and rerun initialization to generate defaults. Deleting state permanently discards the recorded project facts, memory, capability manifest, or lock data.
-5. Remove installed skills or managed MCP blocks separately using `docs/ai/capabilities.json` and `docs/ai/capabilities.lock.json` as the ownership record. Removing the core layer does not automatically undo external tools or services.
+1. 删除任何内容前先检查 `git status`、已暂存和未暂存差异及未跟踪文件。保留接入前已有的未提交事实；恢复 `HEAD` 不会恢复这些事实。
+2. 如果接入改动尚未提交，只删除预演中明确标记为新建的文件；对于原有文件中的追加内容，应手工撤销，不能删除接入前已经存在的整个文件。
+3. 如果接入已经形成独立提交，优先执行 `git revert <adoption-commit>`，保留共享历史并确保改动可恢复。
+4. 如需重置已填写的项目状态，先按需备份，再删除 `docs/ai/` 下对应状态文件并重新初始化以生成默认值。删除状态会永久丢弃已记录的项目事实、记忆、能力清单或锁定数据。
+5. 已安装 Skill 或托管 MCP 配置块需要根据 `docs/ai/capabilities.json` 和 `docs/ai/capabilities.lock.json` 记录的归属单独移除。删除核心协作层不会自动撤销外部工具或服务。
 
-After rollback or removal, run the relevant project checks and inspect the final Git diff. Do not use history rewriting or a destructive reset as the normal uninstall path.
+回退或卸载后，重新运行相关项目检查并检查最终 Git 差异。正常卸载不应使用历史改写或破坏性重置。
 
-## Safety boundaries
+## 安全边界
 
-- Recommended does not mean installed; installed does not mean enabled; enabled does not authorize external or production actions.
-- Existing instructions and project facts take precedence over generic examples after their authority and freshness are checked.
-- Production changes, destructive data operations, credentials, external writes, and database changes require separate authorization.
-- Route targets must remain inside the initialized project root.
-- Portable committed files must not contain secrets or absolute local paths.
-- Creating parent Git and recording reviewed local versions must be within the authorized scope. A user's request to record the collaboration layer in parent Git covers those steps; remote setup, pushes, submodule conversion, and tracking additional documents require their own authorization.
+- 推荐不等于安装，安装不等于启用，启用也不代表获得外部或生产操作授权。
+- 核对权威性和时效性后，项目已有指令与事实优先于通用示例。
+- 生产变更、破坏性数据操作、凭据、外部写入和数据库变更需要单独授权。
+- 路由目标必须位于初始化项目根目录内。
+- 可移植的提交文件不能包含密钥或本机绝对路径。
+- 建立父 Git 仓库并记录经审查的本地版本必须在授权范围内；用户要求以父 Git 记录协作层已覆盖这两步，远端设置、推送、Submodule 转换及跟踪额外文档仍分别需要相应授权。
 
-## Troubleshooting
+## 故障处理
 
-### The dry-run reports existing files
+### 预演提示文件已经存在
 
-Review the existing content and decide whether to keep it, merge the AI Project OS contract manually, or use `--force` for the refreshable templates. Do not overwrite project instructions blindly.
+阅读已有内容，决定保留、手工合并 AI Project OS 协议，还是对允许刷新的模板使用 `--force`。不能盲目覆盖项目指令。
 
-### Strict validation reports placeholders
+### 严格校验提示占位信息未填写
 
-Fill the reported fields with verified project facts. If a value is genuinely unknown, keep normal validation and report the unfilled item instead of inventing an answer.
+使用核实过的项目事实填写对应字段。如果信息确实未知，继续使用普通校验并报告未填写项，不要编造答案。
 
-### A route target is outside the project
+### 路由目标位于项目之外
 
-For repositories in one product, choose their common parent as the collaboration root before initialization. Otherwise move the portable fact inside the current root, use a separate layer, or document only the logical relationship. Do not bypass the route-safety check with absolute paths or symlinks.
+同一产品的多个仓库应在初始化前选择共同父目录作为协作层根；其他情况将可移植事实移入当前根目录、使用独立层或只记录逻辑关系。不能用绝对路径或符号链接绕过路由安全检查。
 
-### The initializer finds an ancestor layer
+### 初始化器发现祖先已有协作层
 
-Use that root as `--target` to update or validate the shared layer, and route to the child as needed. `--force` is not a scope override. If the nested folder is a deliberately independent product, choose its separate scope explicitly before using `--allow-nested`.
+更新或校验共享层时，使用该层根目录作为 `--target`，再按需要路由到子仓库。`--force` 不能扩大作用范围。如果嵌套目录确实是独立产品，先明确选择独立管理范围，再使用 `--allow-nested`。
 
-### The AI does not automatically invoke the skill
+### AI 没有自动调用 Skill
 
-Ask it to read the project `AGENTS.md` and `.agents/skills/project-memory/SKILL.md`, or explicitly say `Use $ai-project-os`. Tool support varies, but the committed project facts remain readable by any AI with file access.
+让 AI 阅读项目的 `AGENTS.md` 和 `.agents/skills/project-memory/SKILL.md`，或明确说“使用 `$ai-project-os`”。不同工具的 Skill 支持程度不同，但只要能读取文件，任何 AI 都能使用已提交的项目事实。
 
-### A capability cannot connect
+### 能力无法连接
 
-Check the project capability manifest, local command availability, and required environment-variable names. Never paste secret values into `docs/ai/` or a prompt merely to make a connection work.
+检查项目能力清单、本地命令是否存在以及要求的环境变量名称。不能为了连接成功而把密钥值粘贴进 `docs/ai/` 或提示词。
 
-## Adoption checklist
+## 接入验收清单
 
-- The initialization root and fact owner are explicit.
-- The collaboration root owns a Git repository; intended shared records have recorded versions, or the pending first commit is clearly reported.
-- The parent tracking scope is verified. In the default independent-child layout, child directories are ignored and its index contains neither child code nor `160000` gitlinks.
-- Existing instructions were preserved or intentionally reconciled.
-- Normal validation passes; strict validation is used when placeholders are complete.
-- Commands and quality gates were verified rather than guessed.
-- Multi-repository roles are logical and portable.
-- No committed file contains secrets or absolute local paths.
-- The user knows how to invoke AI Project OS and where future facts belong.
+- 初始化根目录和事实负责人明确。
+- 协作层根目录拥有自己的 Git 仓库；预期共享记录已有版本，或明确报告尚待首个提交。
+- 父仓库跟踪范围已核实。默认独立子仓库布局中，子目录被忽略，父索引不包含子代码或 `160000` gitlink。
+- 已有指令得到保留或经过有意合并。
+- 普通校验通过；占位信息补全后使用严格校验。
+- 命令和质量门禁来自验证，不是猜测。
+- 多仓库角色使用可移植的逻辑描述。
+- 提交文件不包含密钥或本机绝对路径。
+- 用户知道如何调用 AI Project OS，也知道后续事实应该记录在哪里。

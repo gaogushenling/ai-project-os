@@ -1,16 +1,16 @@
 # AI Project OS
 
-**English** | [中文](./README_zh.md)
+**中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-**Pick up a task in a fresh session.** Keep project rules, test commands and handoff evidence in Git so the next developer or coding agent can see what changed and what still needs checking.
+**换个会话，继续上次的工作。** 把项目规则、验证命令和交接证据留在仓库里。下一位开发者或 AI 可以追到原始记录，知道该从哪里开始、还差什么。
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard library only · [Apache-2.0](./LICENSE)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 只用标准库 · [Apache-2.0](./LICENSE)
 
-[Getting started](./docs/getting-started.md) · [Three examples](./examples/) · [Client setup](./docs/tools.md) · [Release notes](./CHANGELOG.md)
+[接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md)
 
-## Try a handoff offline
+## 先试一次离线交接
 
-All you need is Git and Python. The demo runs in temporary directories without a model or API key.
+只需 Git 和 Python。演示在临时目录运行，无需模型或 API 密钥。
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
@@ -18,65 +18,65 @@ cd ai-project-os
 python scripts/aios.py demo
 ```
 
-| Scenario | Question | Passing result |
+| 演示场景 | 需要解决的问题 | 如何判断通过 |
 | --- | --- | --- |
-| Single repository | Will a fresh clone contain the rules? | Doctor finds the shared files in Git history. |
-| Multi-repository workspace | Can an API and web client share a layer? | Parent Git tracks no child code or Git links. |
-| Existing project | Can we keep native instructions? | Doctor spots a missing link. Connecting it preserves the original bytes. |
+| 单仓库 | 规则生成了，下一次克隆能拿到吗？ | 体检能从 Git 提交中找到共享文件 |
+| 多仓库 | 前端、后端共用规则，会把代码一起提交吗？ | 父仓索引里没有子仓源码或 Git 链接 |
+| 已有规范 | 接入后原有规则还能保留吗？ | 发现断开的入口，接通后原文逐字节保留 |
 
-Look for `partial -> ready` on all three lines. A fresh process also has to find the exact handoff for `DEMO-7` among similar IDs and keep both resume and verification gates. [See the checks and design a real comparison](./examples/).
+三行结果都应从 `partial` 变成 `ready`。演示还要求新进程从相似编号中精确找回 `DEMO-7`，同时保留续办和验证两组要求。[查看验收方法与真实效果对照设计](./examples/README.md)。
 
-## Bring it to your project
+## 在你的项目中使用
 
-Give your coding agent this repository and the target project, then paste this request.
+把本仓库和目标项目交给 AI，复制下面这段话。
 
-> Set up AI Project OS here. Inspect the project, existing instructions and Git boundaries read-only. Show the preview, preserve local rules and carry out authorized changes. Run Doctor and check one real task. Ask only about decisions that materially affect the result.
+> 帮我接入 AI Project OS。先只读识别项目、现有指令和 Git 边界，给我看预演。保留已有规则，完成已授权的操作，最后用体检和一次真实任务证明接入效果。只在有实质性决策时问我。
 
-For manual setup, run the next two read-only commands from the kit checkout. Replace `../notes` with your project root.
+也可以在工具包目录手动操作。把 `../notes` 换成目标项目根目录，前两条命令只读。
 
 ```sh
 python scripts/aios.py detect --target ../notes
 python scripts/aios.py init --target ../notes --dry-run
 ```
 
-After reviewing the scope, create the layer and check what is left to do.
+确认范围后再初始化，按体检建议补齐项目事实与版本记录。
 
 ```sh
 python scripts/aios.py init --target ../notes
 python scripts/aios.py doctor --target ../notes
 ```
 
-Expect `partial` on first setup. Verify commands, working directories and acceptance criteria in `docs/ai/project.json`, review the entry point and commit the approved layer files under the project's own workflow. Run Doctor again. A `ready` result covers local files and Git. Start a new client session and ask it to identify the test command and its source.
+首次看到 `partial` 很正常。请核实 `docs/ai/project.json` 中的命令、工作目录和验收标准，检查入口，按项目流程提交经审阅的协作文件，再跑一次体检。`ready` 表示本地文件与 Git 检查通过。还需在实际客户端新建会话，确认它能指出测试命令和依据。
 
-## Daily use
+## 日常使用
 
-Open the collaboration root and state the task normally. Try “Resume APP-1, check the tests and tell me what remains.” Inspect the underlying evidence with read-only commands.
+在协作层根目录打开 AI，直接描述任务。例如“继续 APP-1，核对测试结果，告诉我还有什么未完成”。工具包提供以下只读检查。
 
 ```sh
 python scripts/aios.py resume --target ../notes --task APP-1
-python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
+python scripts/aios.py context --target ../notes --task "继续 APP-1 并验证"
 python scripts/aios.py memory --target ../notes
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```
 
-| Goal | Guide |
+| 想做什么 | 从这里开始 |
 | --- | --- |
-| Inspect facts, command sources and setup gaps | [Discovery and Doctor](./docs/adoption.md) |
-| Share instructions across Codex, Claude Code, Cursor and GitHub Copilot | [Preview pointers and test your client](./docs/tools.md) |
-| Inspect file scope, archive or restore corrections | [Context and memory](./docs/maintenance.md) |
-| Merge newer protocols with local edits | [Upgrade, conflicts and rollback](./docs/upgrade.md) |
-| Choose optional integrations | [Catalog and licenses](./references/recommended-integrations.md) |
+| 识别项目文件、命令来源和缺失项 | [探测与体检](./docs/adoption.md) |
+| 用 Codex、Claude Code、Cursor、GitHub Copilot 共享项目事实 | [入口预览与客户端验收](./docs/tools.md) |
+| 查看加载范围、归档或恢复纠偏 | [上下文和记忆](./docs/maintenance.md) |
+| 合并新版协议，保留本地定制 | [升级、冲突与回退](./docs/upgrade.md) |
+| 选择项目级 Skill 或 MCP Server | [可选能力目录](./references/recommended-integrations.md) |
 
-## Motivation and purpose
+## 初衷与目标
 
-Every developer builds a personal workbench. The tools and projects are naturally diverse. This project-level foundation takes the form of a project-level collaboration layer. It preserves facts and corrections, manages adopted capabilities and their risk boundaries, and keeps evidence alongside the project. The goal is a minimal common foundation that makes collaboration seamless across tools and sessions.
+个人 AI 开发工作台千人千面。AI Project OS 提供轻量的项目级底座，以项目级协作层的形式存在。不同的 AI 工具、IDE 和开发环境共享同一份最小共同基础，用它来查阅项目事实、管理已引入的能力及其风险边界、保留必要的纠偏和交接证据。
 
-A single product can share a parent layer while each repository keeps its own rules and history. Initialization creates eight core files and updates ignore rules. Even `--force` preserves project data, routes and logs. Preview `upgrade` first for customized protocol files.
+同一产品的多个仓库可共用一个父层，各自保留原生规则和 Git 历史。默认初始化只生成 8 个核心文件并补充忽略规则。项目数据、路由和日志在 `--force` 下也会保留。定制过的协议入口请先用 `upgrade` 预演。
 
 <details>
-<summary>Optional capabilities and verification limits</summary>
+<summary>可选能力与验证边界</summary>
 
-The catalog in `references/recommended-integrations.json` lists one recommendation per source repository. Skill and MCP Server recommendations are never installed or enabled automatically. Review source, license and path first. Project-level defaults are `.agents/skills` and `.codex/config.toml`.
+`references/recommended-integrations.json` 中一个源码仓库只保留一条推荐。推荐项不自动安装或启用。先核对来源、许可证和目标路径，再按需选择。项目级默认目录为 `.agents/skills`，MCP 配置默认路径为 `.codex/config.toml`。
 
 ```sh
 python scripts/list_recommended_integrations.py
@@ -84,26 +84,26 @@ python scripts/install_project_integration.py --help
 python scripts/aios.py validate --target ../notes --strict
 ```
 
-The validator compares installed skills and managed configuration against the manifest and lock. Secret detection uses heuristics. Verify permissions, client behavior, live status and product acceptance independently.
+校验器对照清单和锁文件核对技能及托管配置。密钥筛查是启发式检查。运行权限、客户端是否加载、线上状态和产品验收仍需独立证据。
 
 </details>
 
-[Contributing and feedback](./CONTRIBUTING.md)
+[贡献与反馈](./CONTRIBUTING.md)
 
-## Community
+## 社区
 
-AI Project OS is shared with the open-source community on [LINUX DO](https://linux.do).
+本项目在 [LINUX DO](https://linux.do) 社区开源推广。
 
-## Star History
+## Star 增长记录
 
 <a href="https://www.star-history.com/?repos=gaogushenling%2Fai-project-os&type=date&legend=top-left">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=gaogushenling/ai-project-os&type=date&theme=dark&legend=top-left&sealed_token=9G4fb-eCWzn_NBCAy8Fsu4BuRim5PbP1e6baTL7ZXxgMm0D1gE0MpzfAvLfhyb4CznPWPTlz0mxNjbHtD1NbKZx1jAgDSsdVXplkc6fMVxQdEumGVzIUKkyva1deGFKnXFoBPdjlparaS0HJlDEyp34dFOW-ElIMVW1fpfvTLT6pOebpkgMdOm5D5okV" />
     <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=gaogushenling/ai-project-os&type=date&legend=top-left&sealed_token=9G4fb-eCWzn_NBCAy8Fsu4BuRim5PbP1e6baTL7ZXxgMm0D1gE0MpzfAvLfhyb4CznPWPTlz0mxNjbHtD1NbKZx1jAgDSsdVXplkc6fMVxQdEumGVzIUKkyva1deGFKnXFoBPdjlparaS0HJlDEyp34dFOW-ElIMVW1fpfvTLT6pOebpkgMdOm5D5okV" />
-    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=gaogushenling/ai-project-os&type=date&legend=top-left&sealed_token=9G4fb-eCWzn_NBCAy8Fsu4BuRim5PbP1e6baTL7ZXxgMm0D1gE0MpzfAvLfhyb4CznPWPTlz0mxNjbHtD1NbKZx1jAgDSsdVXplkc6fMVxQdEumGVzIUKkyva1deGFKnXFoBPdjlparaS0HJlDEyp34dFOW-ElIMVW1fpfvTLT6pOebpkgMdOm5D5okV" />
+    <img alt="Star 增长记录" src="https://api.star-history.com/chart?repos=gaogushenling/ai-project-os&type=date&legend=top-left&sealed_token=9G4fb-eCWzn_NBCAy8Fsu4BuRim5PbP1e6baTL7ZXxgMm0D1gE0MpzfAvLfhyb4CznPWPTlz0mxNjbHtD1NbKZx1jAgDSsdVXplkc6fMVxQdEumGVzIUKkyva1deGFKnXFoBPdjlparaS0HJlDEyp34dFOW-ElIMVW1fpfvTLT6pOebpkgMdOm5D5okV" />
   </picture>
 </a>
 
-## License
+## 许可证
 
 Apache-2.0

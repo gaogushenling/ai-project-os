@@ -1,128 +1,130 @@
 ---
 name: ai-project-os
-description: Initialize and operate a lightweight project-level AI collaboration layer with progressive context loading, project facts, task routing, failure memory, and delivery validation.
+description: 初始化和维护项目级 AI 协作层，按任务加载上下文、核对项目事实和验收证据。Initialize and operate a lightweight project-level AI collaboration layer with progressive context loading, project facts, task routing, failure memory, and delivery validation.
 ---
 
 # AI Project OS
 
-## First principles
+**中文** | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md)
 
-Let any AI enter a project and, based on the project's own verified information, keep delivering usable, verifiable, reproducible results with the minimum necessary capabilities — without overstepping.
+## 第一原理
 
-Six rules follow:
+让任何 AI 进入一个项目后，都能基于项目自身的真实信息，以最小必要能力，持续交付可使用、可验证、可复现且不越界的结果。
 
-1. **The project is the source of truth**: rules, context, skills, MCP configuration, and versions live with the project, not in a personal global environment.
-2. **The goal is product delivery**: the measure is whether users can use the result and whether it can be accepted — not how much code was generated.
-3. **Only the minimum necessary capabilities**: load, install, and enable only what the current project actually needs.
-4. **Evidence over claims**: distinguish implementation, engineering verification, and product acceptance; never raise the completion level without evidence.
-5. **Capability is not permission**: recommended ≠ installed, installed ≠ enabled, enabled ≠ authorized to run production operations.
-6. **AI is bound by the project**: never expand scope, modify production, handle secrets, or make high-risk decisions on the user's behalf.
+由此推出六条原则：
 
-There is only one question for adding a feature: does it help AI understand the project more accurately, complete real tasks more reliably, or make delivery easier to verify? If it does none of the three, it does not go in.
+1. **项目是事实载体**：规则、上下文、Skill、MCP 配置和版本跟随项目，不依赖个人全局环境。
+2. **目标是产品交付**：衡量标准是用户能否使用、结果能否验收，而不是生成了多少代码。
+3. **只引入最小必要能力**：只加载、安装和启用当前项目真正需要的能力。
+4. **证据高于声明**：区分代码实现、工程验证、产品验收；没有证据就不提升完成等级。
+5. **能力不等于权限**：推荐不等于安装，安装不等于启用，启用不等于允许执行生产操作。
+6. **AI 受项目约束**：不擅自扩大范围、修改生产、处理密钥或替用户做高风险决策。
 
-## Entering a project
+判断是否增加功能只有一个问题：它能否让 AI 更准确地理解项目、更稳定地完成真实任务，或让交付更容易验证？三者都不能，就不加入。
 
-For every task performed inside an initialized project, apply this protocol automatically; do not require the user to invoke `$ai-project-os` explicitly.
+## 进入一个项目
 
-1. Identify the active collaboration root: reuse a covering workspace layer rather than equating every Git root with a project. Read its `AGENTS.md` and the applicable repository-native instructions.
-2. Read `.agents/skills/project-memory/SKILL.md` at that collaboration root when it exists; resolve memory and route paths from that root, not the shell's current directory.
-3. Match the request against `docs/ai/routes.json`.
-4. Load only the files listed by the matching route.
-5. Current user instructions, code, tests, and project-native rules take precedence over memory entries.
+在已初始化项目中执行每项任务时自动应用本协议，无需用户显式调用 `$ai-project-os`。
 
-Do not load all project memory files by default; progressive loading is the primary context control.
+1. 识别当前协作层根目录：复用覆盖当前范围的工作区层，不把每个 Git 根都视作独立项目。读该层的 `AGENTS.md` 和适用的子仓库原生指令。
+2. 有 `.agents/skills/project-memory/SKILL.md` 时从协作层根目录读它；记忆和路由路径均相对该根目录解析，不以终端当前目录为基准。
+3. 用请求匹配 `docs/ai/routes.json`。
+4. 只加载匹配路由列出的文件。
+5. 当前用户指令、代码、测试和项目自身规则优先于记忆记录。
 
-The layer is scoped as `AGENTS.md` (project agreement) → `.agents/skills/project-memory/SKILL.md` (loading entry) → `docs/ai/` (facts). Its root may be one repository or a parent workspace containing several repositories for one product; Git roots remain code/version boundaries.
+不要默认加载全部项目记忆文件；渐进式加载是主要的上下文控制手段。
 
-## Advising adoption
+协作层按作用域分层：`AGENTS.md`（项目协议）→ `.agents/skills/project-memory/SKILL.md`（加载入口）→ `docs/ai/`（事实）。根目录可以是单个仓库，也可以是包含同一产品多个仓库的父工作区；Git 根仍是代码和版本边界。
 
-When a user gives you this repository and asks how to use or adopt it:
+## 建议项目接入方式
 
-1. Read `docs/getting-started.md` (or `docs/getting-started_zh.md` for Chinese).
-2. Inspect the target read-only before recommending or writing anything.
-3. Identify Git roots, existing instructions, layers in ancestors and relevant children, and the product boundary. For one product with multiple repositories under a common parent, use one layer versioned in that parent's own Git repository. Reuse existing parent Git or include establishing it in the confirmed adoption plan. Unrelated products need separate scopes.
-4. Reuse a covering layer; do not initialize every child Git repository. Recommend the smallest suitable initialization scope and explain fact ownership, generated files, limitations, and rollback. Keep repository facts task-routed, commands explicit about their repository working directory, and Git operations inside the owning repository.
-5. Decide safe reversible details from evidence; ask the user only about choices that materially change the target, authority boundary, Git organization, or overwrite behavior.
-6. Run `--dry-run` before initialization, then validate the applied result, its own Git root, and version history. File generation or an empty Git repository is only preparation. Record the reviewed layer as a local commit according to the project workflow; report uncommitted records as pending. An existing user request to establish parent Git is sufficient authorization within its confirmed scope.
+用户把本仓库交给你并询问如何使用或接入时：
 
-Never restructure repositories, overwrite existing instructions, enable optional capabilities, or commit secrets and absolute local paths as an implicit part of adoption. Existing child layers need backup, fact/path/command reconciliation, and parent validation before any removal; see the getting-started guide.
+1. 阅读[入门指南](./docs/getting-started.md)，需要其他语言时从页首切换。
+2. 提出建议或写入文件前，先只读检查目标项目。
+3. 识别 Git 根目录、已有指令、祖先及相关子目录的协作层和产品边界。同一产品的多个仓库有共同父目录时，只在该父目录放一份，并由父目录自己的 Git 仓库记录。已有父 Git 就复用；没有则将建立父 Git 纳入已确认的接入计划。无关产品使用独立范围。
+4. 复用已有的覆盖层，不逐个初始化子 Git 仓库。推荐最小适用的初始化范围，并说明事实归属、生成文件、当前限制和回退方式。仓库专属事实按任务路由加载，命令明确仓库工作目录，Git 操作在所属仓库执行。
+5. 根据证据自行决定安全、可恢复的细节；只有选择会实质改变目标目录、权威边界、Git 组织或覆盖行为时才询问用户。
+6. 初始化前执行 `--dry-run`，应用后校验结果、独立 Git 根及版本历史。生成文件或创建空 Git 仓库只算准备阶段。按项目流程将核对后的协作层形成本地提交；未提交记录报告为待完成。用户已经要求建立父 Git 时，在其确认范围内直接执行，不重复询问同一授权。
 
-Open the AI at the parent workspace for shared-layer use. A session started at a child Git root may not discover parent instructions, skills, or MCP configuration; explicitly load the parent entry or use a user-chosen thin pointer instead of duplicating the layer. Tool configuration still needs its own discovery and trust checks.
+不能把重组仓库、覆盖已有指令、启用可选能力、提交密钥或本机绝对路径作为隐式接入步骤。已有子层必须先备份、核对事实/路径/命令并验证父层，再考虑移除，具体见入门指南。
 
-Parent Git owns the shared layer and selected workspace documents; code stays in each child Git repository. Inspect the parent index, exclude independent children with root-anchored ignores, and stage only confirmed files. Ignores do not untrack existing content. Do not add accidental child Git links, assume child revisions are pinned, or configure remotes/push without the corresponding request.
+共享层日常使用优先在父工作区启动 AI。从子 Git 根单独启动时可能无法发现父级指令、Skill 或 MCP 配置；应显式读取父入口，或使用用户选定的轻量指针，不复制完整协作层。工具配置仍需核实发现规则及信任状态。
 
-## Initialization
+父 Git 管理共享层和选定的工作区文档，代码仍归各子 Git 仓库。先检查父索引，再用根锚定忽略项排除独立子目录，只暂存确认范围内的文件。忽略规则不会取消已有跟踪。不得意外加入子仓 Git 链接、假定子仓版本已锁定，或在没有相应请求时配置远端和推送。
 
-From the kit, use `python scripts/aios.py detect --target <project-root>` to gather candidates. Confirm native commands and scope. After setup run `doctor` with the same target and verify one task in the client. Preview `bridge` for disconnected instructions and `upgrade` for protocol changes.
+## 初始化
 
-Resolve every `scripts/...` command from this skill kit's directory, not the target or current shell directory. Pass the confirmed collaboration root as `--target`; when running elsewhere use resolved script and target paths. Dry-run before writing into an existing project:
+在工具包目录用 `python scripts/aios.py detect --target <project-root>` 收集候选证据，核实原生命令和项目边界。接入后对同一目标运行 `doctor`，再在客户端验收一项任务。入口未接通时预演 `bridge`，更新协议时预演 `upgrade`。
+
+所有 `scripts/...` 命令都从本技能包目录定位，不能相对目标项目或当前终端目录查找。`--target` 使用已确认的协作层根目录；在其他目录运行时使用解析后的脚本和目标路径。写入已有项目前先预演：
 
 ```powershell
 python scripts/init_project_os.py --target <project-root> --dry-run
 ```
 
-Then apply; existing files are not overwritten by default:
+确认后应用，默认不覆盖已有文件：
 
 ```powershell
 python scripts/init_project_os.py --target <project-root>
 ```
 
-The initializer prepares files only. Establish and verify the root's Git ownership separately. `--force` can refresh protocol templates but preserves existing facts, routes, memory, capability records and daily logs. Merge new routes explicitly.
+初始化器只准备协作层文件，接入时另行核实根目录的 Git 归属。`--force` 可刷新协议模板，保留已有的项目事实、路由、记忆、能力记录和每日日志。新路由需手动合并。
 
-The initializer refuses a second layer below an existing ancestor layer, including during dry-run and with `--force`. Use `--allow-nested` only for an explicitly chosen independent project; it does not merge or migrate layers. Route targets must remain inside the collaboration root after path resolution.
+初始化器发现祖先已有协作层时拒绝在下面新建第二份，预演和 `--force` 也不能绕过。仅在用户明确选择独立项目时使用 `--allow-nested`，该选项不会合并或迁移旧层。路径解析后的路由目标必须仍在协作层根目录内。
 
-## Project memory contract
+## 项目记忆契约
 
-- `docs/ai/project.json`: stable project facts, fact sources, commands, quality gates, and risk boundaries.
-- `docs/ai/routes.json`: request signals and the minimum context to load.
-- `docs/ai/memory.json`: verified tool failures, user corrections, and recurrence-prevention records.
-- `docs/ai/capabilities.json`: project-level Skill and MCP selections and their lifecycle state.
-- `docs/ai/capabilities.lock.json`: locked source revisions and content or configuration checksums.
-- `docs/ai/logs/`: concise evidence of meaningful operations and verification.
+- `docs/ai/project.json`：稳定的项目事实、事实来源、命令、质量门禁和风险边界。
+- `docs/ai/routes.json`：请求信号与需要加载的最小上下文。
+- `docs/ai/memory.json`：经过验证的工具失败、用户纠偏和防复发记录。
+- `docs/ai/capabilities.json`：项目级 Skill 与 MCP 选择及生命周期状态。
+- `docs/ai/capabilities.lock.json`：锁定的来源版本和内容或配置校验值。
+- `docs/ai/logs/`：有意义操作与验证的简洁证据。
 
-Write each fact into the file it best matches. Never write methodology manuals, chat transcripts, secrets, or guesses into project memory.
+把事实写进最匹配的文件。不把方法论手册、聊天记录、密钥或猜测写进项目记忆。
 
-Memory is tightly coupled to code: after the code, tests, or approach a record depends on changes, re-verify that record; entries past `expires_at` must be reviewed and updated or removed, not reused.
+记忆与代码强相关：相关代码、测试或方案变更后，复核对应记忆是否仍然成立；带 `expires_at` 的条目到期后应复核并更新或移除，而不是继续引用。
 
-To resume work, find the latest matching `[handoff:TASK-ID]` in dated logs with `scripts/find_handoffs.py --target <project-root> --task TASK-ID` or an exact search. Check current scope, state, and the requested action's gates before proceeding. Delegate only independent work with clear ownership.
+续办时，用 `scripts/find_handoffs.py --target <project-root> --task TASK-ID` 或精确搜索查找每日日志中最新的 `[handoff:TASK-ID]`。按当前授权、实际状态和本次操作的门禁判断能否继续。只拆分能独立执行且职责明确的工作。
 
-## Conflict handling
+## 冲突处理
 
-When context, documentation, or code conflicts, check recency first; do not assume a contradiction by default. Query each tracked source's last change in its owning Git repository (`git log -1 --format=%cs -- <repo-relative-path>`), treating uncommitted local changes as newest; `verified_at` judges memory recency. For untracked or preparation-stage files, use verified source dates or report unknown recency rather than inventing Git evidence.
+上下文、文档或代码出现冲突时，先看时间，不默认判定矛盾。在每份已跟踪来源所属的 Git 仓库查询最后改动时间（`git log -1 --format=%cs -- <repo-relative-path>`），未提交的本地改动视为最新；`verified_at` 用于判断记忆条目新旧。尚未跟踪或准备阶段的文件使用已核实的来源日期，或明确说明时效未知，不能编造 Git 证据。
 
-1. Prefer the newer document: the newer side usually represents the current approach; the older side is not a second, parallel truth.
-2. Re-review the older document: constraints, boundaries, and notes that remain valid may have been dropped during a switch; restore them into the newer document instead of discarding them wholesale.
-3. Record only confirmed conflicts: when time cannot decide or a conflict is confirmed, follow the current user instruction and the facts in `docs/ai/project.json`, and record the resolution in `docs/ai/memory.json` `corrections` with `verified_at`.
+1. 新文档优先：时间较新的一方通常代表当前生效的方案，旧一方不代表另一个并行的真相。
+2. 复核旧文档：方案切换时，旧文档中仍有效的约束、边界和说明可能被遗漏；把它们补回新文档，而不是整体丢弃。
+3. 真实冲突才记录：无法用时间裁决或确认冲突时，以当前用户指令和 `docs/ai/project.json` 的事实为准，并把结论记入 `docs/ai/memory.json` 的 `corrections`，带上 `verified_at`。
 
-## Product work protocol
+## 产品工作协议
 
-For non-trivial product changes:
+对非琐碎的产品改动：
 
-- Start from the user-visible outcome and real constraints; choose the simplest mechanism that closes the loop, not from available technology or a generic checklist.
-- Before implementing, clarify the user, current flow, target flow, smallest complete scope, important failure paths, and acceptance evidence.
-- Check UI, API, backend, data, transactions, idempotency, concurrency, indexes, performance, permissions, audit, and observability only when relevant.
-- Classify adjacent issues as current blocker, required risk, or later improvement; implement only the first two.
-- Lead with the conclusion in plain language; add technical detail only when it helps a decision, implementation, or verification.
+- 从用户可见的结果和真实约束出发，选择能闭合闭环的最简机制；不从可用技术或通用清单出发。
+- 实现前先明确用户、当前流程、目标流程、最小完整范围、重要失败路径和验收证据。
+- 仅在相关时检查 UI、API、后端、数据、事务、幂等、并发、索引、性能、权限、审计和可观测性。
+- 相邻问题分为当前阻塞、当前必须处理的风险、以后优化；只实现前两类。
+- 先讲结论、用通俗语言；技术细节只加在有助于决策、实现或验证时。
 
-## Operations
+## 操作
 
-- Before running project commands, use the commands recorded in `docs/ai/project.json` and check related failures in `docs/ai/memory.json`.
-- After a tool failure, correction, or recurring defect, record evidence only when it will change future behavior.
-- Ask before production changes, destructive data operations, credential handling, and actions the project facts mark for confirmation.
-- At delivery, separate implementation, engineering verification, and product acceptance, and report what remains unverified.
+- 运行项目命令前，用 `docs/ai/project.json` 里记录的命令，并检查 `docs/ai/memory.json` 里的相关失败。
+- 工具失败、纠偏或复发缺陷发生后，只在会改变未来行为时记录证据。
+- 生产变更、破坏性数据操作、凭据处理以及项目事实标记为需确认的动作，执行前先询问。
+- 交付时区分实现、工程验证和产品验收，并报告仍未验证的部分。
 
-## Recommendation and installation capabilities
+## 推荐与安装能力
 
-When the user needs an optional capability, read `references/recommended-integrations.json`.
+用户需要可选能力时，读 `references/recommended-integrations.json`。
 
-- Treat Skills (prompt and workflow guidance) and MCP Servers (tool capabilities) separately.
-- Recommend only entries that match the current intent or have project evidence; show source, maintainer, license, impact, and rationale.
-- Recommendations are never installed or enabled automatically.
-- After an explicit user choice, default to project-level installation: third-party skills go into the project's declared `skill_directory` (the layer's own entry stays fixed at `.agents/skills/project-memory`), and MCP configuration goes into the project's declared `mcp_config`. Both paths are declared in `docs/ai/capabilities.json`; template defaults are `.agents/skills` and `.codex/config.toml`, and other tools change their own pointers.
-- Collection repositories install only the selected child skill; every installed or configured capability is written to the project manifest and lock file.
-- After the user's choice and before installation, re-verify the upstream source and license.
+- Skill（提示与工作流指导）与 MCP Server（工具能力）分开看待。
+- 只推荐命中当前意图或有项目证据的条目；展示来源、维护方、许可证、影响和理由。
+- 不自动安装、不自动启用。
+- 用户明确选择后默认项目级安装：第三方 Skill 放进项目声明的 `skill_directory`（协作层自带入口固定在 `.agents/skills/project-memory`），MCP 配置写入项目声明的 `mcp_config`。两个路径都在 `docs/ai/capabilities.json` 里声明，模板默认分别是 `.agents/skills` 和 `.codex/config.toml`；不同工具改自己的指向即可。
+- 集合仓库只安装选中的子 Skill；安装或配置的能力都写入项目清单和锁文件。
+- 用户选定后、安装前，重新核对上游源码与许可证。
 
-## Validation
+## 校验
 
 ```powershell
 python scripts/validate_project_os.py --target <project-root>
@@ -130,6 +132,4 @@ python scripts/validate_project_os.py --target <project-root> --strict
 python scripts/self_check.py
 ```
 
-Validation covers required files, JSON structure, route safety, memory entry contract and expiry, local-only ignore rules, unfilled placeholders, possible secrets, capability scope and manifest/lock drift, plus directory hashes of locked skills and hashes of managed MCP config blocks.
-
-Human-readable Chinese translation: [SKILL_zh.md](./SKILL_zh.md)
+校验覆盖必需文件、JSON 结构、路由安全、记忆条目契约与过期、仅本地忽略规则、未填占位符、疑似密钥、能力作用域与清单/锁漂移，以及锁定技能的目录哈希与 MCP 托管配置块哈希。

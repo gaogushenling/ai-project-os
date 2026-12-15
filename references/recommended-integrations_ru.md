@@ -1,0 +1,80 @@
+# Рекомендуемые проекты навыков и серверы MCP с опубликованным исходным кодом
+
+[中文](./recommended-integrations.md) | [English](./recommended-integrations_en.md) | [日本語](./recommended-integrations_ja.md) | **Русский**
+
+Каталог помогает выбрать подходящие инструменты. Решение принимает пользователь. Рекомендованные компоненты не устанавливаются и не включаются автоматически. После явного выбора пользователя установка по умолчанию выполняется на уровне проекта. Машиночитаемые сведения хранятся в `recommended-integrations.json`.
+
+Сторонние навыки размещайте в каталоге, заданном в `skill_directory`. Точка входа слоя совместной работы всегда находится в `.agents/skills/project-memory`. Настройки MCP записывайте по пути из `mcp_config`. Значения по умолчанию в шаблоне — `.agents/skills` и `.codex/config.toml` соответственно. Для других инструментов укажите соответствующие пути в `docs/ai/capabilities.json`. Выбранные компоненты записываются в `docs/ai/capabilities.json`, а их ревизии — в `docs/ai/capabilities.lock.json`. Глобальная установка требует явного выбора пользователя.
+
+## Критерии включения в каталог
+
+- **Проекты навыков** описывают рабочие процессы, подсказки и проверенные практики. Они помогают агенту понять, как решать задачи определённого типа.
+- **Серверы MCP** предоставляют инструменты, с помощью которых агент может обращаться к браузерам, платформам разработки, системам наблюдаемости и базам данных.
+- **Одна рекомендация на репозиторий исходного кода.** Основные возможности репозитория объединены в одной записи, чтобы не дублировать сведения о репозитории, сопровождающих и лицензии.
+
+В каталог входят проекты с опубликованным исходным кодом, ясно указанной лицензией, известными сопровождающими и доступной для проверки реализацией. Используются две категории лицензий.
+
+- **Open Source** — лицензия на открытое ПО, одобренная OSI.
+- **Source-Available** — исходный код можно просматривать, но лицензия может ограничивать цели использования, конкурирующее применение или распространение. Эту категорию следует отличать от Open Source.
+
+Перед установкой обязательно перепроверьте исходный код, лицензию и условия использования текущей версии. Из крупных коллекций устанавливайте только выбранный навык. Не устанавливайте репозиторий целиком.
+
+## Категории рекомендаций
+
+- **Baseline** — широко применимые возможности, которые можно показывать по умолчанию. Решение об установке остаётся за пользователем.
+- **Scenario** — показывайте только при соответствии цели пользователя или при наличии подтверждённой потребности проекта.
+- **Production-risk** — работа с учётными данными, запись во внешние системы или операции в рабочей среде. Показывайте только при явном запросе соответствующей цели. Перед выполнением ещё раз запросите подтверждение.
+
+В одном репозитории могут быть возможности разных категорий. Оценивайте конкретную возможность, которую планируете использовать. Установка не даёт разрешения на запись во внешние системы или операции в рабочей среде.
+
+## Проекты навыков
+
+| Проект | Категория | Основные возможности | Когда рекомендовать | Репозиторий | Тип лицензии | Лицензия |
+| --- | --- | --- | --- | --- | --- | --- |
+| Superpowers | Baseline / Scenario | Проверка перед завершением работы, отладка, TDD, планирование, ревью кода, рабочие деревья Git, завершение работы над веткой | Нужен инженерный процесс, охватывающий весь цикл разработки | [obra/superpowers](https://github.com/obra/superpowers) | Open Source | [MIT](https://github.com/obra/superpowers/blob/main/LICENSE) |
+| Terminal Skills | Scenario | Docker Helper, SQL Optimizer | Настройка контейнеров и устранение неполадок либо подтверждённые проблемы с производительностью SQL | [TerminalSkills/skills](https://github.com/TerminalSkills/skills) | Open Source | [Apache-2.0](https://github.com/TerminalSkills/skills/blob/main/LICENSE) |
+| UI/UX Pro Max | Scenario | UI/UX Pro Max | Новые интерфейсы, выбор визуального стиля, дизайн-системы или рекомендации по UI для нескольких технологических стеков | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Open Source | [MIT](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE) |
+| OpenSpec | Scenario | Разработка по спецификации, от предложения до реализации и проверки | Пользователь явно выбрал OpenSpec или в проекте уже есть рабочая область OpenSpec | [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) | Open Source | [MIT](https://github.com/Fission-AI/OpenSpec/blob/main/LICENSE) |
+| Vercel Agent Skills | Scenario / Production-risk | React Best Practices, Web Design Guidelines, Deploy to Vercel | Разработка на React или Next.js, проверка сайтов либо развёртывание на Vercel | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Open Source | [MIT](https://github.com/vercel-labs/agent-skills#license) |
+| Cloudflare Skills | Scenario / Production-risk | Web Performance, Wrangler | Анализ производительности сайтов или работа с Cloudflare Workers | [cloudflare/skills](https://github.com/cloudflare/skills) | Open Source | [Apache-2.0](https://github.com/cloudflare/skills/blob/main/LICENSE) |
+| Awesome GitHub Copilot | Scenario / Production-risk | Изучение кодовой базы, планирование рефакторинга, извлечение спецификаций, Harness Engineering, проверка операций с высоким риском | Явно выбран один предварительно проверенный навык для повышения качества разработки | [github/awesome-copilot](https://github.com/github/awesome-copilot) | Open Source | [MIT](https://github.com/github/awesome-copilot/blob/main/LICENSE) |
+| Agent Skill Eval | Scenario | Аудит безопасности навыков, оценка возможностей, проверка условий запуска, поиск регрессий между версиями, оценка затрат на токены | Установка, обновление, сравнение или разработка сторонних навыков | [aws-samples/sample-agent-skill-eval](https://github.com/aws-samples/sample-agent-skill-eval) | Open Source | [MIT-0](https://github.com/aws-samples/sample-agent-skill-eval/blob/main/LICENSE) |
+| Sentry Agent Skills | Scenario / Production-risk | Подключение SDK, исправление ошибок из Sentry, работа с замечаниями в PR | В проекте уже используется Sentry | [getsentry/sentry-agent-skills](https://github.com/getsentry/sentry-agent-skills) | Open Source | [Apache-2.0](https://github.com/getsentry/sentry-agent-skills#license) |
+| Microsoft Skills | Scenario | Microsoft SDK, Azure, Foundry, MCP Builder | Работа с технологиями Microsoft или разработка серверов MCP | [microsoft/skills](https://github.com/microsoft/skills) | Open Source | [MIT](https://github.com/microsoft/skills/blob/main/LICENSE) |
+| Agent Toolkit for AWS | Scenario | Архитектура AWS, SDK, инфраструктура как код (IaC), наблюдаемость, безопасность, DevSecOps | Проект разрабатывается или работает в AWS | [aws/agent-toolkit-for-aws](https://github.com/aws/agent-toolkit-for-aws) | Open Source | [Apache-2.0](https://github.com/aws/agent-toolkit-for-aws/blob/main/LICENSE) |
+
+В столбце «Основные возможности» перечислены причины рекомендации. Полный набор функций репозитория может быть шире. В крупных коллекциях сообщества сначала выберите и проверьте конкретный навык. Не включайте всю коллекцию без разбора.
+
+## Серверы MCP
+
+| Проект | Категория | Когда рекомендовать | Репозиторий | Тип лицензии | Лицензия |
+| --- | --- | --- | --- | --- | --- |
+| Playwright MCP | Scenario | Веб-проекту нужны действия в реальном браузере, снимки экрана или сквозные приёмочные испытания | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | Open Source | [Apache-2.0](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
+| GitHub MCP Server | Scenario | Совместная работа с задачами GitHub Issues, запросами на слияние, ревью или GitHub Actions | [github/github-mcp-server](https://github.com/github/github-mcp-server) | Open Source | [MIT](https://github.com/github/github-mcp-server/blob/main/LICENSE) |
+| CodeGraph | Scenario | Анализ цепочек вызовов между файлами, оценка влияния изменений, изучение архитектуры или регулярный поиск по коду | [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | Open Source | [MIT](https://github.com/colbymchenry/codegraph/blob/main/LICENSE) |
+| Semgrep MCP Server | Scenario | Детерминированные проверки кода на дефекты, проблемы безопасности, раскрытие конфиденциальных данных и нарушения правил проекта | [semgrep/semgrep](https://github.com/semgrep/semgrep) | Open Source | [LGPL-2.1](https://github.com/semgrep/semgrep/blob/develop/LICENSE) |
+| Context7 | Scenario | Документация и примеры кода для текущей версии сторонней библиотеки | [upstash/context7](https://github.com/upstash/context7) | Open Source | [MIT](https://github.com/upstash/context7/blob/master/LICENSE) |
+| Grafana MCP | Production-risk | Получение данных из рабочей среды по метрикам, журналам, трассировкам, оповещениям и событиям | [grafana/mcp-grafana](https://github.com/grafana/mcp-grafana) | Open Source | [Apache-2.0](https://github.com/grafana/mcp-grafana/blob/main/LICENSE) |
+| SonarQube MCP Server | Scenario | Проверка качества кода, проблем безопасности и состояния Quality Gate в SonarQube | [SonarSource/sonarqube-mcp-server](https://github.com/SonarSource/sonarqube-mcp-server) | Source-Available | [Sonar-Source-Available-1.0](https://github.com/SonarSource/sonarqube-mcp-server/blob/master/LICENSE) |
+| Sentry MCP Server | Production-risk | Поиск проблем, трассировок, релизов и данных проекта в Sentry | [getsentry/sentry-mcp](https://github.com/getsentry/sentry-mcp) | Source-Available | [FSL-1.1-Apache-2.0](https://github.com/getsentry/sentry-mcp/blob/main/LICENSE.md) |
+| DBHub | Production-risk | Контролируемые запросы к PostgreSQL, MySQL, MariaDB, SQL Server или SQLite | [bytebase/dbhub](https://github.com/bytebase/dbhub) | Open Source | [MIT](https://github.com/bytebase/dbhub/blob/main/LICENSE) |
+
+### Особенности лицензий Source-Available
+
+- Текущая лицензия SonarQube MCP разрешает использование в целях, не связанных с конкуренцией. Она не входит в число одобренных OSI лицензий на открытое ПО.
+- Sentry MCP сейчас использует FSL-1.1. Через два года после выпуска каждой версии её лицензия меняется на Apache-2.0.
+
+### Требования к операциям с высоким риском
+
+- Для Grafana, SonarQube и Sentry по умолчанию начинайте с учётных данных с минимальными правами и доступом только для чтения. Запись во внешние системы требует отдельного подтверждения.
+- Для DBHub обязательна учётная запись с правами только на чтение на уровне базы данных. Встроенная проверка SQL в MCP не обеспечивает разграничения доступа. Задайте ограничение числа строк и времени выполнения запросов. Перед использованием ещё раз проверьте состояние [проблемы с обходом режима чтения в SQL Server](https://github.com/bytebase/dbhub/issues/349).
+- Context7 обращается к внешней службе документации. Запросы не должны содержать секретов, закрытого исходного кода или конфиденциальных деловых данных.
+
+## Правила использования
+
+1. Сначала учитывайте текущую цель пользователя, затем подтверждённые сведения из проекта. Явный выбор пользователя имеет приоритет.
+2. Рекомендуйте и устанавливайте минимальный набор возможностей, достаточный для текущей задачи. Обилие компонентов в репозитории не служит основанием для установки или включения всех сразу.
+3. Перед установкой повторно проверьте репозиторий, лицензию текущей версии, состояние поддержки и содержимое конкретного навыка или сервера MCP.
+4. Для проектов Source-Available убедитесь, что предполагаемое использование соответствует ограничениям лицензии. При установке требуется явно принять лицензию, указав её точное название.
+5. По умолчанию устанавливайте компоненты на уровне проекта. Глобальная установка предназначена только для личных инструментов, которые действительно должны действовать во всех проектах.
+6. Установка не даёт права работать с учётными данными, записывать данные во внешние системы, читать данные из рабочей среды или выполнять операции с базой данных. Перед такими действиями получите явное подтверждение.

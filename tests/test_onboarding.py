@@ -115,7 +115,7 @@ class OnboardingTests(unittest.TestCase):
         self.assertFalse((Path(self.tmp.name) / "copilot-instructions.md").exists())
 
     def test_quickstart_documents_real_commands_and_all_language_pairs(self):
-        for name in ("README.md", "README_zh.md"):
+        for name in ("README.md", "README_en.md", "README_ja.md", "README_ru.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertIn("python scripts/aios.py demo", text[:1400])
             self.assertIn("python scripts/aios.py doctor", text)
@@ -123,7 +123,7 @@ class OnboardingTests(unittest.TestCase):
         for name in ("adoption", "maintenance", "upgrade", "tools", "examples"):
             directory = ROOT / ("examples" if name == "examples" else "docs")
             base = "README" if name == "examples" else name
-            en, zh = directory / f"{base}.md", directory / f"{base}_zh.md"
+            en, zh = directory / f"{base}_en.md", directory / f"{base}.md"
             self.assertIn(zh.name, en.read_text(encoding="utf-8"))
             self.assertIn(en.name, zh.read_text(encoding="utf-8"))
         self.assertIn("0.2.0", self.cli("--version").stdout)
