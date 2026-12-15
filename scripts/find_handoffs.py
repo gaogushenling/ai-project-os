@@ -5,40 +5,186 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
+from pathlib import Path, PureWindowsPath
 import re
-from pathlib import Path
+import unicodedata
+
+if __package__:
+    from ._common import SECRET_PATTERNS, plain_target
+else:
+    from _common import SECRET_PATTERNS, plain_target
 
 
-def matching_lines(path: Path, marker: str) -> list[tuple[int, str]]:
-    """Ignore fenced Markdown examples and retain their original line offsets."""
+LOGS = Path("docs/ai/logs")
+PREFIX = "@aios-v1 "
+RESULTS = ("passed", "failed", "pending")
+MAX_RECORD = 8192
+MAX_FILES = 32
+MAX_BYTES = 32 * 1024 * 1024
+# Reject common leaks before copying a command or note into shared history.
+PRIVATE = re.compile(
+    r"(?i)(?:(?:\b|_)(?:api[_-]?key|token|password|secret|private[_-]?key|authorization|connection[_-]?string)"
+    r"\b\s*(?:[:=]|\s+\S)|\bbearer\s+|\b(?:gh[pousr]_|github_pat_|glpat-|xox[baprs]-)\S+"
+    r"|[a-z]+://|(?<![\w./-])(?:[A-Za-z]:[\\/]|[/\\]+[\w.]|~[/\\]))"
+)
+
+
+def safe_text(value: str, *, optional: bool = False) -> None:
+    if (not isinstance(value, str) or (not optional and not value.strip())
+            or len(value) > MAX_RECORD
+            or any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in value)
+            or PRIVATE.search(value) or any(pattern.search(value) for pattern in SECRET_PATTERNS)):
+        raise ValueError("Use a short single line without secrets, URLs or absolute paths")
+
+
+def portable_path(name: str) -> str:
+    """Normalize relative paths on either OS and reject private and self-referential inputs."""
+    safe_text(name)
+    path = PureWindowsPath(name)
+    if (path.anchor or not path.parts or any(c in name for c in ':*?"<>|')
+            or any(part == ".." or part.endswith((" ", ".")) for part in path.parts)):
+        raise ValueError("Expected a portable project-relative file")
+    normalized = path.as_posix()
+    parts = tuple(p.casefold() for p in path.parts)
+    if (set(parts) & {".git", ".ssh", ".aws", ".gnupg", ".netrc", ".npmrc", ".pypirc",
+                      "local-secrets", "id_rsa", "id_ed25519", "credentials", "credentials.json"}
+            or any(p.startswith(".env") for p in parts)
+            or parts[-1].endswith((".key", ".pem", ".p12", ".pfx"))
+            or any(pair in {(".agents", "local"), ("ai", "logs")} for pair in zip(parts, parts[1:]))
+            or any(re.fullmatch(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", p) for p in parts)):
+        raise ValueError("Private files, reserved paths and handoff logs cannot be evidence inputs")
+    return normalized
+
+
+def file_digest(root: Path, name: str) -> str:
+    path = plain_target(root, Path(portable_path(name)))
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        remaining = MAX_BYTES
+        while chunk := stream.read(min(remaining + 1, 128 * 1024)):
+            remaining -= len(chunk)
+            if remaining < 0:
+                raise ValueError("Evidence files must be at most 32 MiB each")
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_claim(data: dict, task: str) -> None:
+    if not isinstance(data, dict) or set(data) != {
+        "task", "summary", "source", "result", "check", "next", "revision", "files",
+    }:
+        raise ValueError("Invalid handoff record")
+    safe_text(task)
+    if (data["task"] != task or not re.fullmatch(r"[\w#][\w.#/-]{0,127}", task)
+            or data["source"] != "reported" or data["result"] not in RESULTS):
+        raise ValueError("Expected a stable task ID and a reported result")
+    safe_text(data["summary"])
+    safe_text(data["check"])
+    safe_text(data["next"], optional=True)
+    rev = data["revision"]
+    if rev is not None and not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", rev):
+        raise ValueError("Invalid handoff revision")
+    files = data["files"]
+    if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES:
+        raise ValueError("Provide 1 to 32 evidence files")
+    for name, digest in files.items():
+        if name != portable_path(name) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Expected a relative path and a SHA-256 digest")
+
+
+def unique_keys(items: list) -> dict:
+    data = dict(items)
+    if len(data) != len(items):
+        raise ValueError("Duplicate keys in evidence")
+    return data
+
+
+def entry(root: Path, path: Path, number: int, task: str, summary: str) -> dict:
+    row = {"path": path.relative_to(root).as_posix(), "line": number, "summary": summary}
+    if summary and not summary.startswith(PREFIX.rstrip()):
+        return row  # Legacy summaries are opaque. Never infer a successful check from prose.
+    if dt.date.fromisoformat(path.stem) > dt.date.today():
+        return {**row, "summary": "Future-dated handoff",
+                "evidence": {"status": "unavailable", "changed_files": []}}
+    try:
+        if not summary.startswith(PREFIX) or len(summary.encode("utf-8")) > MAX_RECORD:
+            raise ValueError("Missing or oversized handoff")
+        claim = json.loads(summary[len(PREFIX):], object_pairs_hook=unique_keys)
+        validate_claim(claim, task)
+    except (ValueError, TypeError, RecursionError):
+        return {**row, "summary": "Invalid handoff evidence",
+                "evidence": {"status": "unavailable", "changed_files": []}}
+    changed = []
+    unavailable = []
+    for name, expected in claim["files"].items():
+        try:
+            if file_digest(root, name) != expected:
+                changed.append(name)
+        except FileNotFoundError:
+            changed.append(name)
+        except (OSError, ValueError):
+            unavailable.append(name)
+    status = "unavailable" if unavailable else "changed" if changed else "unchanged"
+    row["summary"] = claim.pop("summary")
+    del claim["task"]
+    row["evidence"] = {**claim, "status": status, "changed_files": changed, "unavailable_files": unavailable}
+    return row
+
+
+def scan_log(path: Path, marker: str | None = None) -> tuple[list, int, str, str, bool]:
+    """Collect unfenced matches and the information needed to append one visible line."""
     matches = []
+    # A damaged latest entry must not reveal an older pass. Match only the exact
+    # key, including a truncated closing bracket, then require canonical syntax.
+    if marker:
+        key = re.escape(marker.removeprefix("- ").removesuffix("] "))
+        candidate = re.compile(r"^[\s\ufeff]*(?:[-*+]\s*)?" + key + r"(?=\]|\s|$)")
     fence = ""
-    with path.open(encoding="utf-8-sig") as stream:
+    fenced_match = 0
+    number = 0
+    newline = "\n"
+    separator = ""
+    with path.open(encoding="utf-8-sig", newline="") as stream:
         for number, line in enumerate(stream, start=1):
+            if line.endswith(("\n", "\r")):
+                newline = "\r\n" if line.endswith("\r\n") else line[-1]
+                separator = ""
+            else:
+                separator = newline
             if fence:
                 token = line.strip()
                 if token.startswith(fence) and not token.strip(fence[0]):
                     fence = ""
+                    fenced_match = 0
+                elif marker and candidate.match(line):
+                    fenced_match = number
                 continue
             opener = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
             if opener:
                 fence = opener[1]
-            elif line.startswith(marker):
-                summary = line[len(marker):].strip()
-                if summary:
-                    matches.append((number, summary))
-    return matches
+            elif marker and candidate.match(line):
+                summary = line[len(marker):].strip() if line.startswith(marker) else ""
+                matches.append((number, summary))
+    if fenced_match:
+        # A damaged fence could hide a newer record. Closed examples stay ignored.
+        matches.append((fenced_match, ""))
+    return matches, number + 1, newline, separator, bool(fence)
 
 
-def find_handoffs(root: Path, task: str, limit: int) -> list[dict]:
-    """Return locations and summaries in reverse log order, without inferring status."""
+def matching_lines(path: Path, marker: str) -> list[tuple[int, str]]:
+    return scan_log(path, marker)[0]
+
+
+def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
+    """Check only the selected inputs, never infer task completion or run a logged command."""
     if not task.strip() or any(char in task for char in "[]\r\n"):
         raise ValueError("Provide a non-blank task key without brackets or line breaks")
     if limit < 1:
         raise ValueError("The limit must be positive")
     root = root.resolve()
-    logs = root / "docs/ai/logs"
+    logs = root / LOGS
     if not logs.is_dir() or not logs.resolve().is_relative_to(root):
         raise ValueError("Expected docs/ai/logs inside the project root")
     marker = f"- [handoff:{task}] "
@@ -48,26 +194,33 @@ def find_handoffs(root: Path, task: str, limit: int) -> list[dict]:
             date = dt.date.fromisoformat(path.stem)
         except ValueError:
             continue
-        if date.isoformat() != path.stem or not path.is_file() or path.is_symlink():
+        if date.isoformat() != path.stem:
             continue
+        # A linked or unreadable newer log can mask a later failed check.
+        plain_target(root, path.relative_to(root))
         for number, summary in reversed(matching_lines(path, marker)):
-            results.append({"path": path.relative_to(root).as_posix(), "line": number, "summary": summary})
+            results.append(entry(root, path, number, task, summary))
             if len(results) == limit:
                 return results
     return results
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--target", type=Path, default=Path("."), help="Collaboration root")
     parser.add_argument("--task", required=True, help="Exact, case-sensitive task key")
     parser.add_argument("--limit", type=int, default=3, help="Maximum entries to return (default 3)")
+    parser.add_argument("--require-current", action="store_true",
+                        help="Exit 1 unless the newest claim reports passed and all selected bytes still match")
     args = parser.parse_args()
     try:
         records = find_handoffs(args.target, args.task, args.limit)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
     print(json.dumps(records, indent=2))
+    latest = records[0].get("evidence", {}) if records else {}
+    if args.require_current and (latest.get("result") != "passed" or latest.get("status") != "unchanged"):
+        return 1
     return 0
 
 

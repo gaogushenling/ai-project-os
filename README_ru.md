@@ -26,6 +26,21 @@ python scripts/aios.py demo
 
 Во всех трёх строках должно появиться `partial -> ready`. Кроме того, новый процесс должен найти запись именно для `DEMO-7` среди похожих номеров и сохранить требования к возобновлению работы и проверке результата. [Как устроены проверки и как оценить эффект в работе](./examples/README_ru.md)
 
+**В прошлой сессии тесты прошли. Можно ли по-прежнему доверять результату?** Временный репозиторий содержит тест корзины. Команда по очереди меняет документацию, расчёт суммы и тест. Откройте `cart.html`, чтобы увидеть, почему даже при исправной настройке может потребоваться повторная проверка.
+
+```sh
+python scripts/aios.py benchmark --html cart.html
+```
+
+Язык по умолчанию — китайский. Для русского добавьте `--lang ru`, для английского `--lang en`, для японского `--lang ja`. Укажите новое имя файла. Тест выполняется в демонстрационном проекте. При передаче работы сохраняются заявленный результат и хеши выбранных файлов.
+
+<details>
+<summary>Посмотреть отчёт в момент воспроизведения ошибки</summary>
+
+![Посмотреть отчёт в момент воспроизведения ошибки](./examples/reports/cart-ru.png)
+
+</details>
+
 ## Подключение к своему проекту
 
 Предоставьте ИИ-агенту этот репозиторий и целевой проект. Скопируйте следующий запрос.
@@ -42,7 +57,7 @@ python scripts/aios.py init --target ../notes --dry-run
 Проверьте границы проекта, затем выполните инициализацию и диагностику.
 
 ```sh
-python scripts/aios.py init --target ../notes
+python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
 
@@ -55,9 +70,12 @@ python scripts/aios.py doctor --target ../notes
 ```sh
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
-python scripts/aios.py memory --target ../notes
+python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```
+
+Команда `recommend` локально проверяет зависимости, заявленные инструменты и зафиксированные версии. По умолчанию она предлагает до трёх вариантов с пояснениями и альтернативами. Перед повторным использованием результата [запишите входные файлы и проверьте изменения](./docs/maintenance_ru.md).
 
 | Задача | Руководство |
 | --- | --- |

@@ -26,6 +26,21 @@ python scripts/aios.py demo
 
 3 行すべてで `partial -> ready` と表示されることを確認してください。デモは別プロセスで似た番号の記録から `DEMO-7` だけを取り出し、作業再開時にも検証条件が適用されることを確かめます。[検証項目と実際の作業での比較方法](./examples/README_ja.md)
 
+**前のセッションで成功したテスト結果を、今も使えますか？** 一時リポジトリでカートのテストを実行し、文書、計算処理、テストを順に変更します。`cart.html` を開くと、連携設定に問題がなくても再検証が必要になる例を確認できます。
+
+```sh
+python scripts/aios.py benchmark --html cart.html
+```
+
+既定の言語は中国語です。日本語は `--lang ja`、英語は `--lang en`、ロシア語は `--lang ru` を指定します。新しいファイル名を使ってください。テストを実行するのはこのデモだけです。引き継ぎは申告した結果と選択したファイルのハッシュを記録します。
+
+<details>
+<summary>不具合を再現した時点のレポートを見る</summary>
+
+![不具合を再現した時点のレポートを見る](./examples/reports/cart-ja.png)
+
+</details>
+
 ## 自分のプロジェクトに導入する
 
 このリポジトリと対象プロジェクトを AI に渡し、次の依頼文をコピーしてください。
@@ -42,7 +57,7 @@ python scripts/aios.py init --target ../notes --dry-run
 対象範囲を確認したら、初期化して未完了の項目を調べます。
 
 ```sh
-python scripts/aios.py init --target ../notes
+python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
 
@@ -55,9 +70,12 @@ python scripts/aios.py doctor --target ../notes
 ```sh
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
-python scripts/aios.py memory --target ../notes
+python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```
+
+`recommend` は依存関係、登録済みの機能、ロック情報をローカルで照合し、候補と代替手段を既定で最大 3 件提示します。前回の結果を使う前に[入力の記録と再検証の手順](./docs/maintenance_ja.md)をご覧ください。
 
 | 目的 | ガイド |
 | --- | --- |

@@ -15,6 +15,16 @@ Project-level conventions: third-party skills go into the project's declared `sk
 python scripts/list_recommended_integrations.py --tag browser
 ```
 
+## Choose tools for this project
+
+From the kit root, replace `PROJECT` with your project path. The offline matcher checks dependencies, existing capabilities and locks before filtering by task. It returns at most three suggestions by default and may return none. Set `--limit` to 1–10. Look at `alternatives` to see whether existing tests suffice.
+
+```sh
+python scripts/aios.py recommend --target PROJECT --task "browser test" --limit 3 --format json
+```
+
+Review `issues` for source migrations, drift and overlapping capabilities. Local checks cannot establish the latest upstream version or service availability. Production-risk suggestions are hidden by default. Deployment recommendations require both `--include-production-risk` and a specific request such as `deploy to Vercel`. This command never installs, enables or deploys tools.
+
 ## Admission
 
 - **Skill projects**: provide workflows, prompts, and best practices — they tell an agent how to do a class of work.

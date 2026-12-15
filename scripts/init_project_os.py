@@ -170,6 +170,8 @@ def main() -> int:
         help="Date for the initial log (YYYY-MM-DD)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing")
+    parser.add_argument("--interactive", action="store_true",
+                        help="Show the plan and require yes before creating any files")
     parser.add_argument("--force", action="store_true", help="Refresh protocol templates, preserving project data, routes and logs")
     parser.add_argument(
         "--allow-nested",
@@ -179,7 +181,24 @@ def main() -> int:
     args = parser.parse_args()
 
     target = Path(args.target)
+    if args.interactive and args.force:
+        parser.error("Interactive setup preserves existing instructions. Use upgrade to review replacements.")
     try:
+        if args.interactive and not args.dry_run:
+            preview = initialize(target, date=args.date, dry_run=True, allow_nested=args.allow_nested)
+            print(f"Preview for {target.resolve()}")
+            for action, relative in preview:
+                print(f"{action:11} {relative}")
+            print("No Git changes, package installation or command execution.")
+            try:
+                answer = input("Create the planned files and update ignore rules? [yes/N] ")
+            except EOFError:
+                answer = ""
+            if answer.strip().casefold() not in {"yes", "y", "是", "はい", "да"}:
+                print("Cancelled. No files changed.")
+                return 0
+            if preview != initialize(target, date=args.date, dry_run=True, allow_nested=args.allow_nested):
+                raise ValueError("The plan changed during preview. Inspect the target again.")
         results = initialize(
             target,
             date=args.date,

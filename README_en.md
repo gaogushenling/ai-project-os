@@ -26,6 +26,21 @@ python scripts/aios.py demo
 
 Look for `partial -> ready` on all three lines. A fresh process also has to find the exact handoff for `DEMO-7` among similar IDs and keep both resume and verification gates. [See the checks and design a real comparison](./examples/README_en.md).
 
+**The last session said the tests passed. Can you still rely on that result?** This command runs a cart test in a temporary Git repository and changes the docs, code and test in separate steps. Open `cart.html` to see why a project with a healthy setup can still need a retest.
+
+```sh
+python scripts/aios.py benchmark --html cart.html
+```
+
+The report defaults to Chinese. Add `--lang en` for English, `--lang ja` for Japanese or `--lang ru` for Russian. Use a new file name. The demo runs a fixed test. In your project, handoff records the reported result and selected file fingerprints.
+
+<details>
+<summary>Preview the report at the regression step</summary>
+
+![Preview the report at the regression step](./examples/reports/cart-en.png)
+
+</details>
+
 ## Bring it to your project
 
 Give your coding agent this repository and the target project, then paste this request.
@@ -42,7 +57,7 @@ python scripts/aios.py init --target ../notes --dry-run
 After reviewing the scope, create the layer and check what is left to do.
 
 ```sh
-python scripts/aios.py init --target ../notes
+python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
 
@@ -55,9 +70,12 @@ Open the collaboration root and state the task normally. Try “Resume APP-1, ch
 ```sh
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
-python scripts/aios.py memory --target ../notes
+python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```
+
+Use `recommend` to inspect dependencies, declared tools and locks offline. It suggests up to three options by default, with reasons and alternatives. Before relying on a previous result, [record the inputs and check what has changed](./docs/maintenance_en.md).
 
 | Goal | Guide |
 | --- | --- |

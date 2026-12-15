@@ -95,7 +95,7 @@ def regular(path: Path, directory: bool = False) -> bool:
         return False
     if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
         return False
-    return stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
+    return stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode) and info.st_nlink == 1
 
 
 def exists(base: Path, name: str, directory: bool = False) -> bool:

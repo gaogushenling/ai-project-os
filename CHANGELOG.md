@@ -2,6 +2,17 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 0.3.0
+
+- `handoff` 记录用户报告的检查结果和所选文件的 SHA-256 指纹，不执行检查命令。`resume --require-current --task CART-7` 仅在该任务的最新交接报告通过、且所选文件内容均未变时返回成功。仍需单独确认实际验收结果。
+- `doctor --deep` 增加离线体检。需要本地 HTML 报告时，使用 `doctor --deep --html report.html`。
+- `recommend` 根据本地项目、任务和现有能力提出建议，不自动安装或启用工具。[推荐目录](./references/recommended-integrations.md)更新了 Sentry、Microsoft 和 AWS 技能来源，并区分 Playwright CLI、Playwright MCP 和 Chrome DevTools MCP 的用途。
+- `memory --review` 标出过期记录、关联文件变化、无效引用和潜在冲突。对于重复纠偏，它会建议何时补回归测试或提出项目规则，供人工复核。原记录和规则保持不变。
+- `context --budget 4000 --route default` 按估算的 token 预算将完整文件依次分批，标出单独超限的文件，保留所有必读项和检查要求。
+- `init --interactive` 先展示计划，明确确认后才写入。直接回车即取消。
+- `benchmark` 在临时仓库中离线重放合成购物车故障，对比仅依据历史与核对文件指纹时误用通过记录的情况。`benchmark --pairs pairs.json` 汇总用户提供的配对观测数据。合成示例不运行模型，无法据此推断节省的时间或 token。
+- [升级到 `0.3.0`](./docs/upgrade.md) 支持按标记识别 `0.2.0`，继续兼容 `be6078b`。先预演并审查本地定制，应用后保留回退 ID。
+
 ## 0.2.0
 
 在新检出的仓库里使用 Git 与 Python 3.11+ 运行 `python scripts/aios.py demo`。无需安装依赖，原脚本入口继续有效。

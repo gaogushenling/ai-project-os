@@ -14,6 +14,9 @@ COMMANDS = {
     "bridge": ("bridge", "Preview a tool-specific instruction pointer"),
     "doctor": ("doctor", "Check setup, entry points and Git history"),
     "context": ("context", "Inspect routes, gates and file sizes"),
+    "handoff": ("handoff", "Record a reported check and fingerprints of its inputs"),
+    "benchmark": ("benchmark", "Replay the cart regression or summarize paired measurements"),
+    "recommend": ("recommend", "Match a task and local stack to a short list of tools"),
     "resume": ("find_handoffs", "Find handoffs for an exact task ID"),
     "memory": ("memory", "Review, archive or restore memory"),
     "upgrade": ("upgrade", "Plan, apply or roll back a protocol update"),
@@ -34,7 +37,7 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=help_text + "\n\nRun aios.py COMMAND --help for options.",
     )
-    parser.add_argument("--version", action="version", version="AI Project OS 0.2.0")
+    parser.add_argument("--version", action="version", version="AI Project OS 0.3.0")
     parser.add_argument("command", choices=COMMANDS, metavar="COMMAND")
     if len(sys.argv) == 1:
         parser.print_help()

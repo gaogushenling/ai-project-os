@@ -178,6 +178,21 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(before, self.files())
         self.assertFalse(self.history.exists())
 
+    def test_previous_protocol_upgrade_keeps_native_rules_and_can_undo(self):
+        for name in (ENTRY, MEMORY):
+            old = ROOT / "assets/baselines/0.2.0" / (Path(name).name + ".txt")
+            (self.root / name).write_bytes(old.read_bytes() + b"\nLocal policy\n")
+        before = self.files()
+        self.assertIn("0.2.0", self.cli("--dry-run"))
+        self.assertEqual(before, self.files())
+        self.cli("--apply")
+        for name in (ENTRY, MEMORY):
+            self.assertEqual(self.current[name] + b"\nLocal policy\n", (self.root / name).read_bytes())
+        backup, = self.history.glob("*.json")
+        self.assertEqual("0.2.0", json.loads(backup.read_bytes())["base"])
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
     def test_current_template_cannot_mask_conflicting_markers(self):
         # A complete copy of the incoming text must not bypass version validation.
         for version in ("9.9.9", upgrade.VERSION):

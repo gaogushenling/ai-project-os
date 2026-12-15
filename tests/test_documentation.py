@@ -61,6 +61,19 @@ class DocumentationTests(unittest.TestCase):
                 with self.subTest(document=family, suffix=suffix):
                     self.assertCountEqual(reference, commands(ROOT / f"{family}{suffix}.md"))
 
+    def test_release_workflow_is_discoverable_in_each_language(self):
+        for suffix, lang in zip(LANGUAGES, ("zh", "en", "ja", "ru")):
+            with self.subTest(language=lang):
+                def read(family):
+                    return (ROOT / f"{family}{suffix}.md").read_text(encoding="utf-8")
+                for text in ("aios.py benchmark --html", "--interactive", "aios.py recommend",
+                             f"examples/reports/cart-{lang}.png"):
+                    self.assertIn(text, read("README"))
+                for text in ("--require-current", "--budget", "file_sha256", "aios.py handoff"):
+                    self.assertIn(text, read("docs/maintenance"))
+                self.assertIn("--include-production-risk", read("references/recommended-integrations"))
+                self.assertIn("benchmark --pairs", read("examples/README"))
+
     def test_self_check_includes_four_languages(self):
         result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/self_check.py")],
                                 capture_output=True, text=True)

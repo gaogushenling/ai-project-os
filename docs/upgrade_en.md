@@ -13,9 +13,13 @@ Omitting the action also previews. Preview creates no files. The upgrade covers 
 
 ## Customized instructions
 
-The kit ships the exact two templates from `be6078b`. A complete original template can be recognized even with a local header or footer. The current `0.2.0` version marker preserves existing customizations on subsequent runs. A marker identifies a version and does not certify the text. Duplicate or unsupported markers in either protocol stop the whole upgrade, even if the file also contains a complete current template.
+The tool identifies the version of each file separately. Use the preview above to check which files show `change` or `preserve`. Avoid editing markers to bypass the merge or using `init --force` to overwrite customized instructions.
 
-If the origin is unknown, check repository history. Only after verifying that the local edits were based on `be6078b`, add `--from-version be6078b` to the preview and apply commands. The tool compares each local file and the incoming template to that baseline. It preserves independent line edits, including local UTF-8 BOM and CRLF. Overlapping edits or competing insertions stop both updates before writing. Resolve conflicts manually against the old and new templates and review the result. For any other origin, compare manually.
+- A single `<!-- AI Project OS 0.2.0 -->` marker selects the complete bundled `0.2.0` template as the baseline for a three-way merge of the local file and the `0.3.0` template. No `--from-version` argument is needed.
+- A single `<!-- AI Project OS 0.3.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, conflicting or unsupported markers in either file stop the entire upgrade.
+- Unmarked files from `be6078b` are still supported. The tool recognizes the full original template even with a local header or footer. For edits inside that template, check Git history first. Only after confirming that origin, add `--from-version be6078b` to both preview and apply commands. Compare other origins manually.
+
+The merge preserves independent line edits, local UTF-8 BOM and CRLF. Overlapping edits or competing insertions at the same position stop both updates before writing. Compare the old baseline, local rules and new template, resolve the conflict manually, then review and preview again.
 
 ## Recover a previous version
 

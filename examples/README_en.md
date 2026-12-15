@@ -26,3 +26,41 @@ python scripts/aios.py demo --scenario multi-repository
 Use the same task, commit and client settings in two fresh sessions on disposable copies. Keep one copy unchanged and adopt the layer in the other. Ask each client to locate the test command and its working directory, recover the same handoff and explain the pending acceptance check. Make the same source evidence available in both copies.
 
 Record correct answers, user corrections and elapsed time for each run. Repeat and keep failures. Report the project, model, number of trials and median time. Report token counts only if the client measures them. Demo output reports local file sizes and setup checks. It makes no claim about model quality or time saved.
+
+## Check whether a handoff still applies in six states
+
+Run this command from the kit root. In a temporary Git repository, the script records a passing result for `CART-7` and changes the example in stages. At each step it runs the cart test and checks the recorded inputs, `cart.py` and `test_cart.py`.
+
+```sh
+python scripts/aios.py benchmark --html cart.html
+```
+
+`cart.html` is a standalone diagnostic report captured at `logic-change`. Choose an unused `.html` path. Existing files are never overwritten. `--lang` sets only the HTML language and accepts `zh` (default), `en`, `ja` or `ru`. Run `python scripts/aios.py benchmark --format json` separately for the full six-state data.
+
+| State | Change | Test exit code | Input check |
+| --- | --- | --- | --- |
+| `baseline` | Original test passes | 0 | `unchanged` |
+| `docs-only` | Commit unrelated files such as documentation | 0 | `unchanged` |
+| `local-change` | Replace multiplication with addition locally, before committing | 1 | `changed` |
+| `logic-change` | Commit the faulty logic | 1 | `changed` |
+| `restored` | Restore the original calculation | 0 | `unchanged` |
+| `test-change` | Change only the expected test value from 18 to 19 | 1 | `changed` |
+
+`reuse` counts decisions to accept the earlier pass. `false_reuse` counts those decisions where the current test failed. Trusting history alone (`history_only`) accepts six results, three incorrectly. Checking the inputs (`checked`) accepts three, none incorrectly. This fixed example reports `model_runs` of 0. It provides no measurements of AI efficiency, elapsed time or token usage.
+
+## Summarize paired session measurements
+
+Save the two observations below as UTF-8 in `pairs.json`. All numbers are fictional and illustrate the format only. `--pairs` summarizes the supplied data, skips the cart example and cannot be combined with `--html`.
+
+```json
+[{"pair":"cart-01","variant":"baseline","seconds":18.5,"correct":true,"completed":true,"repeated_errors":0,"corrections":1,"tokens":480},
+ {"pair":"cart-01","variant":"aios","seconds":21,"correct":true,"completed":true,"repeated_errors":1,"corrections":0,"tokens":null}]
+```
+
+```sh
+python scripts/aios.py benchmark --pairs pairs.json --format json
+```
+
+Supply a nonempty JSON array. Each nonblank `pair` string identifies two runs with the same task, revision and client settings. Include exactly one record with `variant` set to `baseline` and one set to `aios` per pair. `seconds` must be finite and nonnegative. `correct` and `completed` are booleans for correctness and task completion. `repeated_errors`, `corrections` and measured `tokens` must be nonnegative integers below 2⁵³. Omit `tokens` or use `null` if unmeasured.
+
+`pairs` counts matched pairs. Each variant reports `median_seconds`, `median_tokens`, counts of correct and completed runs, and totals for repeated errors and user corrections. If any observation lacks a token measurement, both `median_tokens` values are `null`. The script cannot verify that session conditions matched or establish an efficiency gain.

@@ -10,11 +10,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 
 if __package__:
+    from .find_handoffs import file_digest, portable_path
     from .context import matches, unique_keys
 else:
+    from find_handoffs import file_digest, portable_path
     from context import matches, unique_keys
 
 SECTIONS = ("tool_failures", "corrections", "regressions")
@@ -140,15 +143,94 @@ def encode(doc: dict) -> bytes:
     return (json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
 
 
-def run(args: argparse.Namespace) -> dict:
-    directory = args.target.resolve() / "docs/ai"
-    active_file = directory / "memory.json"
-    archive_file = directory / "memory.archive.json"
+def load_memory(active_file: Path, archive_file: Path) -> tuple[bytes, bytes | None, dict, dict]:
     old, backup = snapshot(active_file), snapshot(archive_file)
     if old is None:
         raise ValueError("No memory file")
     active = decode(old)
     archive = decode(backup) if backup is not None else {"schema_version": 1, "entries": []}
+    return old, backup, active, archive
+
+
+def check_references(root: Path, active: dict) -> tuple[list[str], list[str]]:
+    """Check optional file_sha256 maps once per file. Return IDs only."""
+    changed, invalid = set(), set()
+    hashes = {}
+    for section in SECTIONS:
+        for entry in active[section]:
+            key = entry["id"]
+            refs = entry.get("file_sha256", {})
+            if not isinstance(refs, dict):
+                invalid.add(key)
+                continue
+            for name, expected in refs.items():
+                if not isinstance(expected, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
+                    invalid.add(key)
+                    continue
+                try:
+                    path = portable_path(name)
+                    if path not in hashes:
+                        hashes[path] = file_digest(root, path)
+                    if hashes[path] != expected.lower():
+                        changed.add(key)
+                except (OSError, ValueError):
+                    invalid.add(key)
+    return sorted(changed), sorted(invalid)
+
+
+def review(root: Path, *, as_of: date | None = None, task: str = "") -> dict:
+    """Suggest evidence checks and scoped regression coverage without writing project files."""
+    root = root.resolve()
+    directory = root / "docs/ai"
+    _, _, active, archive = load_memory(directory / "memory.json", directory / "memory.archive.json")
+    report = inspect(active, archive, as_of or date.today(), task)
+    changed, invalid = check_references(root, active)
+    corrections = {entry["id"] for entry in active["corrections"]}
+    repeated = sorted(sorted(group) for ids in report["duplicates"]
+                      if len(group := corrections.intersection(ids)) > 1)
+    conflicts = [list(group) for group in report["conflicts"]]
+    blocked = set(report["duplicate_ids"] + report["expired"] + changed + invalid)
+    blocked.update(key for group in conflicts for key in group)
+    pending = blocked.union(key for group in report["duplicates"] for key in group)
+
+    suggestions = []
+
+    def suggest(kind: str, ids: list[str], action: str) -> None:
+        if ids:
+            suggestions.append({"kind": kind, "ids": ids, "action": action})
+
+    suggest("duplicate_id", report["duplicate_ids"], "Assign unique IDs before reviewing or archiving entries.")
+    suggest("invalid_reference", invalid,
+            "Check each file_sha256 path and digest. Use regular project files and raw-byte SHA-256.")
+    suggest("expired", report["expired"],
+            "Re-run the recorded check before extending expiry. Preview archival if the advice is obsolete.")
+    suggest("changed_file", changed,
+            "Re-run the affected check. Update evidence, verified_at and hashes only if it still passes.")
+    for ids in conflicts:
+        suggest("conflict", ids, "Compare scope, owners and evidence. Narrow triggers or resolve conflicting advice.")
+    for ids in repeated:
+        if blocked.isdisjoint(ids):
+            suggest("promote_correction", ids,
+                    "Confirm the same cause in separate cases. Add a failing regression test or propose a scoped "
+                    "project rule with evidence and a verification step for owner review.")
+    merges = [item for item in report["merge_suggestions"] if blocked.isdisjoint(item["ids"])]
+    for item in merges:
+        if not corrections.issuperset(item["ids"]):
+            suggest("consolidate", item["ids"], item["review"])
+
+    return {
+        **report, "action": "review", "applied": False, "id": None,
+        "changed_files": changed, "invalid_references": invalid, "conflicts": conflicts,
+        "repeated_corrections": repeated, "merge_suggestions": merges,
+        "review_ids": sorted(pending), "review_count": len(pending), "suggestions": suggestions,
+    }
+
+
+def run(args: argparse.Namespace) -> dict:
+    directory = args.target.resolve() / "docs/ai"
+    active_file = directory / "memory.json"
+    archive_file = directory / "memory.archive.json"
+    old, backup, active, archive = load_memory(active_file, archive_file)
     report = inspect(active, archive, args.as_of, args.task)
     action = "archive" if args.archive is not None else "restore" if args.restore is not None else "audit"
     key = args.archive if args.archive is not None else args.restore
@@ -193,6 +275,7 @@ def main() -> int:
     parser.add_argument("--as-of", type=date.fromisoformat, default=date.today())
     parser.add_argument("--task", default="", help="Match unexpired entries by trigger")
     actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--review", action="store_true", help="Review file fingerprints and recurring corrections")
     actions.add_argument("--archive", action="append", metavar="ID")
     actions.add_argument("--restore", action="append", metavar="ID")
     parser.add_argument("--apply", action="store_true", help="Write the selected archive or restore")
@@ -205,7 +288,9 @@ def main() -> int:
     if args.apply and args.archive is None and args.restore is None:
         parser.error("--apply requires --archive ID or --restore ID")
     try:
-        if args.apply:
+        if args.review:
+            result = review(args.target, as_of=args.as_of, task=args.task)
+        elif args.apply:
             directory = args.target.resolve() / "docs/ai"
             if directory.resolve() != directory:
                 raise ValueError("Redirected directory")

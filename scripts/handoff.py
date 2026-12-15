@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Append a reported check and selected file digests to today's project log. Never runs the check."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+from pathlib import Path
+import re
+
+if __package__:
+    from ._common import plain_target
+    from .doctor import git
+    from .find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
+                                portable_path, scan_log, validate_claim)
+else:
+    from _common import plain_target
+    from doctor import git
+    from find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
+                               portable_path, scan_log, validate_claim)
+
+
+def root_revision(root: Path) -> str | None:
+    # An empty prefix proves HEAD belongs to the selected root, not an ancestor.
+    output = git(root, "rev-parse", "--show-prefix", "--verify", "HEAD")
+    if output and re.fullmatch(rb"\r?\n[0-9a-f]{40}(?:[0-9a-f]{24})?\r?\n", output):
+        return output.strip().decode("ascii")
+    return None
+
+
+def record_handoff(root: Path, task: str, summary: str, files: list[str], check: str,
+                   result: str, next_step: str = "") -> dict:
+    """Record one caller-supplied claim, never a claim of independent verification."""
+    root = root.resolve()
+    path = plain_target(root, LOGS / f"{dt.date.today()}.md")
+    if not path.parent.is_dir():
+        raise ValueError("Expected an existing docs/ai/logs directory in the project")
+    if not 1 <= len(files) <= MAX_FILES:
+        raise ValueError("Provide 1 to 32 evidence files")
+    names = [portable_path(name) for name in files]
+    if len({name.casefold() for name in names}) != len(names):
+        raise ValueError("Evidence paths must be distinct")
+    claim = {
+        "task": task, "summary": summary, "source": "reported", "result": result,
+        "check": check, "next": next_step, "revision": root_revision(root),
+        "files": {name: file_digest(root, name) for name in names},
+    }
+    validate_claim(claim, task)
+    # Keep the record on a single Markdown line without creating HTML, links or images.
+    payload = json.dumps(claim, ensure_ascii=False, separators=(",", ":"))
+    for char in "<>[]`":
+        payload = payload.replace(char, f"\\u{ord(char):04x}")
+    body = PREFIX + payload
+    line = f"- [handoff:{task}] {body}"
+    if len(line.encode("utf-8")) > MAX_RECORD:
+        raise ValueError("Handoff exceeds the 8192-byte limit")
+    number, newline, separator = 1, "\n", ""
+    if path.exists():
+        _, number, newline, separator, fenced = scan_log(path)
+        if fenced:
+            raise ValueError("Close the Markdown fence in today's log before recording evidence")
+    with path.open("ab") as stream:
+        stream.write((separator + line + newline).encode("utf-8"))
+    return entry(root, path, number, task, body)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--target", type=Path, default=Path("."), help="Collaboration root")
+    parser.add_argument("--task", required=True, help="Stable task key such as CART-7")
+    parser.add_argument("--summary", required=True, help="One short public line")
+    parser.add_argument("--file", dest="files", action="append", required=True,
+                        help="Project-relative evidence input (repeat for each relevant file)")
+    parser.add_argument("--check", required=True, help="Check description or command, recorded only")
+    parser.add_argument("--result", required=True, choices=RESULTS, help="Caller-reported outcome")
+    parser.add_argument("--next", dest="next_step", default="", help="Remaining work or next owner")
+    args = parser.parse_args()
+    try:
+        row = record_handoff(args.target, args.task, args.summary, args.files, args.check,
+                             args.result, args.next_step)
+    except (OSError, RuntimeError):
+        parser.error("Cannot read the selected project files or append to today's log")
+    except ValueError as error:
+        parser.error(str(error))
+    print(json.dumps(row, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

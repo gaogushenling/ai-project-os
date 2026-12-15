@@ -26,6 +26,21 @@ python scripts/aios.py demo
 
 三行结果都应从 `partial` 变成 `ready`。演示还要求新进程从相似编号中精确找回 `DEMO-7`，同时保留续办和验证两组要求。[查看验收方法与真实效果对照设计](./examples/README.md)。
 
+**上个会话说测试通过，今天还能沿用吗？** 下面的命令会在临时仓库里跑一个购物车测试，分别修改说明文档、计算逻辑和测试文件。在浏览器打开 `cart.html`，可以看到协作层已接入，但有一项测试输入已改变，需要复验。
+
+```sh
+python scripts/aios.py benchmark --html cart.html
+```
+
+默认生成中文报告。可加 `--lang en`、`--lang ja` 或 `--lang ru`。请使用新文件名。命令只在临时示例中跑测试，真实项目的交接命令只记录你报告的结果和选定文件指纹。
+
+<details>
+<summary>查看故障复现时的体检报告</summary>
+
+![查看故障复现时的体检报告](./examples/reports/cart-zh.png)
+
+</details>
+
 ## 在你的项目中使用
 
 把本仓库和目标项目交给 AI，复制下面这段话。
@@ -42,7 +57,7 @@ python scripts/aios.py init --target ../notes --dry-run
 确认范围后再初始化，按体检建议补齐项目事实与版本记录。
 
 ```sh
-python scripts/aios.py init --target ../notes
+python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
 
@@ -55,9 +70,12 @@ python scripts/aios.py doctor --target ../notes
 ```sh
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "继续 APP-1 并验证"
-python scripts/aios.py memory --target ../notes
+python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```
+
+只想看项目需要哪些工具时，`recommend` 在本地核对依赖、已声明能力和锁定内容。它会解释候选项和替代办法，默认最多三项。跨会话复用检查结果前，请先看[如何记录输入并判断是否需要重测](./docs/maintenance.md)。
 
 | 想做什么 | 从这里开始 |
 | --- | --- |

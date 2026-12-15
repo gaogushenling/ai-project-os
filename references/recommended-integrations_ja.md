@@ -15,6 +15,16 @@
 python scripts/list_recommended_integrations.py --tag browser
 ```
 
+## プロジェクトに合わせて選ぶ
+
+キットのルートで `PROJECT` をプロジェクトのパスに置き換えます。依存関係、既存の機能、ロック情報をオフラインで調べ、タスクに合わせて既定で最大 3 件提案します。候補がない場合もあります。`--limit` は 1～10 です。`alternatives` で既存のテストが使えるか確認します。
+
+```sh
+python scripts/aios.py recommend --target PROJECT --task "browser test" --limit 3 --format json
+```
+
+`issues` には参照先の移行、ロックとの差異、機能の重複などが表示されます。上流の最新版やサービスの稼働状況は別途確認してください。既定では本番リスクのある候補を除外します。デプロイの提案には `--include-production-risk` と `deploy to Vercel` などの明示的な依頼が必要です。インストール、有効化、デプロイは実行しません。
+
 ## 掲載基準
 
 - **スキルプロジェクト**は、作業手順、プロンプト、推奨される実践方法を通じて、特定の種類のタスクをどう進めるかをエージェントに示します。

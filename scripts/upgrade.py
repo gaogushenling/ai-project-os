@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from validate_project_os import validate  # noqa: E402
 
 BASE = "be6078b"
-VERSION = "0.2.0"
+PREVIOUS = "0.2.0"
+VERSION = "0.3.0"
 PROTOCOLS = ("AGENTS.md", ".agents/skills/project-memory/SKILL.md")
 HISTORY = ".agents/local/upgrades"
 
@@ -91,16 +92,17 @@ def plan(root: Path, from_version: str | None) -> dict[str, tuple[bytes, bytes]]
     for name in PROTOCOLS:
         before = safe(root, name).read_bytes()
         local = before.decode("utf-8")
-        base = (ROOT / "assets/baselines" / BASE / (Path(name).name + ".txt")).read_text(encoding="utf-8")
         incoming = (ROOT / "assets/project-os" / name).read_text(encoding="utf-8")
         normalized = local.removeprefix("\ufeff").replace("\r\n", "\n")
         versions = re.findall(r"^[ \t]*<!-- AI Project OS (\S+) -->[ \t]*$", normalized, flags=re.MULTILINE)
         if versions == [VERSION]:
             continue
-        if versions:
+        if versions and versions != [PREVIOUS]:
             conflicts.append(f"{name}: unsupported or conflicting version markers")
             continue
-        if base not in normalized and from_version != BASE:
+        origin = PREVIOUS if versions else BASE
+        base = (ROOT / "assets/baselines" / origin / (Path(name).name + ".txt")).read_text(encoding="utf-8")
+        if not versions and base not in normalized and from_version != BASE:
             conflicts.append(f"{name}: unknown baseline. Verify its origin before using --from-version {BASE}")
             continue
         try:
@@ -136,9 +138,15 @@ def require_ignored_backup(backup: Path) -> None:
         raise ValueError(message)
 
 
+def origins(changes: dict[str, tuple[bytes, bytes]]) -> str:
+    origins = {PREVIOUS if f"<!-- AI Project OS {PREVIOUS} -->".encode() in old else BASE
+               for old, _ in changes.values()}
+    return " + ".join(sorted(origins)) or VERSION
+
+
 def save(root: Path, changes: dict[str, tuple[bytes, bytes]]) -> str:
     record = {
-        "base": BASE,
+        "base": origins(changes),
         "version": VERSION,
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "files": {name: {"original": old.decode("utf-8"), "after_sha256": digest(new)}
@@ -228,7 +236,7 @@ def run(target: Path, *, apply: bool = False, rollback: str | None = None,
     check(root)
     changes = restore_plan(root, rollback) if rollback is not None else plan(root, from_version)
     preview = dry_run or not (apply or rollback)
-    action = f"rollback {rollback}" if rollback else f"upgrade {BASE} -> {VERSION}"
+    action = f"rollback {rollback}" if rollback else f"upgrade {origins(changes)} -> {VERSION}"
     print(("DRY RUN " if preview else "") + action)
     for name in PROTOCOLS:
         print("change" if name in changes else "preserve", name)

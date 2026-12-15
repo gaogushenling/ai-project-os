@@ -2,6 +2,17 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 0.3.0
+
+- `handoff` records the user-reported check result and SHA-256 fingerprints of selected files. It never runs the check. `resume --require-current --task CART-7` succeeds only if the latest handoff for that task reports a pass and every selected file still matches. Verify acceptance separately.
+- `doctor --deep` adds offline diagnostics. For an optional local HTML report, use `doctor --deep --html report.html`.
+- `recommend` uses local project evidence, the task and existing capabilities to suggest tools without installing or enabling them. The [updated catalog](./references/recommended-integrations_en.md) revises the Sentry, Microsoft and AWS skill sources and explains when to choose Playwright CLI, Playwright MCP or Chrome DevTools MCP.
+- `memory --review` flags expired records, changed files, invalid references and possible conflicts. For recurring corrections, it suggests when to add a regression test or propose a project rule for human review. Records and rules stay intact.
+- `context --budget 4000 --route default` groups whole files in reading order using an estimated token budget. It flags oversized files and retains all required reading and checks.
+- `init --interactive` previews the plan and writes only after explicit confirmation. Press Enter to cancel.
+- `benchmark` replays a synthetic shopping cart regression offline in a temporary repository. It compares how often a past pass is reused incorrectly with and without file fingerprint checks. `benchmark --pairs pairs.json` summarizes paired observations you provide. The synthetic example runs no model and cannot establish time or token savings.
+- [Upgrading to `0.3.0`](./docs/upgrade_en.md) recognizes `0.2.0` markers and still supports `be6078b`. Preview the changes, review local customizations and keep the rollback ID after applying.
+
 ## 0.2.0
 
 Try `python scripts/aios.py demo` in a fresh checkout with Git and Python 3.11+. No dependencies to install. The original script entry points remain available.

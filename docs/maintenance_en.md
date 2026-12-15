@@ -2,7 +2,67 @@
 
 [中文](./maintenance.md) | **English** | [日本語](./maintenance_ja.md) | [Русский](./maintenance_ru.md) · [Getting started](./getting-started_en.md)
 
-Run these commands from the kit with Python 3.11 or later. Replace `PROJECT` with the collaboration root. Both reports work offline. Avoid putting sensitive information in task descriptions or IDs.
+Run these commands from the kit with Python 3.11 or later. Replace `PROJECT` with the collaboration root. The reports work offline. Avoid putting sensitive information in task descriptions or IDs.
+
+## Record a check and compare the files when you resume
+
+Suppose `APP-1` covers cart totals. Run `python -B test_cart.py` separately in the project directory, then return to the kit root to record the outcome. This example assumes the check passed. Substitute your actual command, files and result.
+
+```sh
+python scripts/aios.py handoff --target PROJECT --task APP-1 --summary "Cart totals checked" --file cart.py --file test_cart.py --check "python -B test_cart.py" --result passed --next "Review discounts"
+python scripts/aios.py resume --target PROJECT --task APP-1 --limit 3
+python scripts/aios.py resume --target PROJECT --task APP-1 --require-current
+```
+
+`handoff` appends one entry to today's `YYYY-MM-DD.md` in the existing `docs/ai/logs/` directory. Supply a stable ID with `--task`, a short update with `--summary`, the command or description with `--check` and one of `passed`, `failed` or `pending` with `--result`. Optionally name the next step or owner with `--next`. **The tool records your report without running `--check`.** Exit code `0` means it wrote the entry, even for a reported failure. Invalid arguments, unreadable inputs or a failed log write produce code `2`. Keep each field on one line. Omit credentials, URLs and absolute paths. The whole entry is limited to 8192 bytes.
+
+Repeat `--file` for the implementation, tests and configuration that affect the check. List 1 to 32 regular files relative to the collaboration root, up to 32 MiB each. Avoid links, private files and handoff logs. `evidence.files` maps paths to SHA-256 digests of the raw bytes. The root repository's `HEAD` is recorded in `revision` when available for reference. Unrelated commits have no effect on the comparison. Even a line-ending change in a listed file counts. Check unlisted dependencies, the runtime environment and product acceptance separately.
+
+`resume` matches the exact case-sensitive ID and returns up to three entries by default, newest date first and latest line first within a day. An ordinary query can succeed with an empty array. `--require-current` tests only the newest entry and prints JSON for both `0` and `1`.
+
+| Exit code | What to do |
+| --- | --- |
+| `0` | The latest report says `passed` and `evidence.status` is `unchanged`. Confirm the current scope and applicable gates. |
+| `1` | The latest entry is missing, uses the old format, lacks a passing result or cannot establish a match. For `changed`, inspect modified or deleted paths in `changed_files`. For `unavailable`, check for unreadable inputs, damaged entries or future dates. Rerun affected checks and append a new entry. |
+| `2` | Check the arguments and log paths. Make sure the logs can be read safely. |
+
+Keep existing `- [handoff:APP-1] ...` lines intact. Confirm the task is still open. If work should continue, rerun the check and append a `handoff` with the same ID. A historical summary alone cannot establish a current pass.
+
+## Review files referenced by memory
+
+Optionally add `file_sha256` to an active entry in `docs/ai/memory.json`. Keep the entry's other fields. Map each relative path to a 64-digit hexadecimal digest. This fragment shows just the added field. Replace the sample value with the actual digest from `evidence.files` at the time of a passing check.
+
+```json
+{
+  "file_sha256": {
+    "cart.py": "05b8a309e1af5915745ae402758b35ea4c30d8d5e8a78b178a4fb296877476ab"
+  }
+}
+```
+
+```sh
+python scripts/aios.py memory --target PROJECT --review --format json
+```
+
+`--review` is read-only. Start with `review_ids` and `suggestions`. Here `changed_files` and `invalid_references` list **memory IDs**. The former flags changed content, the latter a problem with the path, readability or digest format. Fix broken references first. Update evidence, `verified_at` and digests only after the check passes again. Entries without this map still get expiry and conflict checks. For `promote_correction`, confirm a shared cause across separate cases before adding a regression test or proposing a narrowly scoped rule for review.
+
+## Read in batches and retain all gates
+
+```sh
+python scripts/aios.py context --target PROJECT --route resume --route verify --budget 4000 --format json
+```
+
+`--budget` sets the estimated token allowance per batch. Follow `budget.batches` in route order. `fits` means one batch, `split` means several and `oversize` means an individual file exceeds the limit. Read each file in `budget.oversize` in sections before acting. Batching preserves all files, gates and confirmation requirements.
+
+## Generate a local diagnostic report
+
+```sh
+python scripts/aios.py doctor --target PROJECT --deep --task APP-1 --budget 4000 --html report.html
+```
+
+The report covers adoption, the latest handoff for the exact ID, memory review, context budget and tool suggestions. `report.html` is relative to the current working directory. Choose an unused filename in a writable directory. Existing files are never overwritten. Append `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to choose the HTML language. Chinese is the default.
+
+The `doctor` exit code reflects adoption. `0` means `ready`, `1` means `partial` and `2` signals invalid arguments or a failure to create the report. A ready project can still need a new check. Use `resume --require-current` above to test the handoff in automation.
 
 ## Check what a task would load
 

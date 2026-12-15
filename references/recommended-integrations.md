@@ -15,6 +15,16 @@
 python scripts/list_recommended_integrations.py --tag browser
 ```
 
+## 根据当前项目选工具
+
+在工具包根目录运行，`PROJECT` 换成项目路径。这个离线命令先查依赖、现有能力和项目锁，再按任务筛选。默认最多推荐三项，也可能没有合适的选项。`--limit` 接受 1 到 10。查看 `alternatives`，确认现有测试能否满足需要。
+
+```sh
+python scripts/aios.py recommend --target PROJECT --task "browser test" --limit 3 --format json
+```
+
+`issues` 会提示来源迁移、锁定内容变化或功能重叠。检查基于本地目录和内置清单，无法确认线上最新版本或服务可用性。默认隐藏生产风险项。部署建议需要同时指定 `--include-production-risk` 和明确的目标，如 `deploy to Vercel`。命令不会安装、启用或部署。
+
 ## 收录方式
 
 - **Skill 项目**：提供工作流、提示词和最佳实践，告诉 Agent 怎样完成一类工作。

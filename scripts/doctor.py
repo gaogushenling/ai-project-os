@@ -96,14 +96,45 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=Path("."))
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--deep", action="store_true", help="Include local memory, tool and context checks")
+    parser.add_argument("--task", help="Check the latest handoff for this exact task ID")
+    parser.add_argument("--budget", type=int, help="Estimated context tokens per reading batch")
+    parser.add_argument("--html", type=Path, help="Create a new standalone local .html report")
+    parser.add_argument("--lang", choices=("zh", "en", "ja", "ru"), default="zh", help="HTML language")
     args = parser.parse_args()
-    report = inspect_project(args.target.resolve())
+    if args.budget is not None and args.budget < 1:
+        parser.error("--budget must be positive")
+    if args.task is not None and not args.task.strip():
+        parser.error("--task requires a nonempty task ID")
+    root = args.target.resolve()
+    report = inspect_project(root)
+    if args.deep or args.task or args.budget or args.html:
+        from _report import attention, insights, render
+        extra = insights(root, args.task, args.budget or 4096)
+        report["insights"] = extra
+        report["review"] = attention(extra)
+        if args.html:
+            if args.html.suffix.lower() != ".html":
+                parser.error("Choose a new .html file")
+            try:
+                html = render(report, args.lang)
+                with args.html.open("x", encoding="utf-8", newline="\n") as stream:
+                    stream.write(html)
+            except OSError:
+                parser.error("Cannot create report. Choose an unused path in a writable directory.")
     if args.format == "json":
         print(json.dumps(report, indent=2))
     else:
         print(f"Adoption: {report['status']}")
         for name, result in report["checks"].items():
             print(f"{name}: {result['status']}", *result.get("codes", []))
+        if "insights" in report:
+            for key in ("handoff", "memory", "context", "profile"):
+                print(f"{key}:", json.dumps(extra[key], ensure_ascii=False))
+            if report["review"]:
+                print("Review:", ", ".join(report["review"]))
+            if args.html:
+                print("Local HTML report created.")
         print(report["scope"])
         for action in report["actions"]:
             print(f"- {action}")

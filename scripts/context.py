@@ -109,6 +109,27 @@ def plan(root: Path, task: str | None, explicit: list[str] | None) -> dict:
     }
 
 
+def budget_plan(files: list[dict], limit: int) -> dict:
+    """Group complete files in route order. Never trim a guard or silently omit a file."""
+    if limit < 1:
+        raise ValueError("Expected a positive token budget")
+    batches, oversize = [], []
+    for item in files:
+        size = item["bytes"]
+        if size > 4 * limit:
+            oversize.append(item["path"])
+        if not batches or batches[-1]["bytes"] + size > 4 * limit:
+            batches.append({"files": [], "bytes": 0})
+        batch = batches[-1]
+        batch["files"].append(item["path"])
+        batch["bytes"] += size
+        batch["estimated_tokens"] = (batch["bytes"] + 3) // 4
+    return {
+        "limit": limit, "batches": batches, "oversize": oversize,
+        "status": "oversize" if oversize else "split" if len(batches) > 1 else "fits",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--target", type=Path, default=Path("."))
@@ -116,9 +137,14 @@ def main() -> int:
     choose.add_argument("--task", help="Match configured signals in a task description")
     choose.add_argument("--route", action="append", help="Exact route name, repeat to combine gates")
     parser.add_argument("--format", choices=("json", "text"), default="text")
+    parser.add_argument("--budget", type=int, help="Estimated tokens per batch, in reading order")
     args = parser.parse_args()
+    if args.budget is not None and args.budget < 1:
+        parser.error("--budget must be positive")
     try:
         result = plan(args.target, args.task, args.route)
+        if args.budget is not None:
+            result["budget"] = budget_plan(result["files"], args.budget)
     except (OSError, RuntimeError, ValueError):
         parser.error("Check the task, route names, JSON contract and in-project file paths")
     if args.format == "json":
@@ -127,6 +153,13 @@ def main() -> int:
         print("Routes:", ", ".join(result["routes"]))
         print("Gates:", ", ".join(result["gates"]) or "none listed")
         print("Requires confirmation:", result["requires_confirmation"])
+        if "budget" in result:
+            budget = result["budget"]
+            print("Budget:", budget["status"], "• estimated tokens per batch:", budget["limit"])
+            for i, batch in enumerate(budget["batches"], 1):
+                print(f"Batch {i} (~{batch['estimated_tokens']}):", ", ".join(batch["files"]))
+            if budget["oversize"]:
+                print("Read in sections before acting:", ", ".join(budget["oversize"]))
         for file in result["files"]:
             print(f'{file["bytes"]:>9}  {file["path"]}')
         print(f'{result["file_count"]} files, {result["total_bytes"]} bytes, '
