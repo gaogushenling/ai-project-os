@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -14,6 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import bridge
 import init_project_os
 import upgrade
 
@@ -39,10 +41,10 @@ class UpgradeTests(unittest.TestCase):
         return {p.relative_to(self.root).as_posix(): p.read_bytes()
                 for p in self.root.rglob("*") if p.is_file() and self.history not in p.parents}
 
-    def cli(self, *args, success=True):
+    def cli(self, *args, success=True, env=None):
         p = subprocess.run([sys.executable, "-B", str(SCRIPTS / "upgrade.py"),
                             "--target", str(self.root), *args],
-                           capture_output=True, text=True, encoding="utf-8")
+                           env=env, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(success, p.returncode == 0, p.stdout + p.stderr)
         self.assertNotIn("Traceback", p.stderr)
         return p.stdout + p.stderr
@@ -193,6 +195,115 @@ class UpgradeTests(unittest.TestCase):
         self.cli("--rollback", backup.stem)
         self.assertEqual(before, self.files())
 
+    @staticmethod
+    def baseline(version, name):
+        path = ROOT / "assets/baselines" / version / (Path(name).name + ".txt")
+        return path.read_bytes().replace(b"\r\n", b"\n")
+
+    def test_bundled_baselines_match_published_files(self):
+        # LF-normalized git show <revision>:assets/project-os/<path>.
+        # Pinned fixtures also work from an archive or depth-one checkout.
+        digests = {
+            "be6078b": (
+                "2957cf494fb614959477e1cf975eb53b59b9887c3e55ed7d3b16fa6eee9e205c",
+                "0d206a7604226ef8716abbb140c760c9a5aed6dd178644a90bb22df77c8378c2",
+            ),
+            "0.2.0": (  # 142461c
+                "3b84668f88996891921de314af75c0281973851ac00d323fa4a30585dd917d01",
+                "53cdbb164f5b50bde4a182c930a9640f836545773d1015981d3ab65f38f691ec",
+            ),
+            "0.3.0": (  # 56494f0
+                "eec05479bb0176e32d1fe869a61c2d003bc52800c3967a4c4933264a26ca28c6",
+                "ba7ed12d9f022cde44fc761e12a7cb25ce128e957844eec7764b98601c395e40",
+            ),
+        }
+        self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
+        for version, pair in digests.items():
+            for name, expected in zip((ENTRY, MEMORY), pair, strict=True):
+                with self.subTest(version=version, file=name):
+                    self.assertEqual(expected, hashlib.sha256(self.baseline(version, name)).hexdigest())
+
+    def test_release_030_upgrade_with_custom_rules_and_exact_rollback(self):
+        def customize(data):
+            data = data.replace(b"## Working agreement", b"## Local working agreement")
+            return b"\xef\xbb\xbf" + (data + b"\nLocal policy\n").replace(b"\n", b"\r\n")
+
+        for name in (ENTRY, MEMORY):
+            (self.root / name).write_bytes(customize(self.baseline("0.3.0", name)))
+        before = self.files()
+        self.assertIn(f"0.3.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertEqual(before, self.files())
+        self.cli("--apply")
+        backup, = self.history.glob("*.json")
+        record = json.loads(backup.read_bytes())
+        self.assertEqual("0.3.0", record["base"])
+        self.assertEqual(upgrade.VERSION, record["version"])
+        self.assertEqual({**before, **{k: customize(v) for k, v in self.current.items()}}, self.files())
+        self.cli("--apply")
+        self.assertEqual([backup], list(self.history.glob("*.json")))
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
+    def test_each_file_uses_its_own_baseline(self):
+        self.entry.write_bytes(self.baseline("0.2.0", ENTRY))
+        (self.root / MEMORY).write_bytes(self.baseline("0.3.0", MEMORY))
+        before = self.files()
+        self.assertIn("0.2.0 + 0.3.0", self.cli("--apply"))
+        backup, = self.history.glob("*.json")
+        self.assertEqual("0.2.0 + 0.3.0", json.loads(backup.read_bytes())["base"])
+        self.assertEqual({**before, **self.current}, self.files())
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+
+    def test_preserve_bridged_native_entry_and_upgrade_skill_only(self):
+        self.entry.write_bytes(b"\xef\xbb\xbf# Native instructions\r\n")
+        bridge.bridge(self.root, "codex", apply=True)
+        (self.root / MEMORY).write_bytes(self.baseline("0.3.0", MEMORY))
+        before = self.files()
+        self.assertIn("preserve AGENTS.md", self.cli("--apply"))
+        self.assertEqual({**before, MEMORY: self.current[MEMORY]}, self.files())
+        backup, = self.history.glob("*.json")
+        self.assertEqual([MEMORY], list(json.loads(backup.read_bytes())["files"]))
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
+        self.entry.write_bytes(before[ENTRY].replace(b"Before project tasks", b"Rewritten"))
+        self.assertIn("pointer", self.cli("--apply", success=False))
+        self.assertEqual(before[MEMORY], (self.root / MEMORY).read_bytes())
+
+    def test_diff_is_opt_in_and_only_for_preview(self):
+        self.entry.write_bytes(self.baseline("0.3.0", ENTRY).replace(b"# AI collaboration", b"# Local \x1b[31m"))
+        before = self.files()
+        self.assertNotIn("# Local", self.cli("--dry-run"))
+        diff = self.cli("--dry-run", "--diff")
+        self.assertIn(r"# Local \x1b[31m", diff)
+        self.assertNotIn("\x1b", diff)
+        self.assertIn("-<!-- AI Project OS 0.3.0 -->", diff)
+        self.assertIn(f"+<!-- AI Project OS {upgrade.VERSION} -->", diff)
+        self.cli("--apply", "--diff", success=False)
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+        self.cli("--apply")
+        backup, = self.history.glob("*.json")
+        updated = self.files()
+        self.cli("--rollback", backup.stem, "--diff", success=False)
+        reverse = self.cli("--rollback", backup.stem, "--dry-run", "--diff")
+        self.assertIn("+<!-- AI Project OS 0.3.0 -->", reverse)
+        self.assertEqual(updated, self.files())
+
+    def test_incomplete_marker_prevents_unmarked_fallback(self):
+        self.entry.write_bytes(self.entry.read_bytes() + b"\n<!-- AI Project OS 0.3.0\n")
+        before = self.files()
+        self.assertIn("conflicting version markers", self.cli("--apply", "--from-version", "be6078b", success=False))
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+
+    def test_hardlinked_entry_never_copied_into_backup(self):
+        (self.root.parent / "also elsewhere").hardlink_to(self.entry)
+        before = self.files()
+        self.assertIn("single regular file", self.cli("--apply", success=False))
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+
     def test_current_template_cannot_mask_conflicting_markers(self):
         # A complete copy of the incoming text must not bypass version validation.
         for version in ("9.9.9", upgrade.VERSION):
@@ -209,20 +320,19 @@ class UpgradeTests(unittest.TestCase):
         env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
         # The collaboration root can be inside a working tree, not just at its top.
         subprocess.run(["git", "init", "-q"], cwd=self.root.parent, env=env, check=True)
-        with patch.dict(os.environ, env, clear=True):
-            nested = self.root / ".agents/.gitignore"
-            nested.write_text("!local/\nlocal/upgrades/*.json\n!local/upgrades/*.json\n", encoding="utf-8")
-            before = self.files()
-            self.assertIn("ignored", self.cli("--apply", success=False))
-            self.assertEqual(before, self.files())
-            self.assertFalse(self.history.exists())
-            # Only the actual JSON file is ignored, not the containing directory.
-            nested.write_text("!local/\nlocal/upgrades/*.json\n", encoding="utf-8")
-            self.cli("--apply")
-            backup, = self.history.glob("*.json")
-            subprocess.run(["git", "check-ignore", "-q", "--", backup.relative_to(self.root).as_posix()],
-                           cwd=self.root, env=env, check=True)
-            self.cli("--rollback", backup.stem)
+        nested = self.root / ".agents/.gitignore"
+        nested.write_text("!local/\nlocal/upgrades/*.json\n!local/upgrades/*.json\n", encoding="utf-8")
+        before = self.files()
+        self.assertIn("ignored", self.cli("--apply", success=False, env=env))
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+        # Only the actual JSON file is ignored, not the containing directory.
+        nested.write_text("!local/\nlocal/upgrades/*.json\n", encoding="utf-8")
+        self.cli("--apply", env=env)
+        backup, = self.history.glob("*.json")
+        subprocess.run(["git", "check-ignore", "-q", "--", backup.relative_to(self.root).as_posix()],
+                       cwd=self.root, env=env, check=True)
+        self.cli("--rollback", backup.stem, env=env)
 
     def test_missing_ignore_rule_stops_backup(self):
         (self.root / ".gitignore").write_text(".env\n", encoding="utf-8")

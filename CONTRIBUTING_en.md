@@ -10,6 +10,19 @@ A reproducible adoption problem is a useful first contribution. Start with [the 
 
 Remove credentials, real handoffs, private hostnames and local paths. Keep sensitive reports out of public issues. Contributions in Chinese, English, Japanese and Russian are welcome.
 
+## Contribute a reproducible observation
+
+Choose one command. The first replays [this repository’s history](./examples/history/README_en.md) in a full clone. For real paired observations, prepare a local `pairs.json` in the [paired format](./examples/README_en.md) and run the second command.
+
+```sh
+python scripts/aios.py case-study --format json
+python scripts/aios.py benchmark --pairs pairs.json --format json
+```
+
+Match the task, revision, available evidence, model and tool configuration. Use fresh sessions and alternate which condition runs first. Define timing boundaries, correctness, completion and repeated errors before you start. Keep failures, ties and slowdowns. Omit unmeasured token counts or use `null`.
+
+[Submit a report](https://github.com/gaogushenling/ai-project-os/issues/new?template=evidence.md) with versions, public reproduction steps, an anonymized summary and limitations. Leave out raw conversations and private project files.
+
 ## Before a pull request
 
 Use Python 3.11+ and Git. Run from the root of the kit.

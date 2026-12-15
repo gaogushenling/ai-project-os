@@ -17,7 +17,7 @@ SCRIPTS = ROOT / "scripts"
 DOCUMENTS = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "references/recommended-integrations",
+    "docs/upgrade", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -67,6 +67,7 @@ def main() -> int:
     parser.add_argument("--demo", action="store_true", help="Also run all three offline Git examples")
     args = parser.parse_args()
     documents = check_documentation()
+    run(str(SCRIPTS / "aios.py"), "relay", "--schema")
 
     for script in sorted(SCRIPTS.glob("*.py")):
         compile(script.read_bytes(), str(script), "exec")
@@ -102,6 +103,9 @@ def main() -> int:
             "--arg=@upstash/context7-mcp",
         )
         run(str(SCRIPTS / "validate_project_os.py"), "--target", str(target))
+        run(str(SCRIPTS / "aios.py"), "profile", "--target", str(target), "--format", "json")
+        run(str(SCRIPTS / "aios.py"), "relay", "--target", str(target), "--task", "DEMO-7",
+            "--route", "verify")
 
     if args.demo:
         run(str(SCRIPTS / "demo.py"))

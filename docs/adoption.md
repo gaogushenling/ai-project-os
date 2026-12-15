@@ -43,3 +43,11 @@ python -B scripts/doctor.py --target <root> --format json
 入口未确认时，可以先运行 `python -B scripts/aios.py bridge --target <root> --tool codex`，对照原有规则检查预演给出的入口指引再决定是否应用。
 
 四项均通过且无警告时返回 `ready`，退出 0。其余情况返回 `partial`，退出 1，并列出处理建议。体检无法证明 AI 客户端已加载指令、工具已连通、远端已收到提交或产品已通过验收。这些结果要在实际客户端与目标环境中分别确认。
+
+## 技术栈与本地依赖
+
+`profile` 在本地扫描根目录及两层子目录，默认用编号隐藏清单路径。用 `--show-paths` 在本机定位。`workspace` 和 `relative-path` 表示显式声明，`name-candidate` 只是同名候选。相邻 npm 锁文件仅核对根依赖声明。Skill 与 MCP 健康检查核对项目清单、锁定版本和本地内容，运行状态与上游状态仍需独立确认。
+
+```sh
+python scripts/aios.py profile --target ../notes --task "browser test" --format json
+```

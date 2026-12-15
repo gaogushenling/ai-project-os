@@ -2,12 +2,14 @@
 
 [中文](./upgrade.md) | **English** | [日本語](./upgrade_ja.md) | [Русский](./upgrade_ru.md)
 
-Run these commands from the kit with Python 3.11 or newer. Select the existing collaboration root. Stop other writers and review uncommitted changes first.
+Run these commands from the kit with Python 3.11 or newer. Replace `../notes` with your existing collaboration root. Stop other writers and review uncommitted changes first. Run the first command and review its output before applying the update.
 
 ```sh
-python -B scripts/upgrade.py --target <root> --dry-run
-python -B scripts/upgrade.py --target <root> --apply
+python scripts/aios.py upgrade --target ../notes --dry-run
+python scripts/aios.py upgrade --target ../notes --apply
 ```
+
+The default preview lists file operations. Add `--diff` to `--dry-run` for a line-by-line preview of an upgrade or rollback. Use a trusted terminal as the output may include private instructions. Write operations reject this option.
 
 Omitting the action also previews. Preview creates no files. The upgrade covers only `AGENTS.md` and `.agents/skills/project-memory/SKILL.md`. It leaves facts, routes, memory, logs, installed capabilities, locks and ignore rules intact. Review new routes separately. Check the final diff and record the two reviewed files in the owning repository if appropriate. The only Git operation is a local, read-only ignore check before saving a backup.
 
@@ -15,8 +17,9 @@ Omitting the action also previews. Preview creates no files. The upgrade covers 
 
 The tool identifies the version of each file separately. Use the preview above to check which files show `change` or `preserve`. Avoid editing markers to bypass the merge or using `init --force` to overwrite customized instructions.
 
-- A single `<!-- AI Project OS 0.2.0 -->` marker selects the complete bundled `0.2.0` template as the baseline for a three-way merge of the local file and the `0.3.0` template. No `--from-version` argument is needed.
-- A single `<!-- AI Project OS 0.3.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, conflicting or unsupported markers in either file stop the entire upgrade.
+- A single `<!-- AI Project OS 0.2.0 -->` or `<!-- AI Project OS 0.3.0 -->` marker selects the corresponding bundled template for a three-way merge with the local file and the `1.0.0` template. The files can come from different versions. Omit `--from-version`.
+- A single `<!-- AI Project OS 1.0.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, incomplete, conflicting or unsupported markers in either file stop the entire upgrade.
+- If a project-owned `AGENTS.md` has no version marker and retains the exact pointer added by `bridge --tool codex`, the upgrade preserves the entire file and merges only the project memory skill. Review edited pointers manually.
 - Unmarked files from `be6078b` are still supported. The tool recognizes the full original template even with a local header or footer. For edits inside that template, check Git history first. Only after confirming that origin, add `--from-version be6078b` to both preview and apply commands. Compare other origins manually.
 
 The merge preserves independent line edits, local UTF-8 BOM and CRLF. Overlapping edits or competing insertions at the same position stop both updates before writing. Compare the old baseline, local rules and new template, resolve the conflict manually, then review and preview again.
@@ -27,9 +30,11 @@ An actual change first saves original text, the source and target versions, and 
 
 Inside a Git working tree, the upgrade checks the exact prospective JSON file with `git check-ignore` before creating its backup directory or writing either protocol. If Git cannot confirm the file is ignored, the upgrade stops. Check for later negations and nested `.gitignore` files that override `.agents/local/`, then rerun the preview and apply steps. Preview alone does not create or check a backup ID. A directory outside Git can still use a local backup.
 
+Replace `ROLLBACK_ID` with the full ID printed during the upgrade. Review the preview before restoring.
+
 ```sh
-python -B scripts/upgrade.py --target <root> --rollback <id> --dry-run
-python -B scripts/upgrade.py --target <root> --rollback <id>
+python scripts/aios.py upgrade --target ../notes --rollback ROLLBACK_ID --dry-run
+python scripts/aios.py upgrade --target ../notes --rollback ROLLBACK_ID
 ```
 
 Rollback checks the backup and all affected files before restoring anything. Later changes to any affected file block the whole rollback. Compare manually with the saved originals in that case. The record remains available after rollback.

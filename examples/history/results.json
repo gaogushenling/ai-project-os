@@ -1,0 +1,166 @@
+{
+  "mode": "public-history",
+  "baseline": "142461c97736e568fb1f7d0ad8dad2862a5564ca",
+  "files": {
+    "superpowers-impacts": "references/recommended-integrations.json",
+    "memory-required": "assets/project-os/docs/ai/memory.json",
+    "memory-optional": "assets/project-os/docs/ai/memory.json"
+  },
+  "expected": {
+    "superpowers-impacts": [
+      "local-read",
+      "local-write"
+    ],
+    "memory-required": [
+      "id",
+      "evidence",
+      "resolution",
+      "verified_at"
+    ],
+    "memory-optional": [
+      "triggers",
+      "owner",
+      "expires_at"
+    ]
+  },
+  "cases": [
+    {
+      "revision": "ac65e31e0cdbb1f59800bd5488a5f2e96cdd285a",
+      "task": "superpowers-impacts",
+      "observed": [
+        "local-read",
+        "local-write"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": true
+    },
+    {
+      "revision": "ac65e31e0cdbb1f59800bd5488a5f2e96cdd285a",
+      "task": "memory-required",
+      "observed": [
+        "id",
+        "evidence",
+        "resolution",
+        "verified_at"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": true
+    },
+    {
+      "revision": "ac65e31e0cdbb1f59800bd5488a5f2e96cdd285a",
+      "task": "memory-optional",
+      "observed": [
+        "triggers",
+        "owner",
+        "expires_at"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": true
+    },
+    {
+      "revision": "8f714ec807963826b198e870ebf53ed8861274b6",
+      "task": "superpowers-impacts",
+      "observed": [
+        "local-read",
+        "local-write",
+        "external-write"
+      ],
+      "still_true": false,
+      "history_only": true,
+      "revision_only": false,
+      "checked": false
+    },
+    {
+      "revision": "8f714ec807963826b198e870ebf53ed8861274b6",
+      "task": "memory-required",
+      "observed": [
+        "id",
+        "evidence",
+        "resolution",
+        "verified_at"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": true
+    },
+    {
+      "revision": "8f714ec807963826b198e870ebf53ed8861274b6",
+      "task": "memory-optional",
+      "observed": [
+        "triggers",
+        "owner",
+        "expires_at"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": true
+    },
+    {
+      "revision": "56494f0aa944655ba1a50c7146c83a84d4aef3d6",
+      "task": "superpowers-impacts",
+      "observed": [
+        "local-read",
+        "local-write",
+        "external-write"
+      ],
+      "still_true": false,
+      "history_only": true,
+      "revision_only": false,
+      "checked": false
+    },
+    {
+      "revision": "56494f0aa944655ba1a50c7146c83a84d4aef3d6",
+      "task": "memory-required",
+      "observed": [
+        "id",
+        "evidence",
+        "resolution",
+        "verified_at"
+      ],
+      "still_true": true,
+      "history_only": true,
+      "revision_only": false,
+      "checked": false
+    },
+    {
+      "revision": "56494f0aa944655ba1a50c7146c83a84d4aef3d6",
+      "task": "memory-optional",
+      "observed": [
+        "triggers",
+        "owner",
+        "expires_at",
+        "file_sha256"
+      ],
+      "still_true": false,
+      "history_only": true,
+      "revision_only": false,
+      "checked": false
+    }
+  ],
+  "model_runs": 0,
+  "scores": {
+    "history_only": {
+      "reuse": 9,
+      "false_reuse": 3,
+      "recheck_still_true": 0
+    },
+    "revision_only": {
+      "reuse": 0,
+      "false_reuse": 0,
+      "recheck_still_true": 6
+    },
+    "checked": {
+      "reuse": 5,
+      "false_reuse": 0,
+      "recheck_still_true": 1
+    }
+  }
+}

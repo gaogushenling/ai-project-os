@@ -43,3 +43,11 @@ The doctor is read-only. It runs the kit validator and local Git queries. Its fo
 For an unconfirmed root entry, preview `python -B scripts/aios.py bridge --target <root> --tool codex`. Review the proposed pointer alongside the existing rules before applying it.
 
 `ready` exits 0 when all four checks pass without warnings. `partial` exits 1 and includes suggested next actions. Neither result proves that an assistant discovered the entry, a tool connected, a remote received a commit or a product passed acceptance. Confirm those separately with the actual client and target environment.
+
+## Stack and local dependencies
+
+`profile` scans the root and two directory levels offline. It labels manifests by number unless you add `--show-paths` locally. `workspace` and `relative-path` mark explicit references. Confirm `name-candidate` matches yourself. Nearby npm lock checks compare root declarations only. Skill and MCP checks cover declarations, locked versions and local content. Verify runtime and upstream status separately.
+
+```sh
+python scripts/aios.py profile --target ../notes --task "browser test" --format json
+```

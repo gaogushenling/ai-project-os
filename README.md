@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 只用标准库 · [Apache-2.0](./LICENSE)
 
-[接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md)
+[接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
 
 ## 先试一次离线交接
 
@@ -41,6 +41,8 @@ python scripts/aios.py benchmark --html cart.html
 
 </details>
 
+在临时项目中生成一份可直接解析的交接包，运行 `python scripts/aios.py demo --packet`。接手时用 `relay` 同时查看上次检查、决策依据、失败尝试、下一步和当前项目的检查要求。
+
 ## 在你的项目中使用
 
 把本仓库和目标项目交给 AI，复制下面这段话。
@@ -68,9 +70,11 @@ python scripts/aios.py doctor --target ../notes
 在协作层根目录打开 AI，直接描述任务。例如“继续 APP-1，核对测试结果，告诉我还有什么未完成”。工具包提供以下只读检查。
 
 ```sh
+python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "继续 APP-1 并验证"
 python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py profile --target ../notes
 python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```

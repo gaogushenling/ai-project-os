@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Project OS relay v1",
+  "description": "A local snapshot, never permission to act. Verify against the receiver's checkout. Schema validation alone cannot establish currency.",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "const": "ai-project-os/relay/v1"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "status": {
+      "enum": [
+        "missing",
+        "legacy",
+        "unavailable",
+        "changed",
+        "failed",
+        "pending",
+        "current"
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/location"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/report"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "const": "resume"
+        }
+      ]
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    },
+    "context_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "budget": {
+      "$ref": "#/$defs/budget"
+    }
+  },
+  "required": [
+    "protocol",
+    "task",
+    "status",
+    "source",
+    "report",
+    "routes",
+    "gates",
+    "requires_confirmation",
+    "context_sha256",
+    "budget"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "location": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^docs/ai/logs/[0-9]{4}-[0-9]{2}-[0-9]{2}\\.md$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "path",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tried": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 8
+        },
+        "source": {
+          "const": "reported"
+        },
+        "result": {
+          "enum": [
+            "passed",
+            "failed",
+            "pending"
+          ]
+        },
+        "check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next": {
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "maxProperties": 32
+        },
+        "status": {
+          "enum": [
+            "unchanged",
+            "changed",
+            "unavailable"
+          ]
+        },
+        "changed_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "unavailable_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "summary",
+        "why",
+        "tried",
+        "source",
+        "result",
+        "check",
+        "next",
+        "revision",
+        "files",
+        "status",
+        "changed_files",
+        "unavailable_files"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "fits",
+            "split",
+            "oversize"
+          ]
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/batch"
+          },
+          "minItems": 1
+        },
+        "oversize": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "limit",
+        "status",
+        "batches",
+        "oversize"
+      ],
+      "additionalProperties": false
+    },
+    "batch": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimated_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes",
+        "estimated_tokens"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "missing"
+        },
+        "source": {
+          "type": "null"
+        },
+        "report": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "enum": [
+            "legacy",
+            "unavailable"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "current"
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unchanged"
+            },
+            "result": {
+              "const": "passed"
+            },
+            "changed_files": {
+              "maxItems": 0
+            },
+            "unavailable_files": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "changed"
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "changed"
+            },
+            "changed_files": {
+              "minItems": 1
+            },
+            "unavailable_files": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "unavailable_files": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unchanged"
+            },
+            "result": {
+              "const": "failed"
+            },
+            "changed_files": {
+              "maxItems": 0
+            },
+            "unavailable_files": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "pending"
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unchanged"
+            },
+            "result": {
+              "const": "pending"
+            },
+            "changed_files": {
+              "maxItems": 0
+            },
+            "unavailable_files": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

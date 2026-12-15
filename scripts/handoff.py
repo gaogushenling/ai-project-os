@@ -30,12 +30,15 @@ def root_revision(root: Path) -> str | None:
 
 
 def record_handoff(root: Path, task: str, summary: str, files: list[str], check: str,
-                   result: str, next_step: str = "") -> dict:
+                   result: str, next_step: str = "", *, why: str | None = None,
+                   tried: list[str] | None = None) -> dict:
     """Record one caller-supplied claim, never a claim of independent verification."""
     root = root.resolve()
     path = plain_target(root, LOGS / f"{dt.date.today()}.md")
     if not path.parent.is_dir():
         raise ValueError("Expected an existing docs/ai/logs directory in the project")
+    if any(p.name.casefold() == path.name and p.name != path.name for p in path.parent.iterdir()):
+        raise ValueError("Use the lowercase .md extension for dated project logs")
     if not 1 <= len(files) <= MAX_FILES:
         raise ValueError("Provide 1 to 32 evidence files")
     names = [portable_path(name) for name in files]
@@ -46,11 +49,18 @@ def record_handoff(root: Path, task: str, summary: str, files: list[str], check:
         "check": check, "next": next_step, "revision": root_revision(root),
         "files": {name: file_digest(root, name) for name in names},
     }
+    if why is not None:
+        claim["why"] = why
+    if tried is not None:
+        claim["tried"] = tried
     validate_claim(claim, task)
     # Keep the record on a single Markdown line without creating HTML, links or images.
     payload = json.dumps(claim, ensure_ascii=False, separators=(",", ":"))
-    for char in "<>[]`":
-        payload = payload.replace(char, f"\\u{ord(char):04x}")
+    # Only escape characters inside strings. Brackets delimiting the tried array are JSON syntax.
+    def markdown_string(match):
+        return "".join(f"\\u{ord(c):04x}" if c in "<>[]`" else c for c in match[0])
+
+    payload = re.sub(r'"(?:[^"\\]|\\.)*"', markdown_string, payload)
     body = PREFIX + payload
     line = f"- [handoff:{task}] {body}"
     if len(line.encode("utf-8")) > MAX_RECORD:
@@ -75,10 +85,12 @@ def main() -> int:
     parser.add_argument("--check", required=True, help="Check description or command, recorded only")
     parser.add_argument("--result", required=True, choices=RESULTS, help="Caller-reported outcome")
     parser.add_argument("--next", dest="next_step", default="", help="Remaining work or next owner")
+    parser.add_argument("--why", help="Reason for the decision, without private project data")
+    parser.add_argument("--tried", action="append", help="An unsuccessful approach and its outcome (up to 8)")
     args = parser.parse_args()
     try:
         row = record_handoff(args.target, args.task, args.summary, args.files, args.check,
-                             args.result, args.next_step)
+                             args.result, args.next_step, why=args.why, tried=args.tried)
     except (OSError, RuntimeError):
         parser.error("Cannot read the selected project files or append to today's log")
     except ValueError as error:

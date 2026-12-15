@@ -72,7 +72,7 @@ def file_digest(root: Path, name: str) -> str:
 
 
 def validate_claim(data: dict, task: str) -> None:
-    if not isinstance(data, dict) or set(data) != {
+    if not isinstance(data, dict) or set(data) - {"why", "tried"} != {
         "task", "summary", "source", "result", "check", "next", "revision", "files",
     }:
         raise ValueError("Invalid handoff record")
@@ -83,12 +83,21 @@ def validate_claim(data: dict, task: str) -> None:
     safe_text(data["summary"])
     safe_text(data["check"])
     safe_text(data["next"], optional=True)
+    if "why" in data:
+        safe_text(data["why"])
+    if "tried" in data:
+        if not isinstance(data["tried"], list) or not 1 <= len(data["tried"]) <= 8:
+            raise ValueError("Provide 1 to 8 previous attempts")
+        for attempt in data["tried"]:
+            safe_text(attempt)
     rev = data["revision"]
     if rev is not None and not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", rev):
         raise ValueError("Invalid handoff revision")
     files = data["files"]
     if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES:
         raise ValueError("Provide 1 to 32 evidence files")
+    if len({name.casefold() for name in files}) != len(files):
+        raise ValueError("Evidence paths must be distinct")
     for name, digest in files.items():
         if name != portable_path(name) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("Expected a relative path and a SHA-256 digest")
@@ -139,8 +148,8 @@ def scan_log(path: Path, marker: str | None = None) -> tuple[list, int, str, str
     # A damaged latest entry must not reveal an older pass. Match only the exact
     # key, including a truncated closing bracket, then require canonical syntax.
     if marker:
-        key = re.escape(marker.removeprefix("- ").removesuffix("] "))
-        candidate = re.compile(r"^[\s\ufeff]*(?:[-*+]\s*)?" + key + r"(?=\]|\s|$)")
+        task = re.escape(marker.removeprefix("- [handoff:").removesuffix("] "))
+        candidate = re.compile(r"^[\s\ufeff]*(?:[-*+]\s*)?\[\s*handoff\s*:\s*" + task + r"(?=\]|\s|$)")
     fence = ""
     fenced_match = 0
     number = 0
@@ -164,8 +173,15 @@ def scan_log(path: Path, marker: str | None = None) -> tuple[list, int, str, str
             opener = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
             if opener:
                 fence = opener[1]
+            elif re.match(r"^(?:<{7,}|>{7,})(?:[ \t]|$)", line.rstrip("\r\n")):
+                # Never pick a winner between two branches of an unresolved log.
+                # A standalone ======= line can be an ordinary Markdown heading.
+                raise ValueError("Resolve the Git merge conflict in the project log first")
             elif marker and candidate.match(line):
                 summary = line[len(marker):].strip() if line.startswith(marker) else ""
+                # Writers count the complete UTF-8 line, excluding its line ending.
+                if summary.startswith(PREFIX.rstrip()) and len(line.rstrip("\r\n").encode("utf-8")) > MAX_RECORD:
+                    summary = ""
                 matches.append((number, summary))
     if fenced_match:
         # A damaged fence could hide a newer record. Closed examples stay ignored.
@@ -189,7 +205,10 @@ def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
         raise ValueError("Expected docs/ai/logs inside the project root")
     marker = f"- [handoff:{task}] "
     results = []
-    for path in sorted(logs.glob("????-??-??.md"), reverse=True):
+    # Globs match .MD on Windows but typically not on Linux. Check the actual
+    # spelling, including ties for the same date, before returning an older pass.
+    candidates = (p for p in logs.iterdir() if p.suffix.casefold() == ".md" and len(p.stem) == 10)
+    for path in sorted(candidates, key=lambda p: (p.stem, p.suffix != ".md"), reverse=True):
         try:
             date = dt.date.fromisoformat(path.stem)
         except ValueError:
@@ -198,7 +217,10 @@ def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
             continue
         # A linked or unreadable newer log can mask a later failed check.
         plain_target(root, path.relative_to(root))
-        for number, summary in reversed(matching_lines(path, marker)):
+        matches = matching_lines(path, marker)
+        if matches and path.suffix != ".md":
+            raise ValueError("Use the lowercase .md extension for dated project logs")
+        for number, summary in reversed(matches):
             results.append(entry(root, path, number, task, summary))
             if len(results) == limit:
                 return results

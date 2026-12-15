@@ -37,7 +37,7 @@ def check(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def exercise(case: str) -> dict:
+def exercise(case: str, *, packet: bool = False) -> dict:
     with tempfile.TemporaryDirectory(prefix="ai-project-os-") as tmp:
         root = Path(tmp).resolve()
         source = ROOT / "examples" / case
@@ -104,10 +104,22 @@ def exercise(case: str) -> dict:
         found_handoff = json.loads(cli("resume", "--task", "DEMO-7"))
         check(len(found_handoff) == 1 and "strict exit 0" in found_handoff[0]["summary"],
               "Handoff evidence missing or ambiguous")
+        cli("validate", "--strict")
+        cli("handoff", "--task", "DEMO-7", "--check", "validate --strict", "--result", "passed",
+            "--summary", "Validated the project layer", "--why", "Keep shared facts in one place",
+            "--file", "AGENTS.md", "--file", "docs/ai/routes.json", "--file", "docs/ai/project.json",
+            "--next", "Check the client entry in a fresh session")
+        relay = json.loads(cli("relay", "--task", "DEMO-7", "--route", "verify", "--require-current"))
+        check(relay["status"] == "current" and "engineering_verification" in relay["gates"],
+              "Relay lost current evidence or verification gates")
+        if packet:
+            return relay
+        git(root, "add", "--", "docs/ai/logs")
+        git(root, "commit", "-qm", "Record the latest check in the disposable project")
         after = report("doctor")
         check(after["status"] == "ready", "Incomplete adoption")
         return {"scenario": case, "before": before["status"], "after": after["status"],
-                "handoff": "DEMO-7", "routes": plan["routes"], "context_bytes": plan["total_bytes"],
+                "handoff": "DEMO-7", "relay": relay["status"], "routes": plan["routes"], "context_bytes": plan["total_bytes"],
                 "repositories": len(found["repositories"]), "entry_before": before["checks"]["entry"]["status"]}
 
 
@@ -115,8 +127,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=CASES, help="Run one example (default: all three)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--packet", action="store_true",
+                        help="Print a real v1 packet from one temporary scenario (default: single repository)")
     args = parser.parse_args()
     try:
+        if args.packet:
+            print(json.dumps(exercise(args.scenario or CASES[0], packet=True)))
+            return
         reports = [exercise(case) for case in ((args.scenario,) if args.scenario else CASES)]
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
@@ -126,7 +143,7 @@ def main() -> None:
         print("AI Project OS  /  offline demo")
         for r in reports:
             print(f"{r['scenario']:20} {r['before']} -> {r['after']}   "
-                  f"{r['handoff']}   {' + '.join(r['routes'])}   {r['context_bytes']} bytes")
+                  f"{r['handoff']} ({r['relay']})   {' + '.join(r['routes'])}   {r['context_bytes']} bytes")
         print("Verified local files and Git records. Temporary projects removed.")
 
 

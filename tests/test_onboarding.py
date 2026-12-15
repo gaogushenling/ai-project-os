@@ -40,7 +40,7 @@ class OnboardingTests(unittest.TestCase):
         self.assertIn("independent review", text)
         self.assertIn("acceptance check", text)
         self.assertIn("recheck", text)
-        self.assertIn("AI Project OS 0.3.0", text)
+        self.assertIn("AI Project OS 1.0.0", text)
         self.assertNotIn("bridge", self.command("init").stdout.lower())
         self.command("validate")
         self.cli("../init_project_os", code=2)
@@ -126,7 +126,7 @@ class OnboardingTests(unittest.TestCase):
             en, zh = directory / f"{base}_en.md", directory / f"{base}.md"
             self.assertIn(zh.name, en.read_text(encoding="utf-8"))
             self.assertIn(en.name, zh.read_text(encoding="utf-8"))
-        self.assertIn("0.3.0", self.cli("--version").stdout)
+        self.assertIn("1.0.0", self.cli("--version").stdout)
         self.assertIn("demo", self.cli("check", "--help").stdout)
 
     def test_examples_show_outcomes_without_touching_the_checkout(self):
@@ -141,6 +141,10 @@ class OnboardingTests(unittest.TestCase):
             self.assertEqual("DEMO-7", record["handoff"])
             self.assertGreater(record["context_bytes"], 0)
             self.assertIn("verify", record["routes"])
+            self.assertEqual("current", record["relay"])
+        packet = json.loads(self.cli("demo", "--packet").stdout)
+        self.assertEqual("ai-project-os/relay/v1", packet["protocol"])
+        self.assertEqual("current", packet["status"])
         self.assertTrue(before)
         self.assertEqual(before, {p: p.read_bytes() for p in examples.rglob("*") if p.is_file()})
         self.assertEqual([], list(self.project.iterdir()))

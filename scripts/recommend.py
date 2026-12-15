@@ -11,10 +11,13 @@ from pathlib import Path, PureWindowsPath
 import re
 import sys
 import tomllib
+from typing import NamedTuple
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import detect
 from _common import matches_tree_hash, plain_target, skill_selection
+from install_project_integration import combined_skill_hash
 from list_recommended_integrations import load_catalog
 from validate_project_os import mcp_managed_block
 
@@ -35,22 +38,117 @@ ALIASES = {"playwright": "playwright-mcp", "github": "github-mcp-server",
            "chrome-devtools": "chrome-devtools-mcp", "semgrep": "semgrep-mcp"}
 
 
-def dependencies(name, text):
+# Merge from right to left. npm optionalDependencies overrides a same-name dependency.
+NODE_FIELDS = ("optionalDependencies", "dependencies", "devDependencies", "peerDependencies")
+TEST_TOOLS = {"@playwright/test", "cypress", "pytest", "vitest", "jest"}
+MAX_GRAPH_WEIGHT = 8 * detect.MAX_BYTES
+
+
+class Manifest(NamedTuple):
+    """Internal only. Never emit package names or version specifiers from the target."""
+
+    source: Path
+    package: str = ""
+    dependencies: dict[str, str] | None = None
+    stack: tuple[str, ...] = ()
+    status: str = "marker"
+    npm_lock: str | None = None
+
+
+def node_sections(data):
+    sections = {field: data[field] for field in NODE_FIELDS if field in data}
+    if any(not isinstance(items, dict) or not all(isinstance(v, str) for v in items.values())
+           for items in sections.values()):
+        raise ValueError("Invalid Node dependencies")
+    return {k: v for k, v in sections.items() if v}
+
+
+def npm_lock(root, source, sections):
+    """Compare local root declarations only. A parent workspace lock may cover this package."""
+    try:
+        path = plain_target(root, source.with_name("package-lock.json"))
+        if not path.exists():
+            return None
+        lock = json.loads(detect.read_small(path), object_pairs_hook=detect.unique_keys)
+        if not isinstance(lock, dict) or lock.get("lockfileVersion") not in (2, 3):
+            return "unchecked"
+        pinned = lock["packages"][""]
+        if not isinstance(pinned, dict):
+            return "unchecked"
+        return "match" if node_sections(pinned) == sections else "drift"
+    except (OSError, KeyError, ValueError, TypeError, RecursionError):
+        return "unchecked"
+
+
+def python_name(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def package_info(root, relative, text):
+    name = relative.name
     if name == "package.json":
-        package = json.loads(text)
-        return {key for field in ("dependencies", "devDependencies")
-                if isinstance(package, dict) and isinstance(package.get(field), dict) for key in package[field]}
-    if name == "pyproject.toml":
-        lines = tomllib.loads(text).get("project", {}).get("dependencies", [])
-    elif name == "requirements.txt":
-        lines = text.splitlines()
-    elif name == "pom.xml":
-        return set(re.findall(r"<artifactId>\s*([\w.-]+)\s*</artifactId>", text))
-    elif name.startswith("build.gradle"):
-        return set(re.findall(r"""["'][\w.-]+:([\w.-]+)[:'"]""", text))
-    else:
-        return set(re.findall(r'(?m)^\s*image:\s*["\x27]?([\w-]+)', text))
-    return {m[0].lower() for line in lines if isinstance(line, str) and (m := re.match(r"[\w.-]+", line.strip()))}
+        data = json.loads(text, object_pairs_hook=detect.unique_keys)
+        if not isinstance(data, dict):
+            raise ValueError
+        sections = node_sections(data)
+        deps = {key: value for field in reversed(NODE_FIELDS)
+                for key, value in sections.get(field, {}).items()}
+        return data.get("name", ""), deps, npm_lock(root, relative, sections)
+    if name in ("pyproject.toml", "requirements.txt"):
+        project = tomllib.loads(text).get("project", {}) if name == "pyproject.toml" else {}
+        lines = project.get("dependencies", []) if name == "pyproject.toml" else text.splitlines()
+        if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+            raise ValueError
+        deps = {}
+        for line in lines:
+            # Ignore options, URLs and paths. The name alone is only a candidate link.
+            match = re.match(r"^\s*([A-Za-z0-9][\w.-]*)(?=\s|\[|[~=<>!;@]|$)", line)
+            if match:
+                deps[python_name(match[1])] = line[match.end():].strip()
+        return python_name(project.get("name", "")), deps, None
+    if name == "pom.xml":
+        if "<!DOCTYPE" in text or "<!ENTITY" in text:
+            raise ValueError
+        project = ET.fromstring(text)
+        if project.tag.split("}")[-1] != "project":
+            raise ValueError
+        group = project.findtext("{*}groupId") or project.findtext("{*}parent/{*}groupId") or ""
+        artifact = project.findtext("{*}artifactId") or ""
+        deps = {}
+        for child in project.findall("{*}dependencies/{*}dependency"):
+            owner, key = child.findtext("{*}groupId"), child.findtext("{*}artifactId")
+            if owner and key:
+                deps[f"{owner.strip()}:{key.strip()}"] = ""
+        package = f"{group.strip()}:{artifact.strip()}" if group and artifact else ""
+        return package, deps, None
+    if name.startswith("build.gradle"):
+        return "", dict.fromkeys(re.findall(r"""(?m)^\s*\w+\s*\(?\s*["'][\w.-]+:([\w.-]+)[:'"]""", text), ""), None
+    images = re.findall(r'(?m)^\s*image:\s*["\x27]?([\w-]+)(?=[:@\s"\x27]|$)', text)
+    return "", dict.fromkeys(images, ""), None
+
+
+def analyze_marker(root, source, language, remaining):
+    if source.name in {"Dockerfile", "schema.sql", "pytest.ini", "setup.py", "setup.cfg"}:
+        return Manifest(source, stack=(language,))
+    try:
+        marker = plain_target(root, source)
+        if marker.stat().st_size > remaining:
+            return Manifest(source, stack=(language,), status="limited")
+        package, deps, lock = package_info(root, source, detect.read_small(marker))
+        if not isinstance(package, str):
+            raise ValueError
+    except (OSError, ValueError, TypeError, RecursionError, AttributeError, ET.ParseError):
+        return Manifest(source, stack=(language,), status="unreadable")
+    names = {key.rsplit(":", 1)[-1] for key in deps} if source.name == "pom.xml" else set(deps)
+    stack = {language} | (names & TEST_TOOLS)
+    if language == "node":
+        stack.update(names & detect.FRAMEWORKS)
+    if language == "java" and any(name.startswith("spring-boot-starter") for name in names):
+        stack.add("spring-boot")
+    stack.update(db for db, packages in DATABASES.items() if names & packages)
+    if len(deps) > 4096:
+        return Manifest(source, stack=tuple(sorted(stack)), status="limited", npm_lock=lock)
+    return Manifest(source, package, deps, tuple(sorted(stack)), "parsed", lock)
 
 
 SAMPLE_DIRS = {"example", "examples", "fixture", "fixtures", "__fixtures__", "sample", "samples"}
@@ -75,51 +173,59 @@ def profile_for(root):
     data = detect.detect(root)
     for field in ("evidence", "repositories", "commands"):
         data[field] = [row for row in data[field] if not in_sample(Path(row["source"]).parent)]
-    stack, evidence, deps = set(), set(), set()
     kinds = {"node": "node", "python": "python", "maven": "java", "compose": "docker"}
-    manifests = set()
-    for fact in data["evidence"]:
-        if fact["kind"] in kinds:
-            stack.add(kinds[fact["kind"]])
-            stack.update(fact.get("frameworks", []))
-            manifests.add(Path(fact["source"]))
-    if "python" not in stack and has_python_scripts(root):
-        stack.add("python")
-        evidence.add("scripts/*.py")
+    markers = {Path(f["source"]): kinds[f["kind"]] for f in data["evidence"] if f["kind"] in kinds}
     for base in detect.directories(root, []):
         if in_sample(base.relative_to(root)):
             continue
         for marker in ("Dockerfile", "build.gradle", "build.gradle.kts", "schema.sql"):
             if detect.exists(base, marker):
-                stack.add({"Dockerfile": "docker", "schema.sql": "sql"}.get(marker, "java"))
-                manifests.add((base / marker).relative_to(root))
-    for relative in manifests:
-        name = relative.name
-        evidence.add(name)
-        if name in ("Dockerfile", "schema.sql", "pytest.ini", "setup.py", "setup.cfg"):
-            continue
-        try:
-            deps.update(dependencies(name, detect.read_small(plain_target(root, relative))))
-        except (OSError, ValueError, TypeError, RecursionError, AttributeError):
-            continue
-    stack.update(db for db, packages in DATABASES.items() if deps & packages)
-    stack.update(deps & {"@playwright/test", "cypress", "pytest", "vitest", "jest"})
+                language = {"Dockerfile": "docker", "schema.sql": "sql"}.get(marker, "java")
+                markers[(base / marker).relative_to(root)] = language
+    # Retain only a bounded set of dependency strings across a multi-repository workspace.
+    manifests, remaining = [], MAX_GRAPH_WEIGHT
+    for source, language in sorted(markers.items()):
+        item = analyze_marker(root, source, language, remaining)
+        manifests.append(item)
+        if item.dependencies is not None:
+            remaining -= len(item.package) + sum(128 + len(k) + len(v) for k, v in item.dependencies.items())
+    evidence = {path.name for path in markers}
+    if "python" not in markers.values() and has_python_scripts(root):
+        manifests.append(Manifest(Path("scripts/*.py"), stack=("python",)))
+        evidence.add("scripts/*.py")
+    stack = {name for item in manifests for name in item.stack}
     profile = {"stack": sorted(stack), "evidence": sorted(evidence), "repositories": len(data["repositories"]),
                "ci": any(f["kind"] == "ci" for f in data["evidence"])}
     # Detector emits canonical executable names, never project-provided arguments.
     checks = sorted({c["command"] for c in data["commands"] if c["name"] == "test"})
-    return profile, checks
+    return profile, checks, manifests
+
+
+def relative_path(value):
+    if not isinstance(value, str) or PureWindowsPath(value).anchor or ":" in value or not value.isprintable():
+        raise ValueError("Invalid relative path")
+    parts = value.replace("\\", "/").split("/")
+    if any(not part or part.endswith((" ", ".")) or part.casefold() == ".git" for part in parts):
+        raise ValueError("Expected plain project-relative components")
+    return Path(*parts)
 
 
 def local_file(root, relative):
-    if not isinstance(relative, str) or not relative or PureWindowsPath(relative).anchor or ":" in relative:
-        raise ValueError("Invalid relative file")
-    return plain_target(root, Path(relative))
+    return plain_target(root, relative_path(relative))
 
 
-def skill_matches(root, relative, expected):
-    """Do not let a linked file or subdirectory escape the lock's inspection boundary."""
-    marker = local_file(root, relative + "/SKILL.md")
+def valid_digest(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def skill_matches(root, relative, expected, *, folder=".agents/skills", skill_id=None):
+    """Only inspect a direct skill installation in the configured folder."""
+    path = relative_path(relative)
+    if path.parent != relative_path(folder) or (skill_id is not None and path.name != skill_id):
+        raise ValueError("Unexpected skill installation")
+    marker = plain_target(root, path / "SKILL.md")
+    if not valid_digest(expected):
+        return False
     if not marker.is_file():
         return False
     pending, count, size = [marker.parent], 0, 0
@@ -137,10 +243,17 @@ def skill_matches(root, relative, expected):
 
 def inventory(root, projects, choices, groups):
     issues, present = [], set()
+    health = {"skill_hashes_matched": 0, "mcp_hashes_matched": 0,
+              "upstream": "unchecked", "runtime": "unchecked"}
 
     def warn(code, key, message):
         safe_id = key if key in projects or key in choices else "project"
         issues.append({"code": code, "id": safe_id, "message": message})
+
+    def check_versions(key, entry, saved):
+        if any(field in entry and entry[field] != saved.get(field)
+               for field in ("version", "revision")):
+            warn("version-drift", key, "Declared version or revision differs from the lock. Review both locally.")
 
     def read_manifest(name):
         try:
@@ -149,11 +262,13 @@ def inventory(root, projects, choices, groups):
                 return {}, {}
             doc = json.loads(detect.read_small(path), object_pairs_hook=detect.unique_keys)
             entries = doc["capabilities"]
-            if not isinstance(entries, list) or not all(isinstance(e["id"], str) for e in entries):
+            if (doc.get("schema_version") != 1 or not isinstance(entries, list)
+                    or not all(isinstance(e["id"], str) and e["id"].strip() for e in entries)):
                 raise ValueError
             indexed = {e["id"]: e for e in entries}
             if len(indexed) != len(entries):
                 warn("lock-drift", "", "Duplicate capability IDs in " + name)
+                return {}, {}
             return doc, indexed
         except (OSError, TypeError, KeyError, ValueError, RecursionError):
             warn("invalid-data", "", "Cannot safely inspect " + name)
@@ -161,18 +276,45 @@ def inventory(root, projects, choices, groups):
 
     manifest, entries = read_manifest("capabilities.json")
     lock, locks = read_manifest("capabilities.lock.json")
+    health.update(declarations=len(entries), locks=len(locks))
     if bool(manifest) != bool(lock):
         warn("lock-drift", "", "Missing manifest or lock file.")
     config = manifest.get("mcp_config", ".codex/config.toml")
     folder = manifest.get("skill_directory", ".agents/skills")
-    text = ""
+    def aligned(key):
+        return key in entries and key in locks and all(
+            entries[key].get(field) == locks[key].get(field) for field in ("type", "source_url", "license_id")
+        )
+
+    servers_to_check = {key for key in entries.keys() | locks.keys()
+                        if any(doc.get(key, {}).get("type") == "mcp-server" for doc in (entries, locks))}
+    approved = {key for key in servers_to_check if aligned(key) and valid_digest(locks[key].get("config_sha256"))
+                and all(doc[key].get("config_path", config) == config for doc in (entries, locks))}
+    text, configured = "", {}
     try:
+        if relative_path(config).suffix.lower() != ".toml":
+            raise ValueError
         path = local_file(root, config)
-        if path.is_file():
-            text = detect.read_small(path).replace("\r\n", "\n")
-            servers = tomllib.loads(text).get("mcp_servers", {})
-            if isinstance(servers, dict):
-                present.update(ALIASES.get(k, k) for k in servers)
+        if (not servers_to_check or approved) and path.is_file():
+            config_text = detect.read_small(path).replace("\r\n", "\n")
+            servers = tomllib.loads(config_text).get("mcp_servers", {})
+            if not isinstance(servers, dict):
+                raise ValueError
+            text = config_text
+            for name, server in servers.items():
+                key = ALIASES.get(name, name)
+                if key in configured:
+                    warn("overlap", key, "Two MCP tables refer to the same catalog capability.")
+                if not isinstance(server, dict):
+                    warn("invalid-config", key, "Expected a server configuration table.")
+                    continue
+                configured[key] = server
+                present.add(key)
+                if server.get("enabled") is False and key not in entries:
+                    warn("disabled", key, "MCP configuration is disabled. Review before enabling.")
+                args = server.get("args", [])
+                if isinstance(args, list) and any(isinstance(a, str) and a.endswith("@latest") for a in args):
+                    warn("floating-version", key, "A launch argument uses @latest. A config hash cannot pin that package.")
     except (ValueError, OSError, RecursionError):
         warn("invalid-config", "", "Check the MCP configuration path and TOML.")
     try:
@@ -185,7 +327,10 @@ def inventory(root, projects, choices, groups):
     for key in sorted(entries.keys() | locks.keys()):
         entry, saved = entries.get(key, {}), locks.get(key, {})
         project = projects.get(key)
-        if not entry or not saved or any(entry.get(k) != saved.get(k) for k in ("type", "source_url", "license_id")):
+        check_versions(key, entry, saved)
+        if project and (entry or saved).get("type") != project["type"]:
+            warn("invalid-data", key, "Declared type disagrees with the bundled catalog.")
+        if not aligned(key):
             warn("lock-drift", key, "Manifest and lock disagree. Review both before installation.")
         if key == "sentry-agent-skills":
             warn("source-migration", "sentry-agent-plugin", "Review the retired Sentry skills against the current plugin.")
@@ -205,23 +350,53 @@ def inventory(root, projects, choices, groups):
                 present.update(current.keys() | pinned.keys())
                 if current != pinned:
                     warn("lock-drift", key, "Selected skills or installation paths differ.")
-                for sid in current.keys() | pinned.keys():
+                for sid in sorted(current.keys() | pinned.keys()):
                     source = choices[sid][1]["source_url"] if sid in choices and choices[sid][0] == key else None
                     if project and (not source or any(s.get("source_url", source) != source
                                                       for doc in (entry, saved)
                                                       for s in doc.get("selected_skills", []) if s["id"] == sid)):
                         warn("source-migration", key, "Check selected skill locations against this catalog project.")
-                for skill in saved.get("selected_skills", []):
+                selected = saved.get("selected_skills", [])
+                declared = {s["id"]: s for s in entry.get("selected_skills", [])}
+                revisions = {s["revision"] for s in selected if isinstance(s.get("revision"), str)}
+                if len(revisions) > 1:
+                    warn("mixed-revisions", key, "Skills in this collection have different source revisions.")
+                if revisions and "revision" in saved:
+                    expected = "mixed" if len(revisions) > 1 else next(iter(revisions))
+                    if saved["revision"] != expected and all(s.get("revision") for s in selected):
+                        warn("version-drift", key, "Collection and selected skill revision metadata disagree.")
+                if not aligned(key) or current != pinned:
+                    continue
+                if "content_sha256" in saved and (
+                        not all(valid_digest(s.get("content_sha256")) for s in selected)
+                        or combined_skill_hash(selected) != saved["content_sha256"]):
+                    warn("hash-drift", key, "The collection hash disagrees with the selected skill hashes.")
+                    continue
+                for skill in selected:
                     sid, relative = skill["id"], skill["installed_path"]
-                    if not skill_matches(root, relative, skill.get("content_sha256")):
+                    check_versions(sid, declared.get(sid, {}), skill)
+                    if skill_matches(root, relative, skill.get("content_sha256"), folder=folder, skill_id=sid):
+                        health["skill_hashes_matched"] += 1
+                    else:
                         warn("hash-drift", sid, "Check the installed skill and its locked content hash.")
             elif (entry or saved).get("type") == "mcp-server" or key in choices:
                 present.add(key)
                 if any(row.get("config_path", config) != config for row in (entry, saved)):
                     warn("lock-drift", key, "MCP configuration paths differ.")
-                block = mcp_managed_block(text, key)
-                if saved and (not block or hashlib.sha256(block.encode()).hexdigest() != saved.get("config_sha256")):
-                    warn("hash-drift", key, "Check the managed MCP block and its locked hash.")
+                if key not in approved:
+                    if saved and not valid_digest(saved.get("config_sha256")):
+                        warn("hash-drift", key, "Expected a valid locked MCP configuration digest.")
+                    continue
+                block = mcp_managed_block(text, key) if key in configured else None
+                if isinstance(state, dict) and isinstance(state.get("enabled"), bool):
+                    active = configured.get(key, {}).get("enabled")
+                    if active is not state["enabled"]:
+                        warn("state-drift", key, "Manifest enablement is not confirmed by the MCP table.")
+                if saved:
+                    if block and hashlib.sha256(block.encode()).hexdigest() == saved.get("config_sha256"):
+                        health["mcp_hashes_matched"] += 1
+                    else:
+                        warn("hash-drift", key, "Check the managed MCP block and its locked hash.")
         except (OSError, ValueError, TypeError, KeyError, RecursionError):
             warn("unsafe-path", key, "Review malformed entries, linked paths or large skill trees manually.")
     present &= choices.keys()
@@ -229,10 +404,10 @@ def inventory(root, projects, choices, groups):
         overlap = sorted(present & members)
         if len(overlap) > 1:
             warn("overlap", overlap[0], "Check overlapping capabilities: " + ", ".join(overlap))
-    return present, issues
+    return present, issues, health
 
 
-def recommend(root: Path, task: str = "", limit: int = 3, include_production_risk: bool = False) -> dict:
+def inspect_project(root: Path, task: str = "", limit: int = 3, include_production_risk: bool = False):
     if not 1 <= limit <= 10:
         raise ValueError("Expected limit between 1 and 10")
     root = root.resolve()
@@ -245,8 +420,8 @@ def recommend(root: Path, task: str = "", limit: int = 3, include_production_ris
             choices[record["id"]] = key, choice
             if record.get("exclusive_group"):
                 groups.setdefault(record["exclusive_group"], set()).add(record["id"])
-    profile, checks = profile_for(root)
-    present, issues = inventory(root, projects, choices, groups)
+    profile, checks, manifests = profile_for(root)
+    present, issues, health = inventory(root, projects, choices, groups)
     profile["existing"] = sorted(present)
     stack = set(profile["stack"])
     web = bool(stack & {"vue", "react", "nuxt", "next", "svelte", "@angular/core", "astro"})
@@ -334,7 +509,14 @@ def recommend(root: Path, task: str = "", limit: int = 3, include_production_ris
         basis = ", ".join(sorted(stack)) or "CI"
         offer("verification-before-completion", f"Review verification evidence for {basis}",
               checks or ["Existing CI checks" if profile["ci"] else "Project test commands"])
-    return {"profile": profile, "recommendations": suggestions, "issues": issues, "offline": True}
+    report = {"profile": profile, "recommendations": suggestions, "issues": issues,
+              "health": health, "offline": True}
+    return report, manifests
+
+
+def recommend(root: Path, task: str = "", limit: int = 3, include_production_risk: bool = False) -> dict:
+    report, _ = inspect_project(root, task, limit, include_production_risk)
+    return report
 
 
 def main():

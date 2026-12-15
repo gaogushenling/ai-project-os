@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import SECRET_PATTERNS, matches_tree_hash, skill_selection  # noqa: E402
+from _common import REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash, skill_selection  # noqa: E402
 
 
 REQUIRED_FILES = (
@@ -55,17 +55,6 @@ GITIGNORE_RULES = (
     "!.env.example",
     "*.local.json",
 )
-
-REQUIRED_ROUTE_GATES = {
-    "develop": {
-        "define_user_outcome",
-        "define_minimum_complete_scope",
-        "check_relevant_product_risks",
-        "define_acceptance_evidence",
-    },
-    "verify": {"engineering_verification", "user_flow_acceptance"},
-}
-
 
 @dataclass(frozen=True)
 class Finding:

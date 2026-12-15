@@ -43,3 +43,11 @@ python -B scripts/doctor.py --target <root> --format json
 ルートの入口を確認できない場合は、`python -B scripts/aios.py bridge --target <root> --tool codex` で変更案をプレビューします。適用前に、提案された参照を既存のルールと照らし合わせてください。
 
 4 項目すべてが警告なしで合格すると `ready` となり、終了コードは 0 です。`partial` の終了コードは 1 で、次に取るべき対応の候補が表示されます。どちらの結果からも、アシスタントが入口を発見したこと、ツールが接続されたこと、リモートがコミットを受信したこと、製品が受け入れ試験に合格したことまでは判定できません。実際のクライアントと対象環境で別途確認してください。
+
+## 技術構成とローカル依存関係
+
+`profile` はルートから 2 階層までをローカルで調べます。既定ではマニフェストを番号で表示します。パスは手元で `--show-paths` を指定して確認します。`workspace` と `relative-path` は明示的な参照です。`name-candidate` は同名候補なので確認が必要です。同じディレクトリの npm ロックファイルはルートの依存宣言だけを照合します。Skill と MCP は宣言、固定した版、ローカルの内容を照合します。稼働状況と配布元は別途確認します。
+
+```sh
+python scripts/aios.py profile --target ../notes --task "browser test" --format json
+```

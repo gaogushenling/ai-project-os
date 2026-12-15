@@ -10,6 +10,19 @@
 
 認証情報、実際の引き継ぎ記録、内部ホスト名、端末固有のパスを取り除いてください。機密情報は公開 Issue に記載しないでください。中国語、英語、日本語、ロシア語での参加を歓迎します。
 
+## 再現可能な結果を共有する
+
+次のどちらか一方を実行します。完全なクローンで[このリポジトリの履歴](./examples/history/README_ja.md)を再現するには 1 つ目を使います。実際の比較データがある場合は[ペアの形式](./examples/README_ja.md)でローカルに `pairs.json` を用意して 2 つ目を使います。
+
+```sh
+python scripts/aios.py case-study --format json
+python scripts/aios.py benchmark --pairs pairs.json --format json
+```
+
+タスク、コミット、参照できる資料、モデルとツールの設定をそろえます。毎回新しいセッションを使い、どちらを先に実行するかを交互に変えてください。計測の開始と終了、正解、完了、同じミスの繰り返しの判断基準を先に決めます。失敗例、差がない例、遅くなった例も残し、未測定のトークン数は省略するか `null` にします。
+
+[結果の報告](https://github.com/gaogushenling/ai-project-os/issues/new?template=evidence.md)にはバージョン、公開可能な再現手順、匿名の集計結果と限界を記載します。会話の原文や非公開のファイルを添付しないでください。
+
 ## プルリクエストを送る前に
 
 Python 3.11 以上と Git を用意し、キットのルートで実行します。

@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard library only · [Apache-2.0](./LICENSE)
 
-[Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md)
+[Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md) · [Protocol v1](./docs/protocol_en.md) · [Public project case study](./examples/history/README_en.md)
 
 ## Try a handoff offline
 
@@ -41,6 +41,8 @@ The report defaults to Chinese. Add `--lang en` for English, `--lang ja` for Jap
 
 </details>
 
+Run `python scripts/aios.py demo --packet` to generate a machine-readable handoff in a temporary project. Use `relay` to see the last check, rationale, failed attempts, next action and current gates together.
+
 ## Bring it to your project
 
 Give your coding agent this repository and the target project, then paste this request.
@@ -68,9 +70,11 @@ Expect `partial` on first setup. Verify commands, working directories and accept
 Open the collaboration root and state the task normally. Try “Resume APP-1, check the tests and tell me what remains.” Inspect the underlying evidence with read-only commands.
 
 ```sh
+python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
 python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py profile --target ../notes
 python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```

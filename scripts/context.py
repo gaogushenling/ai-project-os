@@ -74,11 +74,12 @@ def select(routes: dict, task: str) -> list[str]:
             or ("resume" in scores and routes[name].get("gates"))]
 
 
-def plan(root: Path, task: str | None, explicit: list[str] | None) -> dict:
+def plan(root: Path, task: str | None, explicit: list[str] | None, *,
+         resolve=local_file, require_gates: dict | None = None) -> dict:
     root = root.resolve()
-    data = json.loads(local_file(root, ROUTES).read_text(encoding="utf-8-sig"),
+    data = json.loads(resolve(root, ROUTES).read_text(encoding="utf-8-sig"),
                       object_pairs_hook=unique_keys)
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         raise ValueError("Unsupported route schema")
     routes = data.get("routes")
     if not isinstance(routes, dict) or not routes or "default" in routes:
@@ -90,10 +91,17 @@ def plan(root: Path, task: str | None, explicit: list[str] | None) -> dict:
     routes["default"] = data["default"]
     if any(name not in routes for name in names):
         raise ValueError("Unknown route")
+    if require_gates is not None:
+        for name in names:
+            route = routes[name]
+            if require_gates.get(name, set()).difference(route.get("gates", [])):
+                raise ValueError("Incomplete route gates")
+            if name == "operate" and not route.get("requires_confirmation"):
+                raise ValueError("Missing operation confirmation")
     selected = [routes[name] for name in names]
     gates = list(dict.fromkeys(g for route in selected for g in route.get("gates", [])))
     paths = [*ENTRY, *(name for route in selected for name in route["read"])]
-    unique = dict.fromkeys(local_file(root, name) for name in paths)
+    unique = dict.fromkeys(resolve(root, name) for name in paths)
     files = [{"path": p.relative_to(root).as_posix(), "bytes": p.stat().st_size} for p in unique]
     total = sum(f["bytes"] for f in files)
     return {

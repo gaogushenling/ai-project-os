@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.0.0
+
+- The [v1 handoff protocol](./docs/protocol_en.md) includes a JSON Schema and a separate reader. `relay` checks local gates, the task and inputs. `handoff` can record decisions and previous attempts.
+- `profile` maps candidate dependencies and local capabilities. `case-study` tests reuse across [four public commits](./examples/history/README_en.md).
+- [Preview changes, upgrade or roll back](./docs/upgrade_en.md) from 0.3.0, 0.2.0 or be6078b.
+
 ## 0.3.0
 
 - `handoff` records the user-reported check result and SHA-256 fingerprints of selected files. It never runs the check. `resume --require-current --task CART-7` succeeds only if the latest handoff for that task reports a pass and every selected file still matches. Verify acceptance separately.

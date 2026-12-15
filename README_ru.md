@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Только стандартная библиотека · [Apache-2.0](./LICENSE)
 
-[Начало работы](./docs/getting-started_ru.md) · [Три примера](./examples/README_ru.md) · [Настройка клиентов](./docs/tools_ru.md) · [История изменений](./CHANGELOG_ru.md)
+[Начало работы](./docs/getting-started_ru.md) · [Три примера](./examples/README_ru.md) · [Настройка клиентов](./docs/tools_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Протокол v1](./docs/protocol_ru.md) · [Пример из истории проекта](./examples/history/README_ru.md)
 
 ## Попробуйте передать задачу локально
 
@@ -41,6 +41,8 @@ python scripts/aios.py benchmark --html cart.html
 
 </details>
 
+Выполните `python scripts/aios.py demo --packet`, чтобы получить пакет из временного проекта. При передаче задачи `relay` покажет последнюю проверку, причины решений, неудачные попытки, следующий шаг и актуальные требования.
+
 ## Подключение к своему проекту
 
 Предоставьте ИИ-агенту этот репозиторий и целевой проект. Скопируйте следующий запрос.
@@ -68,9 +70,11 @@ python scripts/aios.py doctor --target ../notes
 Откройте корневой каталог с общими правилами и сформулируйте задачу как обычно. Например, «Продолжи APP-1, проверь результаты тестов и скажи, что осталось сделать». Команды ниже показывают данные без изменений. Для выбора маршрута используются английские ключевые слова из стандартного шаблона.
 
 ```sh
+python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
 python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py profile --target ../notes
 python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```

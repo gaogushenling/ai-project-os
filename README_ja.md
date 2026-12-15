@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 標準ライブラリのみ · [Apache-2.0](./LICENSE)
 
-[導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md)
+[導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md) · [引き継ぎ仕様 v1](./docs/protocol_ja.md) · [実際のプロジェクトでの検証](./examples/history/README_ja.md)
 
 ## オフラインで引き継ぎを試す
 
@@ -41,6 +41,8 @@ python scripts/aios.py benchmark --html cart.html
 
 </details>
 
+`python scripts/aios.py demo --packet` で一時プロジェクトの引き継ぎデータを生成できます。`relay` は直近の確認結果、判断の理由、失敗した試み、次の作業、現在の確認条件をまとめて表示します。
+
 ## 自分のプロジェクトに導入する
 
 このリポジトリと対象プロジェクトを AI に渡し、次の依頼文をコピーしてください。
@@ -68,9 +70,11 @@ python scripts/aios.py doctor --target ../notes
 協働レイヤーのルートを開き、「APP-1 の作業を再開し、テスト結果と未完了の項目を教えてください」のように依頼します。次のコマンドで、記録を変更せずに確認できます。ルート選択には標準テンプレートにある英語のキーワードを使っています。
 
 ```sh
+python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 python scripts/aios.py resume --target ../notes --task APP-1
 python scripts/aios.py context --target ../notes --task "resume APP-1 and test"
 python scripts/aios.py memory --target ../notes --review
+python scripts/aios.py profile --target ../notes
 python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/aios.py upgrade --target ../notes --dry-run
 ```

@@ -2,6 +2,14 @@
 
 [中文](./README.md) | [English](./README_en.md) | **日本語** | [Русский](./README_ru.md) · [トップへ戻る](../README_ja.md)
 
+[実際のプロジェクトでの検証](./history/README_ja.md) · [引き継ぎ仕様 v1](../docs/protocol_ja.md)
+
+`python scripts/aios.py demo --packet` で一時プロジェクトの引き継ぎデータを生成できます。`relay` は直近の確認結果、判断の理由、失敗した試み、次の作業、現在の確認条件をまとめて表示します。
+
+```sh
+python scripts/aios.py demo --packet
+```
+
 Python 3.11 以上と Git を用意し、キットのルートで次のコマンドを実行します。ネットワーク接続、API キー、モデルは不要です。
 
 ```sh

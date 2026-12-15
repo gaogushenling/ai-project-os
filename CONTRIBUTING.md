@@ -10,6 +10,19 @@
 
 提交之前移除凭据、真实交接、内部域名和本机路径。涉及敏感信息的报告不要公开发布。欢迎使用中文、英文、日文或俄文参与。
 
+## 提交可复现的观察结果
+
+下面两种方式任选其一。用完整克隆重放[本仓库的历史案例](./examples/history/README.md)时运行第一条命令。已有真实配对观测时，按[配对格式](./examples/README.md)在本地准备 `pairs.json`，运行第二条。
+
+```sh
+python scripts/aios.py case-study --format json
+python scripts/aios.py benchmark --pairs pairs.json --format json
+```
+
+配对实测请固定任务、版本、可见证据、模型和工具配置，在独立新会话中轮换两组的运行顺序。事先写清计时起止点，以及如何判断回答正确、任务完成和重复错误。保留失败、无改善和变慢的样本，未测量的 Token 留空或填 `null`。
+
+[提交实测反馈](https://github.com/gaogushenling/ai-project-os/issues/new?template=evidence.md)时注明版本、公开可复现的步骤、匿名汇总和限制。请勿附上原始会话或私有项目文件。
+
 ## 提交改动之前
 
 在工具包根目录使用 Python 3.11+ 和 Git 执行以下检查。

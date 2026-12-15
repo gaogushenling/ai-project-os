@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | **日本語** | [Русский](./CHANGELOG_ru.md)
 
+## 1.0.0
+
+- [引き継ぎ仕様 v1](./docs/protocol_ja.md)、JSON Schema、独立した読み取り例を追加しました。`relay` で手元の確認条件、タスク、入力を照合できます。`handoff` には判断の理由と過去の試行を残せます。
+- `profile` は依存関係の候補とローカル機能の状態を示します。`case-study` は[公開された 4 件のコミット](./examples/history/README_ja.md)で引き継ぎを検証します。
+- 0.3.0、0.2.0、be6078b からの[差分確認、更新、復元](./docs/upgrade_ja.md)に対応しました。
+
 ## 0.3.0
 
 - `handoff` は、ユーザーが報告した確認結果と、選択したファイルの SHA-256 ハッシュ値を記録します。確認コマンドは実行しません。`resume --require-current --task CART-7` が成功するのは、そのタスクの直近の引き継ぎで合格が報告され、選択した全ファイルの内容が一致するときだけです。実際の受け入れ条件は別途確認してください。

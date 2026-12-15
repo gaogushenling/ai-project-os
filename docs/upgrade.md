@@ -2,12 +2,14 @@
 
 **中文** | [English](./upgrade_en.md) | [日本語](./upgrade_ja.md) | [Русский](./upgrade_ru.md)
 
-从工具仓库运行以下命令，使用 Python 3.11 或更高版本。目标为已有协作层根目录。先检查未提交改动并暂停其他写入。
+从工具仓库运行以下命令，使用 Python 3.11 或更高版本。把 `../notes` 换成已有协作层根目录。先检查未提交改动并暂停其他写入。先执行第一行，审阅后再执行第二行。
 
 ```sh
-python -B scripts/upgrade.py --target <root> --dry-run
-python -B scripts/upgrade.py --target <root> --apply
+python scripts/aios.py upgrade --target ../notes --dry-run
+python scripts/aios.py upgrade --target ../notes --apply
 ```
+
+默认预演只列出文件操作。需要查看逐行差异时，可在升级或回退的 `--dry-run` 后加 `--diff`。输出可能包含项目私有指令，请只在可信终端查看。实际写入时不接受此选项。
 
 省略操作参数也只预演，预演不创建文件。工具只升级 `AGENTS.md` 和 `.agents/skills/project-memory/SKILL.md`，保留项目事实、路由、记忆、日志、已安装能力、锁和忽略规则。新路由需另行比对。完成后检查差异，按所属仓库流程记录经审查的协议变更。涉及 Git 的操作仅限保存备份前的本地只读忽略检查。
 
@@ -15,8 +17,9 @@ python -B scripts/upgrade.py --target <root> --apply
 
 工具按文件识别版本。先用上面的预演命令核对每份协议的 `change` 或 `preserve` 状态。请勿手动改版本标记来跳过合并，也不要用 `init --force` 覆盖定制指令。
 
-- 只有一条 `<!-- AI Project OS 0.2.0 -->` 标记时，工具自动选用内置的完整 `0.2.0` 模板作为基线，将本地文件与 `0.3.0` 模板做三方合并。无需指定 `--from-version`。
-- 只有一条 `<!-- AI Project OS 0.3.0 -->` 标记时，工具保留该文件及其本地规则。标记只表明版本，无法证明内容完整。任一文件存在重复、相互冲突或不支持的标记，整次升级都会停止。
+- 单个 `<!-- AI Project OS 0.2.0 -->` 或 `<!-- AI Project OS 0.3.0 -->` 标记会选用相应版本的完整模板，与本地文件和 `1.0.0` 模板做三方合并。两个文件可以来自不同版本，无需指定 `--from-version`。
+- 只有一条 `<!-- AI Project OS 1.0.0 -->` 标记时，工具保留该文件及其本地规则。标记只表明版本，无法证明内容完整。任一文件存在重复、残缺、相互冲突或不支持的标记，整次升级都会停止。
+- 如果项目原有的 `AGENTS.md` 没有版本标记，且完整保留了 `bridge --tool codex` 生成的指针，升级会保留整个入口文件，只合并项目记忆技能。指针被改动时，先手工核对。
 - 无标记的旧版仍兼容 `be6078b`。若文件完整保留该版本的原始模板，即使在前后加了本地说明，工具也能识别。若模板内部已有修改，先查 Git 历史。仅在确认基于该版本后，才为预演和应用命令同时加上 `--from-version be6078b`。其他来源需人工比对。
 
 工具合并互不重叠的行级修改，保留本地 UTF-8 BOM 和 CRLF。若修改重叠或同一位置插入了不同内容，两份协议都不会写入。请对照旧基线、本地规则和新模板手工处理冲突，复核后重新预演。
@@ -27,9 +30,11 @@ python -B scripts/upgrade.py --target <root> --apply
 
 在 Git 工作树内，工具先用 `git check-ignore` 核实即将生成的具体 JSON 文件是否被忽略，再创建备份目录和写入协议。Git 无法确认时会停止升级。可检查后续的反向规则和下级 `.gitignore` 是否覆盖了 `.agents/local/`，处理后再预演和应用。单独预演不会生成或检查备份 ID。Git 工作树外的目录仍可使用本地备份。
 
+将 `ROLLBACK_ID` 替换为升级时输出的完整编号。先检查预演，再执行恢复。
+
 ```sh
-python -B scripts/upgrade.py --target <root> --rollback <id> --dry-run
-python -B scripts/upgrade.py --target <root> --rollback <id>
+python scripts/aios.py upgrade --target ../notes --rollback ROLLBACK_ID --dry-run
+python scripts/aios.py upgrade --target ../notes --rollback ROLLBACK_ID
 ```
 
 回退前先核验备份和全部受影响文件。只要一份文件在升级后又有改动，就停止整批回退，需人工对照备份原文。回退后保留记录。

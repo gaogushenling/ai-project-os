@@ -13,6 +13,18 @@ import re
 import stat
 from pathlib import Path
 
+VERSION = "1.0.0"
+
+REQUIRED_ROUTE_GATES = {
+    "develop": {
+        "define_user_outcome",
+        "define_minimum_complete_scope",
+        "check_relevant_product_risks",
+        "define_acceptance_evidence",
+    },
+    "verify": {"engineering_verification", "user_flow_acceptance"},
+}
+
 AWS_KEY_PATTERN = re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
 OPENAI_KEY_PATTERN = re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b")
 PRIVATE_KEY_PATTERN = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")

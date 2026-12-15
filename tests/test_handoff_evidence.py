@@ -221,6 +221,59 @@ class HandoffEvidenceTests(unittest.TestCase):
                 self.assertEqual(2, rows[0]["line"])
                 self.assertEqual("unavailable", rows[0]["evidence"]["status"])
 
+    def test_spacing_damage_blocks_previous_pass_without_matching_other_task_ids(self):
+        self.record()
+        good = self.log.read_bytes()
+        self.record(result="failed")
+        failed = self.log.read_bytes()[len(good):]
+        for marker in (b"[handoff: CART-7]", b"[ handoff :\tCART-7 ]", b"[handoff:CART-7 ]"):
+            with self.subTest(marker=marker):
+                self.log.write_bytes(good + failed.replace(b"[handoff:CART-7]", marker))
+                row = self.resume("--require-current", "--limit", "1", code=1)[0]
+                self.assertEqual("unavailable", row["evidence"]["status"])
+                self.assertEqual(2, row["line"])
+        self.log.write_bytes(good + failed.replace(b"[handoff:CART-7]", b"[handoff: CART-70]"))
+        self.assertEqual(1, self.resume("--require-current")[0]["line"])
+
+    def test_read_limit_counts_full_utf8_record_without_crlf(self):
+        self.record(summary="合计")
+        line = self.log.read_bytes().rstrip(b"\r\n")
+        at_limit = line.replace("合计".encode(), "合计".encode() + b"x" * (8192 - len(line)))
+        self.log.write_bytes(at_limit + b"\r\n")
+        self.assertEqual("unchanged", self.resume("--require-current")[0]["evidence"]["status"])
+        self.log.write_bytes(at_limit + b"\r\n" + at_limit.replace(b"xxx", b"xxxx", 1) + b"\r\n")
+        row = self.resume("--require-current", code=1)[0]
+        self.assertEqual("unavailable", row["evidence"]["status"])
+        self.assertEqual(2, row["line"])
+
+    def test_conflicted_log_cannot_supply_or_accept_evidence(self):
+        self.record()
+        good = self.log.read_bytes()
+        failed = good.replace(b'"passed"', b'"failed"')
+        conflict = b"<<<<<<< HEAD\n" + failed + b"=======\n" + good + b">>>>>>> incoming\n"
+        self.log.write_bytes(conflict)
+        self.resume("--require-current", code=2)
+        self.record(code=2)
+        self.assertEqual(conflict, self.log.read_bytes())
+        example = b"Example\n=======\nText mentions <<<<<<< HEAD\n~~~text\n" + conflict + b"~~~\n"
+        self.log.write_bytes(good + example)
+        self.assertEqual(1, self.resume("--require-current")[0]["line"])
+        self.record(result="failed")
+        self.assertEqual("failed", self.resume("--require-current", code=1)[0]["evidence"]["result"])
+
+    def test_noncanonical_log_cannot_hide_a_newer_failure_on_any_platform(self):
+        self.record()
+        yesterday = self.logs / f"{dt.date.today() - dt.timedelta(days=1)}.md"
+        self.log.rename(yesterday)
+        wrong = self.log.with_suffix(".MD")
+        wrong.write_bytes(yesterday.read_bytes().replace(b'"passed"', b'"failed"'))
+        self.resume("--require-current", "--limit", "1", code=2)
+        before = wrong.read_bytes()
+        self.record(code=2)
+        self.assertEqual(before, wrong.read_bytes())
+        wrong.write_bytes(b"- [handoff:CART-70] unrelated\n")
+        self.assertEqual("unchanged", self.resume("--require-current")[0]["evidence"]["status"])
+
     def test_future_entries_never_prove_current_state(self):
         self.record()
         tomorrow = self.logs / f"{dt.date.today() + dt.timedelta(days=1)}.md"

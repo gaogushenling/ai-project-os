@@ -2,6 +2,12 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 1.0.0
+
+- 引入[交接协议 v1](./docs/protocol.md)、JSON Schema 和独立读取示例。`relay` 核对接收方的规则、任务和输入，`handoff` 可记录决策依据和历史尝试。
+- `profile` 给出候选依赖关系和本地能力健康信息。`case-study` 用[四次公开提交](./examples/history/README.md)验证交接判断。
+- 支持从 0.3.0、0.2.0 和 be6078b [预演升级、检查差异及回退](./docs/upgrade.md)。
+
 ## 0.3.0
 
 - `handoff` 记录用户报告的检查结果和所选文件的 SHA-256 指纹，不执行检查命令。`resume --require-current --task CART-7` 仅在该任务的最新交接报告通过、且所选文件内容均未变时返回成功。仍需单独确认实际验收结果。

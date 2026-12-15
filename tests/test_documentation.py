@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "references/recommended-integrations",
+    "docs/upgrade", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -78,7 +78,7 @@ class DocumentationTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/self_check.py")],
                                 capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("44 DOCUMENTS CHECKED", result.stdout)
+        self.assertIn(f"{len(FAMILIES) * len(LANGUAGES)} DOCUMENTS CHECKED", result.stdout)
 
 
 if __name__ == "__main__":

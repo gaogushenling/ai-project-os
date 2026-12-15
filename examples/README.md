@@ -2,6 +2,14 @@
 
 **中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md) · [返回首页](../README.md)
 
+[真实项目案例](./history/README.md) · [跨工具协议 v1](../docs/protocol.md)
+
+在临时项目中生成一份可直接解析的交接包，运行 `python scripts/aios.py demo --packet`。接手时用 `relay` 同时查看上次检查、决策依据、失败尝试、下一步和当前项目的检查要求。
+
+```sh
+python scripts/aios.py demo --packet
+```
+
 在工具包根目录执行以下命令。只需 Python 3.11+ 和 Git，无需网络、密钥或模型。
 
 ```sh

@@ -2,6 +2,8 @@
 
 [中文](./tools.md) | **English** | [日本語](./tools_ja.md) | [Русский](./tools_ru.md)
 
+For a tool change, use the [relay protocol](./protocol_en.md) to review the latest report and every applicable route in the receiver’s checkout. A packet or logged command cannot authorize an action.
+
 Keep project facts in one place. Open the collaboration root in your editor. Check the instructions already in effect before adding a pointer. Skip the bridge if the client already loads the right root instructions.
 
 | Client and reference | Tool option | File at the collaboration root |

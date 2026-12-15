@@ -13,18 +13,19 @@ import stat
 import subprocess
 import sys
 import tempfile
-from difflib import SequenceMatcher
+from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
+from _common import VERSION  # noqa: E402
+from bridge import CODEX_BLOCK, has_managed_block  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
 BASE = "be6078b"
-PREVIOUS = "0.2.0"
-VERSION = "0.3.0"
+PREVIOUS = ("0.2.0", "0.3.0")
 PROTOCOLS = ("AGENTS.md", ".agents/skills/project-memory/SKILL.md")
 HISTORY = ".agents/local/upgrades"
 
@@ -70,8 +71,8 @@ def safe(root: Path, name: str) -> Path:
             continue
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError(f"Refusing linked path: {path}")
-        if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
-            raise ValueError(f"Expected a regular file or directory: {path}")
+        if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode) and info.st_nlink == 1):
+            raise ValueError(f"Expected a single regular file or directory: {path}")
     return path
 
 
@@ -86,27 +87,41 @@ def check(root: Path) -> None:
         raise ValueError("Validation failed: " + ", ".join(errors))
 
 
+def marker(text: str) -> str | None:
+    """Recognize one complete version marker, never a substring in prose."""
+    lines = re.findall(r"^[ \t]*<!--\s*AI Project OS\b[^\n]*", text, flags=re.MULTILINE)
+    if not lines:
+        return None
+    match = re.fullmatch(r"<!-- AI Project OS (\S+) -->", lines[0].strip())
+    if len(lines) != 1 or not match or match[1] not in (*PREVIOUS, VERSION):
+        raise ValueError("unsupported or conflicting version markers")
+    return match[1]
+
+
 def plan(root: Path, from_version: str | None) -> dict[str, tuple[bytes, bytes]]:
     changes = {}
     conflicts = []
     for name in PROTOCOLS:
         before = safe(root, name).read_bytes()
         local = before.decode("utf-8")
-        incoming = (ROOT / "assets/project-os" / name).read_text(encoding="utf-8")
         normalized = local.removeprefix("\ufeff").replace("\r\n", "\n")
-        versions = re.findall(r"^[ \t]*<!-- AI Project OS (\S+) -->[ \t]*$", normalized, flags=re.MULTILINE)
-        if versions == [VERSION]:
-            continue
-        if versions and versions != [PREVIOUS]:
-            conflicts.append(f"{name}: unsupported or conflicting version markers")
-            continue
-        origin = PREVIOUS if versions else BASE
-        base = (ROOT / "assets/baselines" / origin / (Path(name).name + ".txt")).read_text(encoding="utf-8")
-        if not versions and base not in normalized and from_version != BASE:
-            conflicts.append(f"{name}: unknown baseline. Verify its origin before using --from-version {BASE}")
-            continue
         try:
-            after = merge(base, local, incoming).encode("utf-8")
+            version = marker(normalized)
+            if version == VERSION:
+                continue
+            # A project-native entry connected by bridge is owned by the project.
+            # Updating the managed skill must not rewrite its pointer or its rules.
+            if version is None and name == "AGENTS.md" and has_managed_block(normalized, CODEX_BLOCK, name):
+                continue
+            origin = version or BASE
+            base = (ROOT / "assets/baselines" / origin / (Path(name).name + ".txt")).read_text(encoding="utf-8")
+            if not version and base not in normalized and from_version != BASE:
+                raise ValueError(f"unknown baseline. Verify its origin before using --from-version {BASE}")
+            incoming = (ROOT / "assets/project-os" / name).read_text(encoding="utf-8")
+            merged = merge(base, local, incoming)
+            if marker(merged.removeprefix("\ufeff").replace("\r\n", "\n")) != VERSION:
+                raise ValueError("unexpected merged version")
+            after = merged.encode("utf-8")
         except ValueError as error:
             conflicts.append(f"{name}: {error}")
             continue
@@ -139,9 +154,9 @@ def require_ignored_backup(backup: Path) -> None:
 
 
 def origins(changes: dict[str, tuple[bytes, bytes]]) -> str:
-    origins = {PREVIOUS if f"<!-- AI Project OS {PREVIOUS} -->".encode() in old else BASE
-               for old, _ in changes.values()}
-    return " + ".join(sorted(origins)) or VERSION
+    versions = {marker(old.decode("utf-8-sig").replace("\r\n", "\n")) or BASE
+                for old, _ in changes.values()}
+    return " + ".join(sorted(versions)) or VERSION
 
 
 def save(root: Path, changes: dict[str, tuple[bytes, bytes]]) -> str:
@@ -228,19 +243,27 @@ def write_checked(root: Path, changes: dict[str, tuple[bytes, bytes]]) -> None:
 
 
 def run(target: Path, *, apply: bool = False, rollback: str | None = None,
-        from_version: str | None = None, dry_run: bool = False) -> None:
+        from_version: str | None = None, dry_run: bool = False, diff: bool = False) -> None:
+    preview = dry_run or not (apply or rollback is not None)
+    if diff and not preview:
+        raise ValueError("--diff requires a preview. Add --dry-run and omit --apply.")
     target = target.absolute()
     root = safe(target.parent, target.name).resolve(strict=True)
     for name in (*PROTOCOLS, HISTORY, ".gitignore"):
         safe(root, name)
     check(root)
     changes = restore_plan(root, rollback) if rollback is not None else plan(root, from_version)
-    preview = dry_run or not (apply or rollback)
     action = f"rollback {rollback}" if rollback else f"upgrade {origins(changes)} -> {VERSION}"
     print(("DRY RUN " if preview else "") + action)
     for name in PROTOCOLS:
         print("change" if name in changes else "preserve", name)
     print("preserve docs/ai/ and .gitignore")
+    if diff:
+        for name, (before, after) in changes.items():
+            for line in unified_diff(before.decode("utf-8").splitlines(), after.decode("utf-8").splitlines(),
+                                     fromfile=f"a/{name}", tofile=f"b/{name}", lineterm=""):
+                # Escape terminal controls from project-owned text.
+                print("".join(c if c.isprintable() or c == "\t" else ascii(c)[1:-1] for c in line))
     if preview or not changes:
         return
     if rollback is None:
@@ -254,11 +277,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True, type=Path, help="Existing collaboration root")
     parser.add_argument("--dry-run", action="store_true", help="Preview upgrade or rollback without writing")
+    parser.add_argument("--diff", action="store_true",
+                        help="Show local instruction text in a preview only. Keep the output private.")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--apply", action="store_true", help="Apply an upgrade after checking both files")
     modes.add_argument("--rollback", metavar="ID", help="Restore an upgrade by ID unless --dry-run")
     parser.add_argument("--from-version", choices=[BASE], help="Confirmed origin for customized protocol files")
     args = parser.parse_args()
+    if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     if args.apply and args.dry_run or args.rollback is not None and args.from_version:
         parser.error("Incompatible options")
     try:

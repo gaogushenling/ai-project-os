@@ -2,6 +2,14 @@
 
 [中文](./README.md) | **English** | [日本語](./README_ja.md) | [Русский](./README_ru.md) · [Back to the kit](../README_en.md)
 
+[Public project case study](./history/README_en.md) · [Protocol v1](../docs/protocol_en.md)
+
+Run `python scripts/aios.py demo --packet` to generate a machine-readable handoff in a temporary project. Use `relay` to see the last check, rationale, failed attempts, next action and current gates together.
+
+```sh
+python scripts/aios.py demo --packet
+```
+
 From the kit root with Python 3.11+ and Git, run one command. No network, API key or model is needed.
 
 ```sh

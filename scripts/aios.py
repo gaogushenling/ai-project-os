@@ -6,17 +6,25 @@ from pathlib import Path
 import runpy
 import sys
 
+if __package__:
+    from ._common import VERSION
+else:
+    from _common import VERSION
+
 
 COMMANDS = {
     "demo": ("demo", "Try three disposable Git projects"),
+    "profile": ("project_profile", "Inspect local dependency links and Skill/MCP health offline"),
     "detect": ("detect", "Discover project facts and candidate commands"),
     "init": ("init_project_os", "Prepare a collaboration layer"),
     "bridge": ("bridge", "Preview a tool-specific instruction pointer"),
     "doctor": ("doctor", "Check setup, entry points and Git history"),
     "context": ("context", "Inspect routes, gates and file sizes"),
     "handoff": ("handoff", "Record a reported check and fingerprints of its inputs"),
+    "case-study": ("case_study", "Replay handoffs across pinned public Git revisions"),
     "benchmark": ("benchmark", "Replay the cart regression or summarize paired measurements"),
     "recommend": ("recommend", "Match a task and local stack to a short list of tools"),
+    "relay": ("relay", "Read a versioned handoff with current routes, gates and evidence"),
     "resume": ("find_handoffs", "Find handoffs for an exact task ID"),
     "memory": ("memory", "Review, archive or restore memory"),
     "upgrade": ("upgrade", "Plan, apply or roll back a protocol update"),
@@ -37,7 +45,7 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=help_text + "\n\nRun aios.py COMMAND --help for options.",
     )
-    parser.add_argument("--version", action="version", version="AI Project OS 0.3.0")
+    parser.add_argument("--version", action="version", version=f"AI Project OS {VERSION}")
     parser.add_argument("command", choices=COMMANDS, metavar="COMMAND")
     if len(sys.argv) == 1:
         parser.print_help()
