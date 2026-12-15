@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -126,6 +127,9 @@ def base_lock_entry(integration: dict) -> dict:
 def github_skill_location(project: dict, skill: dict) -> tuple[str, str]:
     source_url = skill["source_url"]
     repository_url = project["repository_url"].rstrip("/")
+    blob = re.fullmatch(re.escape(repository_url) + r"/blob/([A-Za-z0-9_][A-Za-z0-9._-]*)/SKILL\.md", source_url)
+    if blob:
+        return blob[1], "."
     prefix = repository_url + "/tree/"
     if not source_url.startswith(prefix):
         raise ValueError("Skill source URL does not identify a repository tree path")
@@ -183,6 +187,26 @@ def resolved_skill_source(
         yield resolved, revision
 
 
+def copy_root_documents(source: Path, target: Path, *, root: bool = True) -> None:
+    """Package a repository-level skill without its checkout, CLI or linked files."""
+    target.mkdir()
+    for path in source.iterdir():
+        if path.name.lower() == ".git" or (root and path.name not in {"SKILL.md", "LICENSE", "references"}):
+            continue
+        info = path.lstat()
+        directory = stat.S_ISDIR(info.st_mode)
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"Linked skill content is not allowed: {path.name}")
+        if root and directory != (path.name == "references"):
+            raise ValueError(f"Invalid root skill entry: {path.name}")
+        if directory:
+            copy_root_documents(path, target / path.name, root=False)
+        elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError(f"Expected a single regular skill file: {path.name}")
+        elif root or path.suffix.lower() in {".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".csv"}:
+            shutil.copy2(path, target / path.name)
+
+
 def ignored_bytecode(directory: str, names: list[str]) -> set[str]:
     return {name for name in names if is_bytecode_cache(Path(directory) / name)}
 
@@ -231,19 +255,31 @@ def install_skill(
     with resolved_skill_source(project, skill, source_dir) as (source, revision):
         if not (source / "SKILL.md").is_file():
             raise ValueError("Selected skill source does not contain SKILL.md")
-        if destination.exists():
-            shutil.rmtree(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source, destination, ignore=ignored_bytecode)
+        if "/blob/" in skill.get("source_url", "") and github_skill_location(project, skill)[1] == ".":
+            # Finish checking and copying the entire package before replacing a valid install.
+            with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+                staged = Path(tmp) / "skill"
+                copy_root_documents(source, staged)
+                if not (staged / "SKILL.md").is_file():
+                    raise ValueError("Selected skill source does not contain SKILL.md")
+                if destination.exists():
+                    shutil.rmtree(destination)
+                staged.rename(destination)
+        else:
+            if destination.exists():
+                shutil.rmtree(destination)
+            shutil.copytree(source, destination, ignore=ignored_bytecode)
 
-    selected_manifest = existing_manifest.get("selected_skills", [])
+    # Some repositories distribute individual skills under their own licenses.
+    selection = {
+        "id": skill["id"],
+        "installed_path": (skill_directory / skill["id"]).as_posix(),
+        **{key: skill[key] for key in ("license_id", "license_url") if key in skill},
+    }
     selected_manifest = merge_by_id(
-        selected_manifest,
-        {
-            "id": skill["id"],
-            "name": skill["name"],
-            "installed_path": (skill_directory / skill["id"]).as_posix(),
-        },
+        existing_manifest.get("selected_skills", []),
+        {**selection, "name": skill["name"]},
     )
     manifest_entry = base_manifest_entry(project)
     manifest_entry.update(
@@ -262,8 +298,7 @@ def install_skill(
     selected_lock = merge_by_id(
         selected_lock,
         {
-            "id": skill["id"],
-            "installed_path": (skill_directory / skill["id"]).as_posix(),
+            **selection,
             "revision": revision,
             "content_sha256": tree_hash(destination),
         },

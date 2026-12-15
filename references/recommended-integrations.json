@@ -1,6 +1,6 @@
 {
-  "catalog_version": 4,
-  "verified_on": "2026-08-25",
+  "catalog_version": 5,
+  "verified_on": "2026-12-15",
   "display_order": ["skill_projects", "mcp_servers"],
   "policy": {
     "recommendation_unit": "repository",
@@ -42,7 +42,7 @@
       "license_url": "https://github.com/obra/superpowers/blob/main/LICENSE",
       "recommend_when": ["A coherent engineering workflow is needed across planning, implementation, debugging, review, verification, and branch completion."],
       "avoid_when": ["The project already enforces an equivalent workflow or only one already-available narrow capability is needed."],
-      "impacts": ["local-read", "local-write"],
+      "impacts": ["local-read", "local-write", "external-write"],
       "tags": ["workflow", "planning", "debugging", "testing", "review", "verification", "git"],
       "recommended_skills": [
         {
@@ -96,6 +96,16 @@
           "tags": ["execution", "planning", "workflow"]
         },
         {
+          "id": "requesting-code-review",
+          "name": "Requesting Code Review",
+          "source_url": "https://github.com/obra/superpowers/tree/main/skills/requesting-code-review",
+          "tier": "scenario",
+          "recommend_when": ["A completed change needs an independent review against its plan and diff."],
+          "avoid_when": ["The project already enforces the same review or no independent reviewer is available."],
+          "impacts": ["local-read"],
+          "tags": ["review", "quality", "delivery"]
+        },
+        {
           "id": "receiving-code-review",
           "name": "Receiving Code Review",
           "source_url": "https://github.com/obra/superpowers/tree/main/skills/receiving-code-review",
@@ -122,9 +132,12 @@
           "tier": "scenario",
           "recommend_when": ["Completed work needs a merge, pull request, retention, or cleanup decision."],
           "avoid_when": ["Implementation or verification is still incomplete."],
-          "impacts": ["local-read", "local-write"],
+          "impacts": ["local-read", "local-write", "external-write"],
           "tags": ["git", "delivery", "workflow"]
         }
+      ],
+      "operational_notes": [
+        "Branch completion may include pushing commits or creating a pull request. Confirm the destination and action first."
       ],
       "status": "verified"
     },
@@ -194,6 +207,9 @@
           "tags": ["ui", "ux", "design-system", "frontend"]
         }
       ],
+      "operational_notes": [
+        "The bundled design search uses Python 3. Prefer existing project components and visual standards."
+      ],
       "status": "verified"
     },
     {
@@ -212,6 +228,16 @@
       "impacts": ["local-read", "local-write"],
       "tags": ["specification", "sdd", "workflow", "change-management"],
       "recommended_skills": [
+        {
+          "id": "openspec-explore",
+          "name": "OpenSpec Explore",
+          "source_url": "https://github.com/Fission-AI/OpenSpec/tree/main/skills/openspec-explore",
+          "tier": "scenario",
+          "recommend_when": ["An OpenSpec change needs investigation before a proposal."],
+          "avoid_when": ["Scope and acceptance criteria are already clear."],
+          "impacts": ["local-read"],
+          "tags": ["specification", "discovery", "sdd"]
+        },
         {
           "id": "openspec-propose",
           "name": "OpenSpec Propose",
@@ -241,7 +267,20 @@
           "avoid_when": ["There is no implemented OpenSpec change to verify."],
           "impacts": ["local-read"],
           "tags": ["specification", "verification", "sdd"]
+        },
+        {
+          "id": "openspec-archive-change",
+          "name": "OpenSpec Archive Change",
+          "source_url": "https://github.com/Fission-AI/OpenSpec/tree/main/skills/openspec-archive-change",
+          "tier": "scenario",
+          "recommend_when": ["A verified change is ready to archive in the selected OpenSpec workspace."],
+          "avoid_when": ["Work or required review is outstanding."],
+          "impacts": ["local-read", "local-write"],
+          "tags": ["specification", "archive", "sdd"]
         }
+      ],
+      "operational_notes": [
+        "Check the OpenSpec CLI and project profile. Verification may require an expanded workflow."
       ],
       "status": "verified"
     },
@@ -258,12 +297,12 @@
       "license_url": "https://github.com/vercel-labs/agent-skills#license",
       "recommend_when": ["A React or Next.js project needs implementation guidance, Web design review, or an explicitly selected Vercel deployment workflow."],
       "avoid_when": ["The project is outside the supported Web scenarios or project-native conventions are stronger."],
-      "impacts": ["local-read", "external-write", "production-write"],
+      "impacts": ["local-read", "external-write", "production-write", "local-write", "external-read", "credentials-required"],
       "tags": ["react", "nextjs", "frontend", "accessibility", "deployment", "vercel"],
       "recommended_skills": [
         {
           "id": "react-best-practices",
-          "name": "React Best Practices",
+          "name": "Vercel React Best Practices",
           "source_url": "https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices",
           "tier": "scenario",
           "recommend_when": ["A React or Next.js task involves implementation or performance review."],
@@ -288,10 +327,14 @@
           "tier": "production-risk",
           "recommend_when": ["The user explicitly selects Vercel and asks to publish a Web project."],
           "avoid_when": ["The provider is undecided, another provider is selected, or source upload is not approved."],
-          "impacts": ["local-read", "external-write", "production-write"],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-write"],
           "tags": ["deployment", "vercel", "web"],
           "exclusive_group": "deployment-provider"
         }
+      ],
+      "operational_notes": [
+        "The react-best-practices catalog ID selects vercel-react-best-practices upstream.",
+        "A preview can push a branch or upload source. Approve that action and destination before publishing."
       ],
       "status": "verified"
     },
@@ -308,7 +351,7 @@
       "license_url": "https://github.com/cloudflare/skills/blob/main/LICENSE",
       "recommend_when": ["A Web project has a measurable performance goal or explicitly targets Cloudflare Workers."],
       "avoid_when": ["There is no measurable performance problem and Cloudflare is not the selected platform."],
-      "impacts": ["local-read", "external-read", "external-write", "credentials-required", "production-write"],
+      "impacts": ["local-read", "external-read", "external-write", "credentials-required", "production-write", "local-write", "production-read"],
       "tags": ["web", "performance", "cloudflare", "workers", "deployment"],
       "recommended_skills": [
         {
@@ -322,16 +365,30 @@
           "tags": ["web", "performance", "core-web-vitals", "cloudflare"]
         },
         {
+          "id": "cf-cli",
+          "name": "Cloudflare CLI",
+          "source_url": "https://github.com/cloudflare/skills/tree/main/skills/cf-cli",
+          "tier": "production-risk",
+          "recommend_when": ["A new Cloudflare project or a project using cloudflare.config.ts needs the cf CLI."],
+          "avoid_when": ["The project still uses Wrangler and migration is outside scope."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
+          "tags": ["deployment", "cloudflare", "workers", "cf-cli"],
+          "exclusive_group": "deployment-provider"
+        },
+        {
           "id": "cloudflare-wrangler",
           "name": "Cloudflare Wrangler",
           "source_url": "https://github.com/cloudflare/skills/tree/main/skills/wrangler",
           "tier": "production-risk",
-          "recommend_when": ["The user explicitly selects Cloudflare and needs to deploy or manage Workers resources."],
-          "avoid_when": ["Another provider is selected or account changes are not approved."],
-          "impacts": ["local-read", "external-write", "credentials-required", "production-write"],
+          "recommend_when": ["An existing project still relies on a Wrangler configuration or the user explicitly requests Wrangler."],
+          "avoid_when": ["Use cf-cli for new Cloudflare projects. Do not migrate existing deployments without approval."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
           "tags": ["deployment", "cloudflare", "workers"],
           "exclusive_group": "deployment-provider"
         }
+      ],
+      "operational_notes": [
+        "For web-perf, check available tracing tools before recommending Chrome DevTools MCP."
       ],
       "status": "verified"
     },
@@ -417,7 +474,7 @@
       "license_url": "https://github.com/aws-samples/sample-agent-skill-eval/blob/main/LICENSE",
       "recommend_when": ["A third-party Skill is being considered, upgraded, compared, or checked for safety and trigger regressions."],
       "avoid_when": ["No Skill installation or Skill development decision is being made."],
-      "impacts": ["local-read", "local-write", "external-read"],
+      "impacts": ["local-read", "local-write", "external-read", "external-write"],
       "tags": ["skill-evaluation", "security", "quality", "regression", "token-cost"],
       "recommended_skills": [
         {
@@ -427,58 +484,73 @@
           "tier": "scenario",
           "recommend_when": ["A Skill needs static audit, functional evaluation, trigger testing, comparison, or regression tracking."],
           "avoid_when": ["The required CLI has not been reviewed or the evaluation cost is not justified."],
-          "impacts": ["local-read", "local-write", "external-read"],
+          "impacts": ["local-read", "local-write", "external-read", "external-write"],
           "tags": ["skill-evaluation", "security", "quality", "regression"]
         }
+      ],
+      "operational_notes": [
+        "This AWS sample requires a separately reviewed skill-eval CLI. Functional, trigger and report commands also require the Claude CLI.",
+        "The root skill includes SKILL.md, LICENSE and reference documents. The evaluator is not installed with the skill."
       ],
       "status": "verified"
     },
     {
-      "id": "sentry-agent-skills",
-      "name": "Sentry Agent Skills",
+      "id": "sentry-agent-plugin",
+      "name": "Sentry Agent Plugin",
       "type": "skill-project",
-      "tier": "scenario",
+      "tier": "production-risk",
       "maintainer": "Sentry",
-      "repository_url": "https://github.com/getsentry/sentry-agent-skills",
-      "source_url": "https://github.com/getsentry/sentry-agent-skills",
-      "license_id": "Apache-2.0",
+      "repository_url": "https://github.com/getsentry/agent-plugin",
+      "source_url": "https://github.com/getsentry/agent-plugin",
+      "license_id": "MIT",
       "license_kind": "open-source",
-      "license_url": "https://github.com/getsentry/sentry-agent-skills#license",
-      "recommend_when": ["The project uses Sentry and needs SDK setup, production issue diagnosis, or Sentry-assisted pull-request review."],
+      "license_url": "https://github.com/getsentry/agent-plugin/blob/main/LICENSE",
+      "recommend_when": ["An approved Sentry workflow needs SDK instrumentation or issue diagnosis."],
       "avoid_when": ["The project does not use Sentry or required service access has not been approved."],
-      "impacts": ["local-read", "local-write", "external-read", "credentials-required", "production-read"],
-      "tags": ["sentry", "observability", "debugging", "code-review", "sdk"],
+      "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
+      "tags": ["sentry", "observability", "debugging", "sdk"],
       "recommended_skills": [
         {
-          "id": "sentry-python-sdk",
-          "name": "Sentry Python SDK",
-          "source_url": "https://github.com/getsentry/sentry-agent-skills/tree/main/skills/sentry-python-sdk",
-          "tier": "scenario",
-          "recommend_when": ["A Python project needs Sentry SDK setup or configuration."],
-          "avoid_when": ["The project is not Python-based or does not use Sentry."],
-          "impacts": ["local-read", "local-write", "external-read"],
-          "tags": ["sentry", "python", "sdk", "observability"]
-        },
-        {
-          "id": "sentry-fix-issues",
-          "name": "Sentry Fix Issues",
-          "source_url": "https://github.com/getsentry/sentry-agent-skills/tree/main/skills/sentry-fix-issues",
+          "id": "sentry-get-started",
+          "name": "Sentry Get Started",
+          "source_url": "https://github.com/getsentry/agent-plugin/tree/main/skills/sentry-get-started",
           "tier": "production-risk",
-          "recommend_when": ["A confirmed Sentry issue needs evidence-based diagnosis and a code fix."],
-          "avoid_when": ["Sentry production access is unavailable or not approved."],
-          "impacts": ["local-read", "local-write", "external-read", "credentials-required", "production-read"],
-          "tags": ["sentry", "debugging", "production", "observability"]
+          "recommend_when": ["An approved project needs first-time setup and telemetry verification."],
+          "avoid_when": ["The project already has a working SDK or setup is not authorized."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
+          "tags": ["sentry", "sdk", "onboarding"],
+          "license_id": "Apache-2.0",
+          "license_url": "https://github.com/getsentry/agent-plugin/blob/main/skills/sentry-get-started/SKILL.md"
         },
         {
-          "id": "sentry-pr-code-review",
-          "name": "Sentry PR Code Review",
-          "source_url": "https://github.com/getsentry/sentry-agent-skills/tree/main/skills/sentry-pr-code-review",
-          "tier": "scenario",
-          "recommend_when": ["Sentry findings on a pull request need to be reviewed and resolved."],
-          "avoid_when": ["The repository has no Sentry-assisted pull-request findings."],
-          "impacts": ["local-read", "local-write", "external-read", "credentials-required"],
-          "tags": ["sentry", "code-review", "pull-requests"]
+          "id": "sentry-instrument",
+          "name": "Sentry Instrument",
+          "source_url": "https://github.com/getsentry/agent-plugin/tree/main/skills/sentry-instrument",
+          "tier": "production-risk",
+          "recommend_when": ["An existing application needs a specific monitoring signal."],
+          "avoid_when": ["The data to capture or destination is not approved."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
+          "tags": ["sentry", "observability", "sdk"],
+          "license_id": "Apache-2.0",
+          "license_url": "https://github.com/getsentry/agent-plugin/blob/main/skills/sentry-instrument/SKILL.md"
+        },
+        {
+          "id": "sentry-debug-issue",
+          "name": "Sentry Debug Issue",
+          "source_url": "https://github.com/getsentry/agent-plugin/tree/main/skills/sentry-debug-issue",
+          "tier": "production-risk",
+          "recommend_when": ["An approved issue needs diagnosis from project evidence."],
+          "avoid_when": ["Production access has not been approved."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write", "credentials-required", "production-read", "production-write"],
+          "tags": ["sentry", "debugging", "production"],
+          "license_id": "Apache-2.0",
+          "license_url": "https://github.com/getsentry/agent-plugin/blob/main/skills/sentry-debug-issue/SKILL.md"
         }
+      ],
+      "license_notes": ["MIT covers the distribution repository. Each highlighted SKILL.md declares Apache-2.0."],
+      "operational_notes": [
+        "Use the generated distribution from getsentry/sentry-for-ai. Do not migrate legacy sentry-agent-skills entries in place.",
+        "Selecting one skill does not configure the bundled MCP server or authorize telemetry, service changes or pull requests."
       ],
       "status": "verified"
     },
@@ -493,10 +565,10 @@
       "license_id": "MIT",
       "license_kind": "open-source",
       "license_url": "https://github.com/microsoft/skills/blob/main/LICENSE",
-      "recommend_when": ["A project uses Microsoft SDKs, Azure, Microsoft Foundry, or needs guidance for building an MCP server."],
+      "recommend_when": ["A team is building an MCP server or using the Azure Cosmos DB Python SDK."],
       "avoid_when": ["The task is outside Microsoft technologies and MCP development."],
       "impacts": ["local-read", "local-write", "external-read"],
-      "tags": ["microsoft", "azure", "foundry", "sdk", "mcp-development"],
+      "tags": ["microsoft", "azure", "sdk", "mcp-development"],
       "recommended_skills": [
         {
           "id": "mcp-builder",
@@ -509,14 +581,14 @@
           "tags": ["mcp", "mcp-development", "python", "typescript", "dotnet"]
         },
         {
-          "id": "microsoft-sdk-skills",
-          "name": "Microsoft SDK Skills",
-          "source_url": "https://github.com/microsoft/skills/tree/main/.github/skills",
+          "id": "azure-cosmos-db-py",
+          "name": "Azure Cosmos DB for Python",
+          "source_url": "https://github.com/microsoft/skills/tree/main/.github/plugins/azure-sdk-python/skills/azure-cosmos-db-py",
           "tier": "scenario",
-          "recommend_when": ["A supported Microsoft SDK needs current language-specific implementation guidance."],
-          "avoid_when": ["No Microsoft SDK is present."],
-          "impacts": ["local-read", "external-read"],
-          "tags": ["microsoft", "azure", "sdk", "documentation"]
+          "recommend_when": ["A Python application uses the Azure Cosmos DB NoSQL SDK."],
+          "avoid_when": ["The project uses a different SDK or database."],
+          "impacts": ["local-read", "local-write", "external-read"],
+          "tags": ["microsoft", "azure", "sdk", "python", "database"]
         }
       ],
       "status": "verified"
@@ -532,20 +604,95 @@
       "license_id": "Apache-2.0",
       "license_kind": "open-source",
       "license_url": "https://github.com/aws/agent-toolkit-for-aws/blob/main/LICENSE",
-      "recommend_when": ["A project builds, deploys, operates, or reviews workloads on AWS."],
+      "recommend_when": ["A project uses boto3 or the modular AWS SDK for JavaScript v3."],
       "avoid_when": ["The project does not use AWS."],
       "impacts": ["local-read", "local-write", "external-read"],
-      "tags": ["aws", "cloud", "architecture", "devsecops", "observability", "sdk"],
+      "tags": ["aws", "cloud", "sdk"],
       "recommended_skills": [
         {
-          "id": "aws-skills",
-          "name": "AWS Skills Collection",
-          "source_url": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills",
+          "id": "aws-sdk-python-usage",
+          "name": "AWS SDK for Python",
+          "source_url": "https://github.com/aws/agent-toolkit-for-aws/tree/main/plugins/aws-core/skills/aws-sdk-python-usage",
           "tier": "scenario",
-          "recommend_when": ["An AWS task needs official architecture, SDK, IaC, observability, cost, or security guidance."],
-          "avoid_when": ["No AWS workload or decision is involved."],
+          "recommend_when": ["A Python workload uses boto3 or botocore."],
+          "avoid_when": ["The application does not use this SDK."],
           "impacts": ["local-read", "local-write", "external-read"],
-          "tags": ["aws", "cloud", "architecture", "devsecops", "sdk"]
+          "tags": ["aws", "cloud", "sdk", "python", "boto3"]
+        },
+        {
+          "id": "aws-sdk-js-v3-usage",
+          "name": "AWS SDK for JavaScript v3",
+          "source_url": "https://github.com/aws/agent-toolkit-for-aws/tree/main/plugins/aws-core/skills/aws-sdk-js-v3-usage",
+          "tier": "scenario",
+          "recommend_when": ["JavaScript or TypeScript code uses AWS SDK v3 clients."],
+          "avoid_when": ["The application does not use this SDK."],
+          "impacts": ["local-read", "local-write", "external-read"],
+          "tags": ["aws", "cloud", "sdk", "javascript", "typescript"]
+        }
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "playwright-cli",
+      "name": "Playwright CLI",
+      "type": "skill-project",
+      "tier": "scenario",
+      "maintainer": "Microsoft",
+      "repository_url": "https://github.com/microsoft/playwright-cli",
+      "source_url": "https://github.com/microsoft/playwright-cli",
+      "license_id": "Apache-2.0",
+      "license_kind": "open-source",
+      "license_url": "https://github.com/microsoft/playwright-cli/blob/main/LICENSE",
+      "recommend_when": ["A coding agent with shell access needs repeatable browser actions, screenshots or test generation."],
+      "avoid_when": ["An existing test already answers the question, or the task needs continuous MCP inspection."],
+      "impacts": ["local-read", "local-write", "external-read", "external-write"],
+      "tags": ["playwright", "web", "browser", "e2e", "testing", "cli"],
+      "operational_notes": [
+        "The skill is guidance only. Review and provision the Playwright CLI and browser separately. Use an isolated profile."
+      ],
+      "recommended_skills": [
+        {
+          "id": "playwright-cli",
+          "name": "Playwright CLI",
+          "source_url": "https://github.com/microsoft/playwright-cli/tree/main/skills/playwright-cli",
+          "tier": "scenario",
+          "recommend_when": ["A coding agent with shell access needs repeatable browser actions, screenshots or test generation."],
+          "avoid_when": ["An existing test already answers the question, or the task needs continuous MCP inspection."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write"],
+          "tags": ["playwright", "web", "browser", "e2e", "testing", "cli"]
+        }
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "skill-creator",
+      "name": "Anthropic Skill Creator",
+      "type": "skill-project",
+      "tier": "scenario",
+      "maintainer": "Anthropic",
+      "repository_url": "https://github.com/anthropics/skills",
+      "source_url": "https://github.com/anthropics/skills/tree/main/skills/skill-creator",
+      "license_id": "Apache-2.0",
+      "license_kind": "open-source",
+      "license_url": "https://github.com/anthropics/skills/blob/main/skills/skill-creator/LICENSE.txt",
+      "recommend_when": ["A maintainer needs to author a skill or refine its triggers with examples."],
+      "avoid_when": ["An equivalent skill creator already exists in the client or project."],
+      "impacts": ["local-read", "local-write", "external-read", "external-write"],
+      "tags": ["skill-authoring", "skill-evaluation", "testing"],
+      "license_notes": ["Apache-2.0 applies to the selected skill only. Other Anthropic skills may have different licenses."],
+      "operational_notes": [
+        "Avoid shadowing a built-in skill-creator. Automated trigger evaluation calls the Claude CLI and may send prompts to an external service."
+      ],
+      "recommended_skills": [
+        {
+          "id": "skill-creator",
+          "name": "Anthropic Skill Creator",
+          "source_url": "https://github.com/anthropics/skills/tree/main/skills/skill-creator",
+          "tier": "scenario",
+          "recommend_when": ["A maintainer needs to author a skill or refine its triggers with examples."],
+          "avoid_when": ["An equivalent skill creator already exists in the client or project."],
+          "impacts": ["local-read", "local-write", "external-read", "external-write"],
+          "tags": ["skill-authoring", "skill-evaluation", "testing"]
         }
       ],
       "status": "verified"
@@ -563,10 +710,34 @@
       "license_id": "Apache-2.0",
       "license_kind": "open-source",
       "license_url": "https://github.com/microsoft/playwright-mcp/blob/main/LICENSE",
-      "recommend_when": ["A runnable Web application needs real browser interaction, screenshots, or end-to-end acceptance evidence."],
-      "avoid_when": ["The task is not Web-facing or static checks already provide the required evidence."],
+      "recommend_when": ["A browser workflow needs persistent MCP context, iterative inspection or a client without shell access."],
+      "avoid_when": ["Existing browser tests or the Playwright CLI skill cover the task."],
       "impacts": ["local-read", "local-write", "external-read", "external-write"],
-      "tags": ["web", "browser", "e2e", "acceptance"],
+      "tags": ["playwright", "web", "browser", "e2e", "acceptance"],
+      "operational_notes": [
+        "Use an isolated browser profile and approve any external state changes separately."
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "type": "mcp-server",
+      "tier": "scenario",
+      "maintainer": "Chrome DevTools",
+      "repository_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "source_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "license_id": "BSD-3-Clause",
+      "license_kind": "open-source",
+      "license_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/LICENSE",
+      "recommend_when": ["Chrome performance traces, network requests or console diagnostics are needed to explain a page problem."],
+      "avoid_when": ["A simple interaction test is enough or the browser contains private sessions."],
+      "impacts": ["local-read", "local-write", "external-read", "external-write"],
+      "tags": ["chrome", "web", "browser", "performance", "core-web-vitals", "debugging", "mcp"],
+      "operational_notes": [
+        "Use a separate browser profile. The server can inspect and modify page and browser data.",
+        "Review default usage reporting and CrUX URL sharing. Use --no-usage-statistics and --no-performance-crux to disable them."
+      ],
       "status": "verified"
     },
     {
@@ -584,6 +755,10 @@
       "avoid_when": ["The project is hosted elsewhere or local Git commands are sufficient."],
       "impacts": ["external-read", "external-write", "credentials-required"],
       "tags": ["github", "issues", "pull-requests", "ci"],
+      "operational_notes": [
+        "Start with a small toolset and read-only access. Use the /readonly endpoint or X-MCP-Readonly remotely, or --read-only locally.",
+        "Confirm external writes separately. GitHub Enterprise Server requires a local server."
+      ],
       "status": "verified"
     },
     {
@@ -599,11 +774,11 @@
       "license_url": "https://github.com/colbymchenry/codegraph/blob/main/LICENSE",
       "recommend_when": ["The task needs cross-file call paths, impact analysis, architecture exploration, or repeated code discovery."],
       "avoid_when": ["The change is narrow and local or indexing cost is not justified."],
-      "impacts": ["local-read", "local-write", "external-write"],
+      "impacts": ["local-read", "local-write", "external-read", "external-write"],
       "tags": ["codegraph", "code-intelligence", "impact-analysis", "architecture", "mcp"],
       "operational_notes": [
         "Creates a local .codegraph SQLite index and keeps it synchronized with source changes.",
-        "The installer asks before enabling anonymous usage telemetry, and telemetry can be disabled.",
+        "Published builds can send usage statistics and check GitHub for updates. DO_NOT_TRACK=1 disables both.",
         "Cross-file discovery cost is a stronger recommendation signal than repository file count alone."
       ],
       "status": "verified"
@@ -625,7 +800,7 @@
       "tags": ["static-analysis", "code-quality", "security", "secrets", "mcp"],
       "operational_notes": [
         "Local rules can keep source analysis on the local machine.",
-        "Remote registry rules and the optional AppSec Platform introduce external access and separate service terms.",
+        "Use semgrep mcp from the main distribution. LGPL-2.1 covers the CE engine. Registry rules and commercial features have separate terms.",
         "Static findings are evidence to review, not proof that the product is defect-free."
       ],
       "status": "verified"
@@ -648,7 +823,7 @@
       "operational_notes": [
         "The open-source MCP client queries the hosted Context7 documentation service.",
         "Do not include secrets, proprietary source, or sensitive business data in documentation queries.",
-        "An API key is optional for basic use and required for higher service limits."
+        "Check OAuth or API key requirements for the selected transport and service plan. Prefer the existing CLI or docs when sufficient."
       ],
       "status": "verified"
     },
@@ -701,17 +876,18 @@
       "type": "mcp-server",
       "tier": "production-risk",
       "maintainer": "Sentry",
-      "repository_url": "https://github.com/getsentry/sentry-mcp",
-      "source_url": "https://github.com/getsentry/sentry-mcp",
+      "repository_url": "https://github.com/getsentry/toolkit",
+      "source_url": "https://github.com/getsentry/toolkit/tree/main/packages/mcp-server",
       "license_id": "FSL-1.1-Apache-2.0",
       "license_kind": "source-available",
-      "license_url": "https://github.com/getsentry/sentry-mcp/blob/main/LICENSE.md",
+      "license_url": "https://github.com/getsentry/toolkit/blob/main/LICENSE.md",
       "license_notes": ["Current releases use FSL-1.1 for permitted non-competing use and convert to Apache-2.0 two years after each version is released."],
       "recommend_when": ["A project already uses Sentry and needs production issue, trace, release, project, or organization evidence."],
       "avoid_when": ["The license terms do not fit the intended use or Sentry production access has not been approved."],
       "impacts": ["external-read", "external-write", "credentials-required", "production-read", "production-write"],
       "tags": ["sentry", "observability", "debugging", "traces", "issues", "mcp"],
       "operational_notes": [
+        "For stdio, prefer sentry mcp via the Sentry CLI. The standalone @sentry/mcp-server package is a legacy option.",
         "Start with the smallest Sentry scopes that can read the required issue and trace evidence.",
         "Creating or changing projects, teams, releases, alerts, or other service state requires explicit confirmation."
       ],
@@ -728,14 +904,14 @@
       "license_id": "MIT",
       "license_kind": "open-source",
       "license_url": "https://github.com/bytebase/dbhub/blob/main/LICENSE",
-      "recommend_when": ["An approved workflow needs direct schema discovery or SQL queries across PostgreSQL, MySQL, MariaDB, SQL Server, or SQLite."],
+      "recommend_when": ["Approved read-only queries need PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, ClickHouse or SQLite."],
       "avoid_when": ["Direct database access is unnecessary, credentials cannot be scoped safely, or production access has not been approved."],
       "impacts": ["external-read", "external-write", "credentials-required", "production-read", "production-write"],
-      "tags": ["database", "sql", "postgresql", "mysql", "sqlserver", "sqlite", "mcp"],
+      "tags": ["database", "sql", "postgresql", "mysql", "sqlserver", "sqlite", "mcp", "mariadb", "oracle", "clickhouse"],
       "operational_notes": [
         "Use a database-level read-only account with least privileges; application-level read-only parsing is not a security boundary.",
         "Set row limits and query timeouts, and expose only approved databases.",
-        "Reverify the published SQL Server read-only bypass issue before use: https://github.com/bytebase/dbhub/issues/349.",
+        "Review the deployed connector and version. Closed upstream issue https://github.com/bytebase/dbhub/issues/349 is historical context only.",
         "Any data mutation requires a separate least-privilege account and explicit confirmation for the exact statement and target."
       ],
       "status": "verified"

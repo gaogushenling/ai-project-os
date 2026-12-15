@@ -15,6 +15,7 @@ LIST_SCRIPT = ROOT / "scripts" / "list_recommended_integrations.py"
 
 ALLOWED_LICENSES = {
     "Apache-2.0",
+    "BSD-3-Clause",
     "FSL-1.1-Apache-2.0",
     "LGPL-2.1",
     "MIT",
@@ -81,7 +82,7 @@ class RecommendedIntegrationsTests(unittest.TestCase):
     def test_catalog_separates_workflow_skills_from_tool_servers(self) -> None:
         catalog = self.load_catalog()
 
-        self.assertEqual(4, catalog["catalog_version"])
+        self.assertEqual(5, catalog["catalog_version"])
         self.assertFalse(catalog["policy"]["auto_install"])
         self.assertFalse(catalog["policy"]["auto_enable"])
         self.assertEqual("project", catalog["policy"]["default_install_scope"])
@@ -159,7 +160,7 @@ class RecommendedIntegrationsTests(unittest.TestCase):
         self.assertIn("cloudflare-skills", skill_ids)
         self.assertIn("awesome-copilot", skill_ids)
         self.assertIn("agent-skill-eval", skill_ids)
-        self.assertIn("sentry-agent-skills", skill_ids)
+        self.assertIn("sentry-agent-plugin", skill_ids)
         self.assertIn("microsoft-skills", skill_ids)
         self.assertIn("aws-agent-toolkit", skill_ids)
         self.assertIn("playwright-mcp", mcp_ids)
@@ -212,6 +213,54 @@ class RecommendedIntegrationsTests(unittest.TestCase):
             any("database-level read-only" in note for note in dbhub["operational_notes"])
         )
 
+    def test_catalog_uses_specific_upstream_skills_and_current_sentry_sources(self) -> None:
+        catalog = self.load_catalog()
+        projects = {p["id"]: p for p in catalog["skill_projects"]}
+        servers = {p["id"]: p for p in catalog["mcp_servers"]}
+        self.assertNotIn("sentry-agent-skills", projects)
+        sentry = projects["sentry-agent-plugin"]
+        self.assertEqual("https://github.com/getsentry/agent-plugin", sentry["repository_url"])
+        self.assertEqual("MIT", sentry["license_id"])
+        for skill in sentry["recommended_skills"]:
+            self.assertEqual("Apache-2.0", skill["license_id"])
+            self.assertEqual("production-risk", skill["tier"])
+        self.assertIn("getsentry/toolkit/tree/main/packages/mcp-server", servers["sentry-mcp"]["source_url"])
+        for project in projects.values():
+            for skill in project["recommended_skills"]:
+                with self.subTest(skill=skill["id"]):
+                    path = skill["source_url"].removeprefix(project["repository_url"])
+                    if path == "/blob/main/SKILL.md":
+                        continue
+                    self.assertRegex(path, r"^/tree/[^/]+/.+/[^/]+$")
+                    self.assertNotEqual("skills", path.split("/")[-1])
+                    self.assertTrue(set(skill["impacts"]).issubset(project["impacts"]))
+        self.assertIn("cf-cli", {s["id"] for s in projects["cloudflare-skills"]["recommended_skills"]})
+        self.assertIn("external-read", servers["codegraph"]["impacts"])
+
+    def test_cli_reports_review_date_and_usable_browser_choices(self) -> None:
+        catalog = self.load_catalog()
+        result = json.loads(self.run_list("--tag", "browser", "--format", "json").stdout)
+        self.assertEqual(catalog["verified_on"], result["verified_on"])
+        self.assertEqual(catalog["catalog_version"], result["catalog_version"])
+        choices = {item["id"] for item in result["items"]}
+        self.assertTrue({"playwright-cli", "playwright-mcp", "chrome-devtools-mcp"} <= choices)
+        text = self.run_list("--tag", "browser").stdout
+        self.assertIn(catalog["verified_on"], text)
+        self.assertIn("--id playwright-cli", text)
+        self.assertIn("--skill playwright-cli", text)
+        self.assertIn("Nothing was installed or enabled.", text)
+
+    def test_filters_apply_to_the_same_skill_and_exclude_unrelated_siblings(self) -> None:
+        def selected(tag: str, tier: str) -> set[str]:
+            result = self.run_list("--type", "skill-project", "--tag", tag, "--tier", tier,
+                                   "--format", "json")
+            return {s["id"] for p in json.loads(result.stdout)["items"] for s in p["recommended_skills"]}
+
+        self.assertEqual(set(), selected("deployment", "scenario"))
+        self.assertIn("cf-cli", selected("deployment", "production-risk"))
+        self.assertEqual({"react-best-practices"}, selected("React", "scenario"))
+        self.assertEqual({"skill-creator"}, selected("skill-authoring", "scenario"))
+
     def test_list_script_filters_without_installing_or_enabling_anything(self) -> None:
         result = self.run_list(
             "--type", "skill-project", "--tier", "baseline", "--format", "json"
@@ -246,7 +295,8 @@ class RecommendedIntegrationsTests(unittest.TestCase):
         risky = self.run_list(
             "--type", "skill-project", "--tier", "production-risk"
         )
-        self.assertIn("scenario, production-risk", risky.stdout)
+        self.assertIn("production-risk", risky.stdout)
+        self.assertNotIn("Web Design Guidelines", risky.stdout)
 
         source_available = self.run_list("--tag", "sonarqube")
         self.assertIn("Sonar-Source-Available-1.0", source_available.stdout)
@@ -306,6 +356,11 @@ class RecommendedIntegrationsTests(unittest.TestCase):
                     self.assertIn(item["repository_url"], document)
                     self.assertIn(item["license_id"], document)
                     self.assertIn(item["license_url"], document)
+
+        for document in documents:
+            self.assertIn(catalog["verified_on"], document)
+            self.assertIn("check_catalog_sources.py", document)
+            self.assertNotIn("github.com/getsentry/sentry-mcp", document)
 
     def test_human_catalog_has_chinese_default_and_english_edition(self) -> None:
         document = CATALOG_DOC.read_text(encoding="utf-8")

@@ -2,14 +2,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import install_project_integration as installer
+
 INIT_SCRIPT = ROOT / "scripts" / "init_project_os.py"
 INSTALL_SCRIPT = ROOT / "scripts" / "install_project_integration.py"
 VALIDATE_SCRIPT = ROOT / "scripts" / "validate_project_os.py"
@@ -39,6 +44,96 @@ class ProjectIntegrationTests(unittest.TestCase):
             "--date",
             "2026-08-25",
         )
+
+    def test_root_skill_location_requires_an_explicit_repository_skill_file(self) -> None:
+        repo = "https://github.com/example/tool"
+        project = {"repository_url": repo}
+        for path, expected in (("blob/main/SKILL.md", ("main", ".")),
+                               ("tree/v1/skills/ordinary", ("v1", "skills/ordinary"))):
+            self.assertEqual(expected, installer.github_skill_location(project, {"source_url": f"{repo}/{path}"}))
+        for path in ("blob/main/README.md", "blob/main/sub/SKILL.md", "blob//SKILL.md"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                installer.github_skill_location(project, {"source_url": f"{repo}/{path}"})
+
+    def test_root_skill_installs_only_documents_from_local_or_cloned_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "project"
+            source = Path(tmp) / "source"
+            self.initialize(target)
+            project = installer.find_integration(installer.read_json(installer.DEFAULT_CATALOG), "agent-skill-eval")
+            skill = installer.find_skill(project, "skill-eval")
+            expected = {"SKILL.md", "LICENSE", "references/cli-reference.md", "references/sub/example.json"}
+            for name in expected | {".git/config", "README.md", "src/main.py", "pyproject.toml",
+                                    "references/.git/config", "references/run.py"}:
+                path = source / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(name, encoding="utf-8")
+
+            def fake_git(command, **kwargs):
+                if command[:2] == ["git", "clone"]:
+                    self.assertEqual("main", command[command.index("--branch") + 1])
+                    shutil.copytree(source, command[-1])
+                else:
+                    self.assertEqual(["rev-parse", "HEAD"], command[-2:])
+                return subprocess.CompletedProcess(command, 0, stdout="a" * 40)
+
+            for local in (True, False):
+                root, manifest, lock = installer.ensure_project(target)
+                with self.subTest(local=local), patch.object(subprocess, "run", side_effect=fake_git) as git:
+                    installer.install_skill(root, manifest, lock, project, skill,
+                                            source_dir=source if local else None, force=True)
+                    self.assertEqual(0 if local else 2, git.call_count)
+                    installed = target / ".agents/skills/skill-eval"
+                    self.assertEqual(expected, {p.relative_to(installed).as_posix()
+                                                for p in installed.rglob("*") if p.is_file()})
+                    self.assertFalse((installed / ".git").exists())
+                    self.assertEqual("local" if local else "a" * 40, lock["capabilities"][0]["revision"])
+
+    def test_invalid_root_skill_cannot_replace_existing_installation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "project"
+            source = Path(tmp) / "source"
+            (source / "references").mkdir(parents=True)
+            self.initialize(target)
+            args = ("--target", str(target), "--id", "agent-skill-eval", "--skill", "skill-eval",
+                    "--source-dir", str(source))
+            (source / "SKILL.md").write_bytes(b"first")
+            self.run_script(INSTALL_SCRIPT, *args)
+            lock = target / "docs/ai/capabilities.lock.json"
+            before = lock.read_bytes()
+            (source / "SKILL.md").unlink()
+            missing = self.run_script(INSTALL_SCRIPT, *args, "--force", check=False)
+            self.assertIn("does not contain SKILL.md", missing.stderr)
+            (source / "SKILL.md").write_bytes(b"second")
+            outside = Path(tmp) / "outside.md"
+            outside.write_bytes(b"outside")
+            try:
+                (source / "references/linked.md").hardlink_to(outside)
+            except OSError:
+                # Some sandboxed filesystems prohibit links even in temporary directories.
+                (source / "LICENSE").mkdir()
+            refused = self.run_script(INSTALL_SCRIPT, *args, "--force", check=False)
+            self.assertNotEqual(0, refused.returncode)
+            self.assertEqual(b"first", (target / ".agents/skills/skill-eval/SKILL.md").read_bytes())
+            self.assertEqual(before, lock.read_bytes())
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
+
+    def test_selected_skill_preserves_its_own_license_alongside_the_repository_license(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "project"
+            self.initialize(target)
+            source = Path(tmp) / "source"
+            source.mkdir()
+            (source / "SKILL.md").write_text("Example skill", encoding="utf-8")
+            self.run_script(INSTALL_SCRIPT, "--target", str(target), "--id", "sentry-agent-plugin",
+                            "--skill", "sentry-instrument", "--source-dir", str(source))
+            for file in ("capabilities.json", "capabilities.lock.json"):
+                entry = installer.read_json(target / "docs/ai" / file)["capabilities"][0]
+                self.assertEqual("MIT", entry["license_id"])
+                child = entry["selected_skills"][0]
+                self.assertEqual("Apache-2.0", child["license_id"])
+                self.assertTrue(child["license_url"].endswith("/skills/sentry-instrument/SKILL.md"))
+            self.run_script(VALIDATE_SCRIPT, "--target", str(target))
 
     def test_selected_skill_is_installed_and_locked_at_project_scope(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

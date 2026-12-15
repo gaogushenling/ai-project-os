@@ -27,54 +27,51 @@ def select_items(
     license_kind: str | None,
 ) -> list[dict[str, Any]]:
     items = [*catalog["skill_projects"], *catalog["mcp_servers"]]
-    if integration_type:
-        items = [item for item in items if item["type"] == integration_type]
-    if tier:
-        items = [
-            item
-            for item in items
-            if item["tier"] == tier
-            or any(
-                skill["tier"] == tier for skill in item.get("recommended_skills", [])
-            )
-        ]
-    if tag:
-        normalized_tag = tag.lower()
-        items = [
-            item
-            for item in items
-            if normalized_tag in item["tags"]
-            or any(
-                normalized_tag in skill["tags"]
-                for skill in item.get("recommended_skills", [])
-            )
-        ]
-    if license_kind:
-        items = [item for item in items if item["license_kind"] == license_kind]
-    return items
-
-
-def render_text(items: list[dict[str, Any]]) -> str:
-    if not items:
-        return "No verified recommendations match the filters.\n"
-
-    lines = ["Verified recommendations (review source before installation):"]
+    normalized_tag = tag.lower() if tag else None
+    selected = []
     for item in items:
-        tiers = {item["tier"]}
-        tiers.update(
-            skill["tier"] for skill in item.get("recommended_skills", [])
-        )
+        if integration_type and item["type"] != integration_type:
+            continue
+        if license_kind and item["license_kind"] != license_kind:
+            continue
+
+        # A project-wide tag applies to every skill only if no child defines it.
+        # When a child defines it, tier and tag must match that same child.
+        skills = item.get("recommended_skills", [])
+        candidates = skills or [item]
+        if normalized_tag:
+            tagged = [entry for entry in candidates if normalized_tag in entry["tags"]]
+            if tagged or normalized_tag not in item["tags"]:
+                candidates = tagged
+        if tier:
+            candidates = [entry for entry in candidates if entry["tier"] == tier]
+        if candidates:
+            selected.append({**item, "recommended_skills": candidates} if skills else item)
+    return selected
+
+
+def render_text(items: list[dict[str, Any]], verified_on: str) -> str:
+    lines = [f"Sources reviewed {verified_on}. Recheck before installation."]
+    if not items:
+        lines.append("No verified recommendations match the filters.")
+    for item in items:
+        skills = item.get("recommended_skills", [])
+        tiers = {entry["tier"] for entry in skills or [item]}
         tier_label = ", ".join(tier for tier in TIER_ORDER if tier in tiers)
+        recommendation = skills[0] if len(skills) == 1 else item
         lines.extend([
-            f"- {item['name']} [{item['type']} / {tier_label}]",
+            f"- {item['name']} [{item['type']} / {tier_label}] (--id {item['id']})",
+            f"  When: {recommendation['recommend_when'][0]}",
             f"  Repository: {item['repository_url']}",
             f"  License: {item['license_id']} [{item['license_kind']}] ({item['license_url']})",
         ])
-        if item["type"] == "skill-project":
-            names = ", ".join(
-                skill["name"] for skill in item["recommended_skills"]
-            )
-            lines.append(f"  Highlighted skills: {names}")
+        for skill in skills:
+            label = skill["tier"]
+            if "license_id" in skill:
+                label += f", {skill['license_id']}"
+            lines.append(f"  --skill {skill['id']}  {skill['name']} [{label}]")
+        for note in item.get("license_notes", []):
+            lines.append(f"  {note}")
     lines.append("Nothing was installed or enabled.")
     return "\n".join(lines) + "\n"
 
@@ -110,6 +107,8 @@ def main() -> int:
         print(
             json.dumps(
                 {
+                    "catalog_version": catalog["catalog_version"],
+                    "verified_on": catalog["verified_on"],
                     "policy": catalog["policy"],
                     "count": len(items),
                     "items": items,
@@ -119,7 +118,7 @@ def main() -> int:
             )
         )
     else:
-        print(render_text(items), end="")
+        print(render_text(items, catalog["verified_on"]), end="")
     return 0
 
 
