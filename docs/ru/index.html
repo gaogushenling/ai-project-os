@@ -65,13 +65,21 @@
   </div>
   <div class="band">
     <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; Быстрый старт</div><h2>Проверьте сами</h2><p>Нужны Git и Python 3.11+. После клонирования шесть сценариев запускаются локально во временном репозитории. Модель не вызывается, ваш проект не затрагивается.</p>
-        <div class="viz-links"><a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md">Инструкция по настройке <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="../ru/first-handoff/index.html">Первая передача <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></div>
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; Быстрый старт</div><h2>Проверьте сами</h2><p>Нужны Git и Python 3.11+. Если скачали ZIP, распакуйте его и выполните только последнюю строку из папки с scripts/aios.py. Пример использует временный репозиторий без модели и ключа.</p>
+        <div class="viz-links">
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">В Assets выберите ai-project-os-3.3.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md">Инструкция по настройке <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="../ru/first-handoff/index.html">Первая передача <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md">Есть проблема? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        </div></div>
       <div class="terminal">
-        <div class="bar"><span class="dots" aria-hidden="true">● ● ●</span><span>Terminal</span><button type="button" data-clip="commands" data-done="Скопировано" data-error="Скопируйте текст">Копировать</button></div>
+        <div class="bar">
+          <button type="button" data-clip="commands" data-done="Скопировано" data-error="Скопируйте текст">Копировать Git</button>
+          <button type="button" data-clip="zip-command" data-done="Скопировано" data-error="Скопируйте текст">Копировать ZIP</button>
+        </div>
         <pre><code id="commands">git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py benchmark</code></pre>
+<span id="zip-command">python scripts/aios.py benchmark</span></code></pre>
         <div class="output"><span>Ошибки · история → сверка файлов</span><strong>3 → 0</strong></div>
       </div>
     </section>
@@ -91,7 +99,7 @@ python scripts/aios.py benchmark</code></pre>
     <section class="shell two" id="adopt">
       <div><h2>Попробуйте на своей задаче</h2><p>Дайте помощнику доступ к набору инструментов и проекту. Вставьте запрос, проверьте план до записи и попробуйте задачу в новой сессии.</p>
         <a class="link" href="../ru/first-handoff/index.html">Первая передача <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">Поделиться опытом <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md">Поделиться опытом <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
       <div class="request"><button type="button" data-clip="request" data-done="Скопировано" data-error="Скопируйте текст">Скопировать запрос</button><p id="request">Подключи AI Project OS к этому проекту. Сначала изучи правила проекта и границы репозиториев Git без записи файлов. Если ни я, ни проект не задали язык записей, сначала спроси меня «На каком языке вести журнал, память проекта и заметки для передачи задач? Китайский (по умолчанию), английский, японский или русский?» Дождись ответа перед записью. Покажи план, сохрани действующие правила и выполни только разрешённые действия. В конце запусти диагностику и проверь одну реальную задачу.</p></div>
     </section>
   </div>

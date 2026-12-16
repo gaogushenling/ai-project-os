@@ -14,7 +14,9 @@ import re
 import stat
 from pathlib import Path
 
-VERSION = "3.2.0"
+VERSION = "3.3.0"
+# Only change this when shipping new managed templates and an upgrade baseline.
+TEMPLATE_VERSION = "3.2.0"
 
 REQUIRED_FILES = (
     "AGENTS.md",

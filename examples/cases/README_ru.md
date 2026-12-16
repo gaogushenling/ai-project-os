@@ -26,7 +26,7 @@
 python scripts/aios.py doctor --target ../product/child --check-parents
 ```
 
-Используйте версию с параметром `--check-parents`. В теге v3.2.0 его ещё нет. В примере у дочернего репозитория нет собственного слоя, поэтому ожидаются статус `partial` и код выхода 1. Добавьте `--format json`, чтобы увидеть значение 1 в поле `ancestor_levels`. Оно указывает на файлы уровнем выше.
+Используйте v3.3.0 или более новую версию. В примере у дочернего репозитория нет собственного слоя, поэтому ожидаются статус `partial` и код выхода 1. Добавьте `--format json`, чтобы увидеть значение 1 в поле `ancestor_levels`. Оно указывает на файлы уровнем выше.
 
 [Диагностика и границы проекта](../../docs/adoption_ru.md)
 
@@ -84,6 +84,6 @@ python scripts/aios.py relay --target ../notes --task CART-7 --route verify
 
 ## Поделитесь опытом
 
-[Короткий отзыв](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [Руководство для участников](../../CONTRIBUTING_ru.md)
+[Короткий отзыв](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md) · [Руководство для участников](../../CONTRIBUTING_ru.md)
 
 Достаточно одного предложения о том, что помогло или помешало. После следующей сессии дополните тот же Issue. Отзывы публичны. Не включайте конфиденциальные сведения. Только с вашего явного согласия мы добавим сюда обезличенное резюме.

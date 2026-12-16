@@ -8,7 +8,7 @@ AI Project OS хранит правила проекта, команды про�
 
 ## Попробуйте передать задачу локально
 
-Три товара по 6 долларов стоят 18 долларов. После успешного теста кто-то заменил умножение сложением. Коммит тот же, а сумма в корзине уже 9 долларов.
+Три товара по 6 стоят 18. После теста заменили умножение сложением. Коммит тот же, но в корзине уже 9.
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
@@ -16,7 +16,9 @@ cd ai-project-os
 python scripts/aios.py benchmark
 ```
 
-Нужны Git и Python 3.11+. После клонирования пример работает локально во временном репозитории без модели и ключа API.
+Git и Python 3.11+. Пример работает автономно, без модели и ключа.
+
+[ai-project-os-3.3.0.zip][kit-zip] → Распакуйте архив и выполните `python scripts/aios.py benchmark` в распакованной папке.
 
 | Изменение | Повторный тест | Сверка файлов |
 | --- | --- | --- |
@@ -26,7 +28,7 @@ python scripts/aios.py benchmark
 
 **В шести сценариях доверие к старой записи привело к трём ошибкам. Сверка файлов выявила все три.** Здесь тест запускается каждый раз. При передаче сверяются только выбранные файлы. Учитывайте и окружение.
 
-Запустите `python scripts/aios.py demo`. Во [всех трёх примерах](./examples/README_ru.md) статус сменится с `partial` на `ready`, а новый процесс найдёт `DEMO-7`.
+Запустите `python scripts/aios.py demo`. Во [всех трёх примерах](./examples/README_ru.md) статус сменится с `partial` на `ready`, а новый процесс найдёт `DEMO-7`. [Не получилось?](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md)
 
 [Отчёт](./examples/reports/cart-ru.png) · [Пример лишней проверки на четырёх коммитах](./examples/history/README_ru.md)
 
@@ -94,14 +96,14 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 ## Ещё два эксперимента
 
-- **Нужно ли заново проверять всё после каждого коммита?** Выполните `python scripts/aios.py case-study`, чтобы воспроизвести историю репозитория. Из девяти решений сравнение коммитов привело к шести лишним проверкам, а сверка файлов — к одной. Два утверждения зависели от одного файла.
+- **Нужно ли заново проверять всё после каждого коммита?** Выполните `python scripts/aios.py case-study`, чтобы воспроизвести историю репозитория. Из девяти решений сравнение коммитов привело к шести лишним проверкам, а сверка файлов — к одной. Два утверждения зависели от одного файла. Нужен полный клон Git.
 - **Хотите поделиться отчётом?** Выполните `python scripts/aios.py benchmark --html cart.html --lang ru` и откройте новый файл в браузере. Если файл уже есть, выберите другое имя.
 
 [Диагностика](./docs/adoption_ru.md) · [Несколько репозиториев](./docs/workspace_ru.md) · [Обновление и откат](./docs/upgrade_ru.md) · [Навыки и серверы MCP](./references/recommended-integrations_ru.md)
 
 [План проверки](./docs/feedback_ru.md) · [Журнал проверок](./docs/checks_ru.md) · [Оценка эффекта](./docs/outcomes_ru.md) · [Разбор результатов](./docs/review_ru.md) · [История изменений](./CHANGELOG_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.2.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.3.0
 
 ## Для чего нужен проект
 
@@ -125,7 +127,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-Попробовали передать задачу? [Расскажите](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md), какие инструменты использовали и что упустила следующая сессия. Не публикуйте конфиденциальные данные.
+Попробовали передать задачу? [Расскажите](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md), какие инструменты использовали и что упустила следующая сессия. Не публикуйте конфиденциальные данные.
 
 [Участие в проекте и обратная связь](./CONTRIBUTING_ru.md)
 
@@ -146,3 +148,5 @@ python scripts/aios.py validate --target ../notes --strict
 ## Лицензия
 
 Apache-2.0
+
+[kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

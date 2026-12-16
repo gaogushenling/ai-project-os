@@ -2,7 +2,7 @@
 
 [中文](./CONTRIBUTING.md) | [English](./CONTRIBUTING_en.md) | [日本語](./CONTRIBUTING_ja.md) | **Русский**
 
-[Поделиться результатом](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [Примеры](./examples/cases/README_ru.md)
+[Поделиться результатом](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md) · [Примеры](./examples/cases/README_ru.md)
 
 Для первого вклада достаточно описать воспроизводимую проблему при подключении. Начните с [автономных примеров](./examples/README_ru.md). Повторите задачу в редакторе и отметьте, где впервые возникла ошибка при выборе инструкции, каталога или команды.
 

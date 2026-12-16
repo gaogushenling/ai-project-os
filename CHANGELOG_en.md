@@ -2,7 +2,11 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
-## Unreleased
+## 3.3.0
+
+Kit v3.3.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+
+A tested ZIP and four localized feedback forms are available, even if you got stuck before the example ran. [Stuck?](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
 Discovery and preview from an installed skill no longer create Python cache files in the project. Setup lists missing templates before writing anything.
 

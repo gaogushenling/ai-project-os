@@ -18,7 +18,9 @@ cd ai-project-os
 python scripts/aios.py benchmark
 ```
 
-Git と Python 3.11 以上があれば、クローン後は一時リポジトリでオフライン実行できます。モデルも API キーも不要です。
+Git と Python 3.11 以上が必要です。一時リポジトリでオフライン実行でき、モデルもキーも不要です。
+
+[ai-project-os-3.3.0.zip][kit-zip] を展開し、展開先のフォルダーで `python scripts/aios.py benchmark` を実行します。
 
 | 変更内容 | 再テスト結果 | 記録したファイルの照合 |
 | --- | --- | --- |
@@ -28,7 +30,7 @@ Git と Python 3.11 以上があれば、クローン後は一時リポジトリ
 
 **6 通りの状態で、前回の合格記録をそのまま使うと誤判定は 3 件、ファイルを照合すると 0 件でした。** この例では毎回テストを実行しています。実際の引き継ぎで照合するのは登録したファイルだけです。依存関係や実行環境の変化は別途確認してください。
 
-`python scripts/aios.py demo` で、[3 つの導入例](./examples/README_ja.md) が `partial` から `ready` に変わり、別のプロセスが `DEMO-7` を取得することを確認できます。
+`python scripts/aios.py demo` で、[3 つの導入例](./examples/README_ja.md) が `partial` から `ready` に変わり、別のプロセスが `DEMO-7` を取得することを確認できます。 [動かなかった場合の報告](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md)
 
 [不具合発生時のレポート](./examples/reports/cart-ja.png) · [このリポジトリの 4 つのコミットで過剰な再確認を再現](./examples/history/README_ja.md)
 
@@ -94,14 +96,14 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 ## さらに試す
 
-- **コミットが変わるたびに全項目の再確認が必要ですか？** `python scripts/aios.py case-study` で本リポジトリの履歴を再現できます。9 件の判定で、コミットだけを見ると不要な再確認が 6 件、ファイルを照合すると 1 件でした。2 項目が同じファイルに含まれていたためです。
+- **コミットが変わるたびに全項目の再確認が必要ですか？** `python scripts/aios.py case-study` で本リポジトリの履歴を再現できます。9 件の判定で、コミットだけを見ると不要な再確認が 6 件、ファイルを照合すると 1 件でした。2 項目が同じファイルに含まれていたためです。 Git の完全なクローンが必要です。
 - **レポートを共有したい場合** は `python scripts/aios.py benchmark --html cart.html --lang ja` を実行し、生成したファイルをブラウザーで開きます。保存先には未使用のファイル名を指定してください。
 
 [導入時の問題](./docs/adoption_ja.md) · [複数リポジトリ](./docs/workspace_ja.md) · [更新と切り戻し](./docs/upgrade_ja.md) · [スキルと MCP サーバー](./references/recommended-integrations_ja.md)
 
 [検証計画](./docs/feedback_ja.md) · [検証の記録](./docs/checks_ja.md) · [効果測定](./docs/outcomes_ja.md) · [振り返り](./docs/review_ja.md) · [変更履歴](./CHANGELOG_ja.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.2.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.3.0
 
 ## このプロジェクトの目的
 
@@ -125,7 +127,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) でお知らせください。非公開情報は含めないでください。
+実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md) でお知らせください。非公開情報は含めないでください。
 
 [貢献とフィードバック](./CONTRIBUTING_ja.md)
 
@@ -146,3 +148,5 @@ python scripts/aios.py validate --target ../notes --strict
 ## ライセンス
 
 Apache-2.0
+
+[kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

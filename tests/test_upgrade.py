@@ -49,6 +49,16 @@ class UpgradeTests(unittest.TestCase):
         self.assertNotIn("Traceback", p.stderr)
         return p.stdout + p.stderr
 
+    def test_kit_release_preserves_customized_320_layer_without_backup(self):
+        for name, data in self.current.items():
+            self.assertIn(b"<!-- AI Project OS 3.2.0 -->", data)
+            (self.root / name).write_bytes(data + b"\nLocal agreement.\n")
+        before = self.files()
+        for mode in ("--dry-run", "--apply"):
+            self.assertIn("no protocol changes", self.cli(mode))
+            self.assertEqual(before, self.files())
+            self.assertFalse(self.history.exists())
+
     def test_dry_run_apply_repeat_and_exact_rollback(self):
         routes = self.root / "docs/ai/routes.json"
         data = json.loads(routes.read_bytes())
@@ -263,13 +273,13 @@ class UpgradeTests(unittest.TestCase):
         for name in (ENTRY, MEMORY):
             (self.root / name).write_bytes(customize(self.baseline("0.3.0", name)))
         before = self.files()
-        self.assertIn(f"0.3.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertIn(f"0.3.0 -> {upgrade.TEMPLATE_VERSION}", self.cli("--dry-run"))
         self.assertEqual(before, self.files())
         self.cli("--apply")
         backup, = self.history.glob("*.json")
         record = json.loads(backup.read_bytes())
         self.assertEqual("0.3.0", record["base"])
-        self.assertEqual(upgrade.VERSION, record["version"])
+        self.assertEqual(upgrade.TEMPLATE_VERSION, record["version"])
         self.assertEqual({**before, **{k: customize(v) for k, v in self.current.items()}}, self.files())
         self.cli("--apply")
         self.assertEqual([backup], list(self.history.glob("*.json")))
@@ -281,7 +291,7 @@ class UpgradeTests(unittest.TestCase):
             data = self.baseline("1.0.0", name) + b"\nLocal acceptance rules\n"
             (self.root / name).write_bytes(data)
         before = self.files()
-        self.assertIn(f"1.0.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertIn(f"1.0.0 -> {upgrade.TEMPLATE_VERSION}", self.cli("--dry-run"))
         self.assertEqual(before, self.files())
         self.cli("--apply")
         self.assertEqual({**before, **{k: v + b"\nLocal acceptance rules\n" for k, v in self.current.items()}},
@@ -304,7 +314,7 @@ class UpgradeTests(unittest.TestCase):
             (self.root / name).write_bytes(customized(self.baseline("1.3.0", name)))
         before = self.files()
         preview = self.cli("--dry-run", "--diff")
-        self.assertIn(f"1.3.0 -> {upgrade.VERSION}", preview)
+        self.assertIn(f"1.3.0 -> {upgrade.TEMPLATE_VERSION}", preview)
         self.assertNotIn("must not be parsed", preview)
         self.assertEqual(before, self.files())
         self.assertFalse(self.history.exists())
@@ -335,7 +345,7 @@ class UpgradeTests(unittest.TestCase):
         first = self.history / (hashlib.sha256(raw).hexdigest() + ".json")
         first.write_bytes(raw)
         before = self.files()
-        self.assertIn(f"1.4.0 -> {upgrade.VERSION}", self.cli("--dry-run"))
+        self.assertIn(f"1.4.0 -> {upgrade.TEMPLATE_VERSION}", self.cli("--dry-run"))
         self.assertEqual(before, self.files())
         self.cli("--apply")
         self.assertEqual({**before, **{k: v + appended for k, v in self.current.items()}}, self.files())
@@ -365,7 +375,7 @@ class UpgradeTests(unittest.TestCase):
         log.write_bytes("# 作業記録\r\n\r\n履歴を保持\r\n".encode("utf-8"))
         before = self.files()
         preview = self.cli("--dry-run", "--diff")
-        self.assertIn(f"3.1.0 -> {upgrade.VERSION}", preview)
+        self.assertIn(f"3.1.0 -> {upgrade.TEMPLATE_VERSION}", preview)
         self.assertEqual(before, self.files())
         self.assertFalse(self.history.exists())
         self.cli("--apply")
@@ -544,7 +554,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertIn(r"# Local \x1b[31m", diff)
         self.assertNotIn("\x1b", diff)
         self.assertIn("-<!-- AI Project OS 0.3.0 -->", diff)
-        self.assertIn(f"+<!-- AI Project OS {upgrade.VERSION} -->", diff)
+        self.assertIn(f"+<!-- AI Project OS {upgrade.TEMPLATE_VERSION} -->", diff)
         self.cli("--apply", "--diff", success=False)
         self.assertEqual(before, self.files())
         self.assertFalse(self.history.exists())
@@ -572,7 +582,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_current_template_cannot_mask_conflicting_markers(self):
         # A complete copy of the incoming text must not bypass version validation.
-        for version in ("9.9.9", upgrade.VERSION):
+        for version in ("9.9.9", upgrade.TEMPLATE_VERSION):
             with self.subTest(version=version):
                 self.entry.write_bytes(self.current[ENTRY] + f"\n<!-- AI Project OS {version} -->\n".encode())
                 before = self.files()

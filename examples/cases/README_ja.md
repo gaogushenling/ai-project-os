@@ -26,7 +26,7 @@ Windows で毎回 10 個の新規プロセスを起動し、2 回とも同じ結
 python scripts/aios.py doctor --target ../product/child --check-parents
 ```
 
-`--check-parents` が使える版を使用してください。v3.2.0 タグにはこのオプションはありません。この例の子には専用の設定がないため、`partial` と終了コード 1 が想定されます。`--format json` を付けると、1 階層上の設定を示す `ancestor_levels` の値が 1 になります。
+v3.3.0 以降を使用してください。この例の子には専用の設定がないため、`partial` と終了コード 1 が想定されます。`--format json` を付けると、1 階層上の設定を示す `ancestor_levels` の値が 1 になります。
 
 [診断と適用範囲](../../docs/adoption_ja.md)
 
@@ -84,6 +84,6 @@ python scripts/aios.py relay --target ../notes --task CART-7 --route verify
 
 ## 使ってみた感想を共有する
 
-[簡単なフィードバック](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [貢献ガイド](../../CONTRIBUTING_ja.md)
+[簡単なフィードバック](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md) · [貢献ガイド](../../CONTRIBUTING_ja.md)
 
 役立った点や困った点を一言お寄せください。次回は同じ Issue に追記できます。Issue は公開されるので、非公開情報は含めないでください。匿名の要約を事例集に掲載するのは、明示的な同意がある場合だけです。

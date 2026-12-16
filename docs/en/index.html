@@ -65,13 +65,21 @@
   </div>
   <div class="band">
     <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; Quick start</div><h2>Reproduce a stale pass</h2><p>With Git and Python 3.11+, the benchmark runs offline after cloning. It tests six states in a temporary repo without touching your project or calling a model.</p>
-        <div class="viz-links"><a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></div>
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; Quick start</div><h2>Reproduce a stale pass</h2><p>Requires Git and Python 3.11+. Using the ZIP? Extract it, open the folder containing scripts/aios.py and run the last line only. The demo uses a temporary repository and needs no model or key.</p>
+        <div class="viz-links">
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Choose ai-project-os-3.3.0.zip in Assets <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Having trouble? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        </div></div>
       <div class="terminal">
-        <div class="bar"><span class="dots" aria-hidden="true">● ● ●</span><span>Terminal</span><button type="button" data-clip="commands" data-done="Copied" data-error="Copy selection">Copy commands</button></div>
+        <div class="bar">
+          <button type="button" data-clip="commands" data-done="Copied" data-error="Copy selection">Copy Git</button>
+          <button type="button" data-clip="zip-command" data-done="Copied" data-error="Copy selection">Copy ZIP</button>
+        </div>
         <pre><code id="commands">git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py benchmark</code></pre>
+<span id="zip-command">python scripts/aios.py benchmark</span></code></pre>
         <div class="output"><span>False passes · history → file checks</span><strong>3 → 0</strong></div>
       </div>
     </section>
@@ -91,7 +99,7 @@ python scripts/aios.py benchmark</code></pre>
     <section class="shell two" id="adopt">
       <div><h2>Try a real handoff</h2><p>Give your assistant access to this kit and your project. Paste the request, review the preview and verify one real task in a new session.</p>
         <a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
       <div class="request"><button type="button" data-clip="request" data-done="Copied" data-error="Copy selection">Copy setup prompt</button><p id="request">Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.</p></div>
     </section>
   </div>

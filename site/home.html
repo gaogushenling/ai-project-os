@@ -28,12 +28,20 @@
   <div class="band">
     <section class="shell two" id="try">
       <div><div class="eyebrow">01 &nbsp;/&nbsp; $start</div><h2>$trytitle</h2><p>$trynote</p>
-        <div class="viz-links"><a class="link" href="$blob/docs/getting-started$suffix.md">$guide $arrow</a><a class="link" href="$walklink">$intro $arrow</a></div></div>
+        <div class="viz-links">
+          <a class="link" href="$repo/releases/latest">$ziplink $out</a>
+          <a class="link" href="$blob/docs/getting-started$suffix.md">$guide $arrow</a>
+          <a class="link" href="$walklink">$intro $arrow</a>
+          <a class="link" href="$repo/issues/new?template=field-report$suffix.md">$stuck $out</a>
+        </div></div>
       <div class="terminal">
-        <div class="bar"><span class="dots" aria-hidden="true">● ● ●</span><span>Terminal</span><button type="button" data-clip="commands" data-done="$copied" data-error="$copyError">$copy</button></div>
+        <div class="bar">
+          <button type="button" data-clip="commands" data-done="$copied" data-error="$copyError">$copyGit</button>
+          <button type="button" data-clip="zip-command" data-done="$copied" data-error="$copyError">$copyZip</button>
+        </div>
         <pre><code id="commands">git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py benchmark</code></pre>
+<span id="zip-command">python scripts/aios.py benchmark</span></code></pre>
         <div class="output"><span>$falsepass</span><strong>3 → 0</strong></div>
       </div>
     </section>
@@ -53,7 +61,7 @@ python scripts/aios.py benchmark</code></pre>
     <section class="shell two" id="adopt">
       <div><h2>$adopttitle</h2><p>$adoptnote</p>
         <a class="link" href="$walklink">$intro $arrow</a>
-        <a class="link" href="$repo/issues/new?template=field-report.md">$feedback $arrow</a></div>
+        <a class="link" href="$repo/issues/new?template=field-report$suffix.md">$feedback $arrow</a></div>
       <div class="request"><button type="button" data-clip="request" data-done="$copied" data-error="$copyError">$copyPrompt</button><p id="request">$prompt</p></div>
     </section>
   </div>

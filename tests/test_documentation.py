@@ -84,6 +84,30 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn("--include-production-risk", read("references/recommended-integrations"))
                 self.assertIn("benchmark --pairs", read("examples/README"))
 
+    def test_start_and_feedback_work_in_the_selected_language(self):
+        for suffix, lang in zip(LANGUAGES, ("zh", "en", "ja", "ru")):
+            with self.subTest(language=lang):
+                name = f"field-report{suffix}.md"
+                template = (ROOT / ".github/ISSUE_TEMPLATE" / name).read_text(encoding="utf-8")
+                self.assertIn("ZIP", template)
+                self.assertEqual(template.count("- [ ]"), 5)
+                self.assertNotIn("- [x]", template.lower())
+                link = "https://github.com/gaogushenling/ai-project-os/issues/new?template=" + name
+                for family in ("README", "CONTRIBUTING", "examples/cases/README"):
+                    self.assertIn(link, (ROOT / f"{family}{suffix}.md").read_text(encoding="utf-8"))
+                start = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8").split("## ")[1]
+                self.assertIn("ai-project-os-3.3.0.zip", start)
+                self.assertIn("`python scripts/aios.py benchmark`", start)
+                self.assertIn(link, start)
+                base = ROOT / "docs" / (lang if suffix else "")
+                home = (base / "index.html").read_text(encoding="utf-8")
+                self.assertIn('data-clip="zip-command"', home)
+                self.assertIn('data-clip="commands"', home)
+                self.assertIn('<span id="zip-command">python scripts/aios.py benchmark</span>', home)
+                self.assertIn("ai-project-os-3.3.0.zip", home)
+                for page in (base / "index.html", base / "first-handoff/index.html"):
+                    self.assertIn(link, page.read_text(encoding="utf-8"))
+
     def test_self_check_includes_four_languages(self):
         result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/self_check.py")],
                                 capture_output=True, text=True)

@@ -1,23 +1,21 @@
 ---
-name: 试用反馈 / Field report / 利用報告 / Отзыв
-about: 一句话即可。One sentence is enough. 日本語・Русский OK.
+name: 中文 · 试用反馈
+about: 没跑通也欢迎反馈。写一句话即可。
 ---
 
-<!--
-公开 Issue。请勿发布私有代码、对话、日志、路径、凭据或身份信息。再次使用后，请回复原 Issue。
-Public issue. Omit private code, chats, logs, paths, credentials and identifying details. Add follow-ups to your original issue.
--->
+<!-- 这是公开 Issue。请勿粘贴私有代码、聊天、日志、路径、凭据或个人信息。再次使用后可在原 Issue 里补充。 -->
 
-### 试到哪一步？ / How far did you get?
+### 试到哪一步了？请选择最符合的一项。
 
-- [ ] 跑过示例 / Tried an example
-- [ ] 已接入自己的项目 / Set up my project
-- [ ] 在后续会话再次使用 / Used it again in a later session
+- [ ] 还没跑通示例
+- [ ] 已跑通示例
+- [ ] 已接入自己的项目
+- [ ] 在后续会话中再次使用
 
-### 哪一步有帮助，或卡在哪里？ / What helped or got in the way?
+### 哪里有帮助，或卡在哪一步？
 
-<!-- 中文、English、日本語、Русский -->
+<!-- 可选。使用的客户端、工具包版本、获取方式（ZIP、git clone 或 Skill）。版本可用 python scripts/aios.py --version 查看。 -->
 
-### 案例收录授权（可选，默认不同意） / Optional permission (off by default)
+### 案例授权（可选，默认不同意）
 
-- [ ] 同意维护者将本次反馈的匿名摘要收入公开案例库。 / I allow the maintainers to include an anonymous summary of this report in the public case library.
+- [ ] 同意维护者将这次反馈的匿名摘要收入公开案例库。

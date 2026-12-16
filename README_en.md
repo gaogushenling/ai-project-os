@@ -16,7 +16,9 @@ cd ai-project-os
 python scripts/aios.py benchmark
 ```
 
-Git and Python 3.11+ are enough. Once cloned, the example runs offline in a temporary repo without a model or an API key.
+Git and Python 3.11+. Runs offline in a temporary repo, no model or key.
+
+[ai-project-os-3.3.0.zip][kit-zip] → Extract, then run `python scripts/aios.py benchmark` in the extracted folder.
 
 | Change | Actual rerun | Recorded inputs |
 | --- | --- | --- |
@@ -26,7 +28,7 @@ Git and Python 3.11+ are enough. Once cloned, the example runs offline in a temp
 
 **Across six fixed states, trusting the old pass gave three false passes. Comparing files caught all three.** The example reruns tests. Handoffs compare selected files only. Dependencies or the environment may change.
 
-Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md) go from `partial` to `ready` and retrieve `DEMO-7` in a fresh process.
+Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md) go from `partial` to `ready` and retrieve `DEMO-7` in a fresh process. [Stuck?](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
 [See the report](./examples/reports/cart-en.png) · [Reproduce a false alarm from four commits](./examples/history/README_en.md)
 
@@ -94,14 +96,14 @@ If the file is unchanged, expect `pending`. Open your project in a new session a
 
 ## Two more experiments
 
-- **Does every new commit need a full recheck?** Run `python scripts/aios.py case-study` to replay this repo’s history. In nine decisions, checking the commit alone triggered six unnecessary rechecks. File comparison triggered one because two claims shared one file.
+- **Does every new commit need a full recheck?** Run `python scripts/aios.py case-study` to replay this repo’s history. In nine decisions, checking the commit alone triggered six unnecessary rechecks. File comparison triggered one because two claims shared one file. Requires a full Git clone.
 - **Want a report to share?** Run `python scripts/aios.py benchmark --html cart.html --lang en` and open the new file in your browser. Choose a fresh filename if it exists.
 
 [Troubleshooting](./docs/adoption_en.md) · [Multiple repos](./docs/workspace_en.md) · [Upgrade and rollback](./docs/upgrade_en.md) · [Skills and MCP servers](./references/recommended-integrations_en.md)
 
 [Plan verification](./docs/feedback_en.md) · [Record checks](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Review results](./docs/review_en.md) · [Changelog](./CHANGELOG_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.2.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.3.0
 
 ## Motivation and purpose
 
@@ -125,7 +127,7 @@ The validator compares installed skills and managed configuration against the ma
 
 </details>
 
-Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) which tools you used and what the next session missed. Omit private details.
+Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) which tools you used and what the next session missed. Omit private details.
 
 [Contributing and feedback](./CONTRIBUTING_en.md)
 
@@ -146,3 +148,5 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 ## License
 
 Apache-2.0
+
+[kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

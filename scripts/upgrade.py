@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import VERSION, saved_language  # noqa: E402
+from _common import TEMPLATE_VERSION, VERSION, saved_language  # noqa: E402
 from bridge import CODEX_BLOCK, has_managed_block  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
@@ -151,7 +151,7 @@ def marker(text: str) -> str | None:
     if not lines:
         return None
     match = re.fullmatch(r"<!-- AI Project OS (\S+) -->", lines[0].strip())
-    if len(lines) != 1 or not match or match[1] not in (*PREVIOUS, VERSION):
+    if len(lines) != 1 or not match or match[1] not in (*PREVIOUS, TEMPLATE_VERSION):
         raise ValueError("unsupported or conflicting version markers")
     return match[1]
 
@@ -172,7 +172,7 @@ def plan(root: Path, from_version: str | None, native: bool = False,
         normalized = local.removeprefix("\ufeff").replace("\r\n", "\n")
         try:
             version = marker(normalized)
-            if version == VERSION:
+            if version == TEMPLATE_VERSION:
                 continue
             # A project-native entry connected by bridge is owned by the project.
             # Updating the managed skill must not rewrite its pointer or its rules.
@@ -185,7 +185,7 @@ def plan(root: Path, from_version: str | None, native: bool = False,
                                  "For two project-owned entries preview --native --dry-run --diff.")
             incoming = (ROOT / "assets/project-os" / name).read_text(encoding="utf-8")
             merged = merge(base, local, incoming)
-            if marker(merged.removeprefix("\ufeff").replace("\r\n", "\n")) != VERSION:
+            if marker(merged.removeprefix("\ufeff").replace("\r\n", "\n")) != TEMPLATE_VERSION:
                 raise ValueError("unexpected merged version")
             after = merged.encode("utf-8")
         except ValueError as error:
@@ -224,13 +224,13 @@ def origins(changes: dict[str, tuple[bytes, bytes]]) -> str:
         return "native"
     versions = {marker(old.decode("utf-8-sig").replace("\r\n", "\n")) or BASE
                 for old, _ in changes.values()}
-    return " + ".join(sorted(versions)) or VERSION
+    return " + ".join(sorted(versions)) or TEMPLATE_VERSION
 
 
 def save(root: Path, changes: dict[str, tuple[bytes, bytes]]) -> str:
     record = {
         "base": origins(changes),
-        "version": VERSION,
+        "version": TEMPLATE_VERSION,
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "files": {name: {"original": old.decode("utf-8"), "after_sha256": digest(new)}
                   for name, (old, new) in changes.items()},
@@ -333,7 +333,7 @@ def run(target: Path, *, apply: bool = False, rollback: str | None = None,
     elif origins(changes) == "native":
         action = f"add native links (kit {VERSION})"
     else:
-        action = f"upgrade {origins(changes)} -> {VERSION}"
+        action = f"upgrade {origins(changes)} -> {TEMPLATE_VERSION}"
     print(("DRY RUN " if preview else "") + action)
     for name in PROTOCOLS:
         print("change" if name in changes else "preserve", name)

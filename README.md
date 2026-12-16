@@ -18,7 +18,9 @@ cd ai-project-os
 python scripts/aios.py benchmark
 ```
 
-只需 Git 和 Python 3.11+。克隆后可离线运行，示例使用临时仓库，无需模型或 API 密钥。
+需要 Git 和 Python 3.11+。示例在临时仓库离线运行，无需模型或密钥。
+
+[下载 ai-project-os-3.3.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行 `python scripts/aios.py benchmark`。
 
 | 改了什么 | 实际重跑 | 核对上次登记的文件 |
 | --- | --- | --- |
@@ -28,7 +30,7 @@ python scripts/aios.py benchmark
 
 **6 种固定状态里，只看历史会误用 3 次通过记录，核对文件后误用 0 次。** 示例每次都重跑测试。实际交接只比对登记过的文件，漏记的依赖或环境变化仍可能让测试失败。
 
-想看单仓、多仓和已有规则的项目如何交接？运行 `python scripts/aios.py demo`。三个示例都应显示 `partial → ready`，并由新进程找回 `DEMO-7`。[查看三个示例](./examples/README.md)
+想看单仓、多仓和已有规则的项目如何交接？运行 `python scripts/aios.py demo`。三个示例都应显示 `partial → ready`，并由新进程找回 `DEMO-7`。[查看三个示例](./examples/README.md) [没跑通？反馈卡点](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)
 
 [看故障时的报告](./examples/reports/cart-zh.png) · [用本仓库的 4 次提交复现一次误报](./examples/history/README.md)
 
@@ -94,14 +96,14 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 ## 再试两个实际问题
 
-- **换一个提交就要全部重测吗？** 运行 `python scripts/aios.py case-study` 回放本仓库的历史。9 次判断中，按提交号会额外复验 6 次，按文件会多验 1 次。两个结论共用一个文件时，只改其中一项也会触发两项复验。
+- **换一个提交就要全部重测吗？** 运行 `python scripts/aios.py case-study` 回放本仓库的历史。9 次判断中，按提交号会额外复验 6 次，按文件会多验 1 次。两个结论共用一个文件时，只改其中一项也会触发两项复验。 需要完整 Git 克隆。
 - **希望保留一份可分享的报告？** 运行 `python scripts/aios.py benchmark --html cart.html`，用浏览器打开新生成的中文报告。文件名已存在时请换个名字。
 
 [排查接入问题](./docs/adoption.md) · [管理多仓](./docs/workspace.md) · [升级与回退](./docs/upgrade.md) · [选择 Skill 和 MCP Server](./references/recommended-integrations.md)
 
 [规划验收](./docs/feedback.md) · [记录检查结果](./docs/checks.md) · [衡量实际效果](./docs/outcomes.md) · [复盘](./docs/review.md) · [更新说明](./CHANGELOG.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.2.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.3.0
 
 ## 初衷与目标
 
@@ -146,3 +148,5 @@ python scripts/aios.py validate --target ../notes --strict
 ## 许可证
 
 Apache-2.0
+
+[kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

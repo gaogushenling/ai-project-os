@@ -17,8 +17,9 @@ class HistoryTests(unittest.TestCase):
     def test_missing_history_explains_recovery_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with self.assertRaisesRegex(ValueError, "full clone"):
+            with self.assertRaisesRegex(ValueError, "full clone") as missing:
                 study.snapshot(root, study.REVISIONS[0])
+            self.assertIn("python scripts/aios.py benchmark", str(missing.exception))
             self.assertEqual([], list(root.iterdir()))
             study.git(root, "init", "-q")
             with self.assertRaisesRegex(ValueError, "fetch --unshallow"):

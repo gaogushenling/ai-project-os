@@ -2,7 +2,7 @@
 
 [中文](./CONTRIBUTING.md) | **English** | [日本語](./CONTRIBUTING_ja.md) | [Русский](./CONTRIBUTING_ru.md)
 
-[Share a handoff](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [Case studies](./examples/cases/README_en.md)
+[Share a handoff](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) · [Case studies](./examples/cases/README_en.md)
 
 A reproducible adoption problem is a useful first contribution. Start with [the offline examples](./examples/README_en.md). Try the same task from your editor and note the first instruction, directory or command that was wrong.
 

@@ -26,7 +26,7 @@ Windows 实测，两轮各 10 个新进程。分别在两级 `AGENTS.md`、Copil
 python scripts/aios.py doctor --target ../product/child --check-parents
 ```
 
-这条命令需要包含 `--check-parents` 的新版工具包，v3.2.0 标签尚无此选项。示例子仓没有自己的协作层，预期显示 `partial` 并退出 1。加 `--format json` 可看到 `ancestor_levels` 为 1，表示在上一级发现标记。
+请使用 v3.3.0 或更新版本。示例子仓没有自己的协作层，预期显示 `partial` 并退出 1。加 `--format json` 可看到 `ancestor_levels` 为 1，表示在上一级发现标记。
 
 [诊断和适用范围](../../docs/adoption.md)
 

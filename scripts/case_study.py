@@ -29,7 +29,8 @@ HISTORY_HELP = (
     "The pinned public Git objects are unavailable. Use a full clone of "
     "https://github.com/gaogushenling/ai-project-os.git. For a shallow clone, "
     "check the origin URL before running git fetch --unshallow origin. "
-    "The replay never fetches history."
+    "The replay never fetches history. For a ZIP download, try the offline cart "
+    "example with python scripts/aios.py benchmark instead."
 )
 
 

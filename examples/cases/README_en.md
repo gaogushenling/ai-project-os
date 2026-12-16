@@ -26,7 +26,7 @@ If the parent workspace owns the layer, open it there and verify the actual test
 python scripts/aios.py doctor --target ../product/child --check-parents
 ```
 
-Use a checkout that includes `--check-parents`. The v3.2.0 tag predates this option. The sample child has no layer of its own, so expect `partial` and exit code 1. Add `--format json` to see `ancestor_levels` set to 1 for the markers one directory up.
+Use v3.3.0 or later. The sample child has no layer of its own, so expect `partial` and exit code 1. Add `--format json` to see `ancestor_levels` set to 1 for the markers one directory up.
 
 [Scope and diagnostics](../../docs/adoption_en.md)
 
@@ -84,6 +84,6 @@ python scripts/aios.py relay --target ../notes --task CART-7 --route verify
 
 ## Share an experience
 
-[Send a short report](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [Contributing](../../CONTRIBUTING_en.md)
+[Send a short report](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) · [Contributing](../../CONTRIBUTING_en.md)
 
 One sentence about what helped or got in your way is enough. Follow up on the same issue after another session. Issues are public. Omit private details. Maintainers will include an anonymous summary here only with your explicit permission.

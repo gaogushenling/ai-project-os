@@ -2,7 +2,11 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
-## 尚未发布
+## 3.3.0
+
+工具包 v3.3.0 沿用 3.2.0 协作模板和 Relay v1。已有 3.2.0 模板的项目只需更新工具包，保留现有项目文件，无需执行初始化或升级。
+
+提供经过解压验证的 ZIP 和中英日俄四语反馈入口，未跑通示例也可反馈。 [没跑通？反馈卡点](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)
 
 从项目内运行探测和预演时，CLI 不再生成 Python 缓存。缺少初始化模板时会在写入前列出缺失文件。
 
