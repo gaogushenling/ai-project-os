@@ -1,6 +1,6 @@
 # AI collaboration
 
-<!-- AI Project OS 2.3.0 -->
+<!-- AI Project OS 3.0.0 -->
 
 Use `insights` for outcome reviews. Separate live observations, replays and demos. Require independent recovery verdicts, leave gaps unknown and keep raw sessions private. Reviews grant no approvals.
 
@@ -43,7 +43,7 @@ Current user instructions, executable code, tests, and project-native rules over
 - Check UI, API, backend, data, transactions, idempotency, concurrency, indexes, performance, permissions, audit, and observability only when relevant to the outcome or a material risk.
 - Classify adjacent issues as a blocker, required risk, or later improvement. Implement only blockers and required risks; record later improvements without expanding the task.
 - Communicate the conclusion first, in plain language, with only the detail the reader needs to decide, implement, or verify.
-- Check applicable local preconditions before execution. Run only approved checks. Keep failures, retries and actual first verdicts distinct.
+- Use `plan` on changed files and `preflight` before approved checks. Keep first verdicts and retries distinct. On handoff, use `feedback` to verify current inputs and results. Records grant no authority.
 - Run the project-native checks recorded in `docs/ai/project.json` before claiming verification.
 - Ask before production changes, destructive data operations, credential handling, or other actions marked for confirmation.
 - Record a failure or correction only when it changes future decisions.

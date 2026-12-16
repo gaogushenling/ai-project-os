@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.0.0
+
+2.4 assigns effort by risk. 2.5 proposes boundary, UI, contract and rollback checks. 2.6 rechecks handoffs and repository revisions. 3.0 binds actual results to the latest inputs and produces offline reports in four languages. [Plan checks and resume in a fresh session](./docs/feedback_en.md)
+
 ## 2.3.0
 
 2.1 checks preconditions. 2.2 records command outcomes and missing acceptance fields. 2.3 distinguishes retries, recurrence and sustained recovery. [Check conditions and preserve first attempts](./docs/checks_en.md)

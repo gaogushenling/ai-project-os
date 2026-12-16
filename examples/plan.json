@@ -1,0 +1,13 @@
+{
+  "task": "T-7",
+  "paths": [
+    "ui/Cart.vue",
+    "api/cart.py"
+  ],
+  "action": "fix",
+  "risks": [
+    "boundary"
+  ],
+  "repositories": 2,
+  "independent": true
+}

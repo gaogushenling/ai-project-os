@@ -8,7 +8,7 @@
 
 [Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md) · [Protocol v1](./docs/protocol_en.md) · [Public project case study](./examples/history/README_en.md)
 
-[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v2.3.0
+[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v3.0.0
 
 ## Try a handoff offline
 
@@ -46,6 +46,8 @@ The report defaults to Chinese. Add `--lang en` for English, `--lang ja` for Jap
 Run `python scripts/aios.py demo --packet` to generate a machine-readable handoff in a temporary project. Use `relay` to see the last check, rationale, failed attempts, next action and current gates together.
 
 [Check conditions and preserve first attempts](./docs/checks_en.md) · Try the offline example, then record the result of an approved check.
+
+[Plan checks and resume in a fresh session](./docs/feedback_en.md) · Prioritize missing checks using the latest run and the actual inputs.
 
 ## Review two periods of evidence
 

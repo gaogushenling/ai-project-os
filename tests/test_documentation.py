@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -52,10 +52,14 @@ class DocumentationTests(unittest.TestCase):
         def commands(path):
             lang = path.stem.rsplit("_", 1)[-1] if "_" in path.stem else "zh"
             text = path.read_text(encoding="utf-8")
+            for line in text.splitlines():
+                if line.startswith("python scripts/aios.py feedback --demo") and "--html" in line:
+                    self.assertTrue(line.endswith("--lang " + lang), path)
             # The report command must select the edition's own language.
             for line in text.splitlines():
                 if line.startswith("python scripts/aios.py insights --demo") and "--html" in line:
                     self.assertTrue(line.endswith("--lang " + lang), path)
+            text = text.replace("--html feedback.html --lang " + lang, "--html feedback.html --lang LANG")
             return [re.split(r"\s+--task\s+", line.strip().replace("--html outcomes.html --lang " + lang,
                                                                      "--html outcomes.html --lang LANG"))[0]
                     for line in text.splitlines()

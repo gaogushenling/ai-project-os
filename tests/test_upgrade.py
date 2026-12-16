@@ -232,6 +232,10 @@ class UpgradeTests(unittest.TestCase):
                 "93776ec7bd4a9aa28a5c5ae9801c8adfdb03acd3e64168f4ce63511f75f02868",
                 "e2ea75c041b1297365a864398039803707363e9cc8059bf51a34e57c22076c54",
             ),
+            "2.3.0": (  # de19534
+                "190a3478499c9f1e01f49544efbe00152785d4e2c4514103bbbac334ad8bea17",
+                "a601044a704118156ab22a7315e439b8f1d9ca92883b6663bee1862d8f3a0fb9",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():

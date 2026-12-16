@@ -13,6 +13,8 @@ else:
 
 
 COMMANDS = {
+    "plan": ("plan", "Select change-specific acceptance checks and review effort"),
+    "feedback": ("feedback", "Reconcile a fresh handoff with actual checks and recommend the next action"),
     "preflight": ("preflight", "Check execution conditions and distinguish a retry from a regression"),
     "capture": ("capture", "Preview or run an explicit check and preserve its original outcome"),
     "demo": ("demo", "Try three disposable Git projects"),
