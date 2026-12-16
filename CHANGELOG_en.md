@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.0.1
+
+See each run separately from reusable evidence. Feedback probes only the repositories on the ownership paths of handoff inputs. Full workspace checks remain available. [Verification report](./docs/feedback_en.md)
+
 ## 3.0.0
 
 2.4 assigns effort by risk. 2.5 proposes boundary, UI, contract and rollback checks. 2.6 rechecks handoffs and repository revisions. 3.0 binds actual results to the latest inputs and produces offline reports in four languages. [Plan checks and resume in a fresh session](./docs/feedback_en.md)

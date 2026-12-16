@@ -87,6 +87,13 @@ class FeedbackEdgeTests(unittest.TestCase):
         dirty = self.summary("--strict", code=1)
         self.assertTrue(dirty["dirty"])
         self.assertNotEqual(before["bind"], dirty["bind"])
+        self.capture("native", dirty["bind"], 0)
+        self.capture("extra", dirty["bind"], 0)
+        self.capture("accept", dirty["bind"], 0, "--formal")
+        check = self.summary("--strict", code=1)
+        self.assertEqual(("review", "pending", 1), (check["status"], check["formal"], check["extra"]["pending"]))
+        row = check["checks"][0]
+        self.assertEqual(("pending", "passed"), (row["state"], row["observed_result"]))
         self.git("-C", child, "add", "other.txt")
         self.git("-C", child, "commit", "-qm", "next")
         after = self.summary("--strict", code=1)

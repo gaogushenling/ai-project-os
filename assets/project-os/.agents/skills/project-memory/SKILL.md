@@ -5,7 +5,7 @@ description: Load the minimum verified project or workspace facts, routes, capab
 
 # Project Memory
 
-<!-- AI Project OS 3.0.0 -->
+<!-- AI Project OS 3.0.1 -->
 
 Use `insights` for outcome reviews. Separate live observations, replays and demos. Require independent recovery verdicts, leave gaps unknown and keep raw sessions private. Reviews grant no approvals.
 

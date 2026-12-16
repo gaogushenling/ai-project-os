@@ -25,7 +25,7 @@ from bridge import CODEX_BLOCK, has_managed_block  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
 BASE = "be6078b"
-PREVIOUS = ("0.2.0", "0.3.0", "1.0.0", "1.3.0", "1.4.0", "2.0.0", "2.3.0")
+PREVIOUS = ("0.2.0", "0.3.0", "1.0.0", "1.3.0", "1.4.0", "2.0.0", "2.3.0", "3.0.0")
 PROTOCOLS = ("AGENTS.md", ".agents/skills/project-memory/SKILL.md")
 HISTORY = ".agents/local/upgrades"
 

@@ -80,6 +80,31 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual("refresh_handoff", self.summary()["next_step"])
         self.assertNotEqual(binding, self.summary()["bind"])
 
+    def test_dirty_success_is_visible_but_not_reusable_and_failure_still_blocks(self):
+        (self.root / "unrelated.txt").write_bytes(b"local change")
+        first = self.summary()
+        self.assertEqual((1, 1), (first["input_count"], first["matched_inputs"]))
+        self.assertIsNone(first["checks"][0]["observed_result"])
+        binding = first["bind"]
+        self.capture("native", binding, 0)
+        current = self.summary("--strict", code=1)
+        row = current["checks"][0]
+        self.assertEqual(("review", "pending", "passed"),
+                         (current["status"], row["state"], row["observed_result"]))
+        self.capture("native", binding, 1)
+        failed = self.summary("--strict", code=1)
+        self.assertEqual(("stop", "failed"), (failed["status"], failed["checks"][0]["state"]))
+        self.capture("native", binding, 0)
+        self.capture("other", binding, 1)
+        extra = self.summary("--strict", code=1)
+        self.assertEqual(("stop", 1, 0), (extra["status"], extra["extra"]["failed"], extra["recovered"]))
+        self.doc.write_bytes(b"changed")
+        changed = self.summary("--strict", code=1)
+        self.assertEqual((1, 0), (changed["input_count"], changed["matched_inputs"]))
+        self.assertIsNone(changed["checks"][0]["observed_result"])
+        self.doc.unlink()
+        self.assertEqual(0, self.summary()["matched_inputs"])
+
     def test_latest_formal_failure_outweighs_passing_partial_checks(self):
         binding = self.summary()["bind"]
         self.capture("accept", binding, 1, "--formal")

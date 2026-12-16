@@ -22,3 +22,5 @@ python scripts/aios.py feedback --target . --task CART-7 --route verify --action
 3. 用相同参数再跑 `feedback`，必要时加 `--strict`。状态非 `verified` 返回 1，输入损坏或正在写入时返回 2。加 `--html` 并指定新的本地文件名可离线查看。
 
 如果有执行前条件，使用 `--preflight-stdin --scope store linux test < examples/preflight.json`，从本机独立指定预期范围并以当天 UTC 日期和真实事实替换示例。未提供时显示未提供。过期或缺少独立范围时要求复核。报告只覆盖交接选定的输入和本机留存记录。工作树有未提交改动时先核查归属。`verified` 表示指定记录与本次检查相符，不保证测试充分，也不批准发布。
+
+交接输入的匹配数只统计文件摘要相同的项。`observed_result` 显示当前绑定下最近一次执行的结果。工作区有改动时，即使命令通过，`state` 仍为 `pending`，请核查改动归属。当前检查失败会阻断交付，包括计划外检查。绑定过期后隐藏旧结果。需要全面核对所有已声明仓库时，仍可使用 `workspace`。

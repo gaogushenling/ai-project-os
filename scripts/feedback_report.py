@@ -17,7 +17,10 @@ LABELS = {
     "verified": ("复验通过", "Recheck passed", "再検証に合格", "Проверка пройдена"),
     "next": ("下一步", "Next step", "次の対応", "Следующий шаг"),
     "formal": ("正式裁决", "Formal verdict", "正式な判定", "Решение о приёмке"),
-    "completed": ("计划内分项通过数", "Planned checks passed", "計画内の合格項目", "Пройдено по плану"),
+    "completed": ("可沿用的通过记录", "Reusable passes", "再利用可能な合格記録", "Зачтённые проверки"),
+    "matched": ("交接输入相符", "Handoff inputs matched", "引き継ぎ入力の一致数", "Совпало входных данных"),
+    "observed_pass": ("本次通过 · 待复核", "Passed · review needed", "今回合格 · 要確認", "Успех · нужна сверка"),
+    "observed_fail": ("本次失败 · 待复核", "Failed · review needed", "今回失敗 · 要確認", "Сбой · нужна сверка"),
     "extra": ("计划外检查仍需处理", "Additional checks need attention", "計画外の確認事項が残っています", "Внеплановые проверки требуют внимания"),
     "scope": ("任务范围", "Scope", "タスク範囲", "Область проверки"),
     "simple": ("简单", "Simple", "簡易", "Простая"),
@@ -159,7 +162,7 @@ h1{font-size:19pt;margin:3px 0}
 h2,.next,.stats b{font-size:11pt}
 span,small,dt,p,footer,code,.stats{font-size:9pt}
 .tag{padding:1px 5px}
-.item{grid-template-columns:1.7fr 1.1fr .9fr 1.4fr;gap:8px}
+.item{grid-template-columns:1.5fr 1.4fr .9fr 1.3fr;gap:8px}
 .summary p{padding-top:5px;margin-top:5px}
 .summary b{font-size:17pt}
 footer{break-inside:avoid}
@@ -185,6 +188,17 @@ def extra_notice(report, text):
         return ""
     severity = "failed" if totals["failed"] else "pending"
     return f'<p class="extra {severity}"><strong>{text["extra"]}</strong>{summary}</p>'
+
+
+def input_match(report, text):
+    if "input_count" not in report and "matched_inputs" not in report:
+        return ""
+    total = count(report.get("input_count"))
+    matched = count(report.get("matched_inputs"))
+    if matched > total:
+        raise ValueError("Invalid matched input count")
+    value = f"{matched} / {total}" if total else text["not_provided"]
+    return f'<p>{text["matched"]} · <strong>{value}</strong></p>'
 
 
 def render(report: dict, lang: str = "zh") -> str:
@@ -237,11 +251,22 @@ def render(report: dict, lang: str = "zh") -> str:
         if key in seen:
             raise ValueError("Duplicate check")
         seen.add(key)
+        observed = row.get("observed_result")
+        if observed not in (None, "pending", "passed", "failed"):
+            raise ValueError("Unknown observed result")
+        if state == "passed" and observed not in (None, "passed"):
+            raise ValueError("Conflicting check results")
         passed += state == "passed"
+        # A successful run on an unreviewed tree is a useful observation, not a reusable pass.
+        label, severity = text[state], state
+        if state == "pending" and observed == "passed":
+            label = text["observed_pass"]
+        elif state == "pending" and observed == "failed":
+            label, severity = text["observed_fail"], "failed"
         elapsed = row.get("duration_ms")
         duration = text["unknown"] if elapsed is None else f'{count(elapsed)} {text["ms"]}'
-        entries.append((order.index(state), f"""<li class="item"><b>{CHECKS[key][index]}</b>
-<span class="tag {state}">{text[state]}</span>
+        entries.append((order.index(severity), f"""<li class="item"><b>{CHECKS[key][index]}</b>
+<span class="tag {severity}">{label}</span>
 <div><small>{text["attempts"]}</small>{count(row.get("attempts"))}</div>
 <div><small>{text["duration"]}</small>{duration}</div></li>"""))
     total = len(entries)
@@ -263,7 +288,7 @@ def render(report: dict, lang: str = "zh") -> str:
 <h1>{text[status]}</h1>{extra_notice(report, text)}<small>{text["next"]}</small>
 <p class="next">{ACTIONS[report["next_step"]][index]}</p></div>
 <div class="summary"><span>{text["completed"]}</span>{ratio}
-<p>{text["formal"]} · <strong>{verdict}</strong></p></div></header>
+{input_match(report, text)}<p>{text["formal"]} · <strong>{verdict}</strong></p></div></header>
 <dl>{facts_html}</dl>
 <section><div class="heading"><h2>{text["ledger"]}</h2><div class="stats">{stats}</div></div>
 <ul>{listing}</ul></section>

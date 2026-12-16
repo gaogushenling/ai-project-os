@@ -8,7 +8,7 @@
 
 [Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md) · [Protocol v1](./docs/protocol_en.md) · [Public project case study](./examples/history/README_en.md)
 
-[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v3.0.0
+[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v3.0.1
 
 ## Try a handoff offline
 

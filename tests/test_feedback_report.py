@@ -124,6 +124,32 @@ class FeedbackReportTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 page.render({**report, "extra": bad})
 
+    def test_observed_results_and_input_match_stay_separate_from_reuse_and_workspace(self):
+        report = fixture()
+        report.update(input_count=20, matched_inputs=20, dirty=True, status="review", next_step="review_workspace")
+        report["checks"] = [
+            dict(id="ui", observed_result="passed", state="pending", attempts=1, duration_ms=20),
+            dict(id="native", observed_result="failed", state="pending", attempts=1, duration_ms=40),
+            dict(id="contract", observed_result=None, state="missing", attempts=0, duration_ms=None),
+        ]
+        for i, lang in enumerate(page.LANGUAGES):
+            html = page.render(report, lang)
+            for label in ("observed_pass", "observed_fail", "matched", "dirty"):
+                self.assertIn(page.LABELS[label][i], html)
+            self.assertIn("20 / 20", html)
+            self.assertIn("0 / 3", html)
+            self.assertIn('max="3" value="0"', html)
+            self.assertIn("19 / 20", page.render({**report, "matched_inputs": 19, "relay": "changed"}, lang))
+            self.assertNotIn(page.LABELS["matched"][i], page.render(fixture(), lang))
+            self.assertNotIn("0 / 0", page.render({**report, "input_count": 0, "matched_inputs": 0}, lang))
+        for bad in ({"input_count": 1}, {"matched_inputs": 2}, {"input_count": 1, "matched_inputs": 2},
+                    {"input_count": True, "matched_inputs": 0}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                page.render({**fixture(), **bad})
+        for result in ("<private-text>", "failed", "pending"):
+            with self.subTest(result=result), self.assertRaises(ValueError):
+                page.render({**report, "checks": [{**report["checks"][0], "state": "passed", "observed_result": result}]})
+
     def test_reject_unrecognized_fields_used_in_markup_and_ignore_free_text(self):
         record = fixture()
         payload = '<script src="private-input"></script>'

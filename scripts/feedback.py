@@ -19,7 +19,17 @@ else:
     import workspace
 
 
-def check_history(check_id: str, records: list[dict], bind: str, head: str) -> dict:
+def usable_state(row: dict, head: str, review_tree: bool) -> str:
+    """A failed check blocks even in a modified tree. A pass there is an observation only."""
+    if row["end_head"] != head:
+        return "pending"
+    if row["result"] == "passed" and (review_tree or row["dirty"] or row["end_dirty"]):
+        return "pending"
+    return row["result"]
+
+
+def check_history(check_id: str, records: list[dict], bind: str, head: str,
+                  *, review_tree: bool = False) -> dict:
     """The newest attempt wins even if stale. Never pick an older green result."""
     latest = None
     attempts = recovered = regressions = retries = 0
@@ -32,9 +42,7 @@ def check_history(check_id: str, records: list[dict], bind: str, head: str) -> d
             previous = None
             continue
         attempts += 1
-        state = row["result"]
-        if row["dirty"] or row["end_dirty"] or row["end_head"] != head:
-            state = "pending"
+        state = usable_state(row, head, review_tree)
         recovered += int(previous == "failed" and state == "passed")
         regressions += int(previous == "passed" and state == "failed")
         retries += int(previous == state == "failed")
@@ -42,6 +50,7 @@ def check_history(check_id: str, records: list[dict], bind: str, head: str) -> d
     result = previous or ("stale" if latest else "missing")
     return {"id": check_id, "state": result, "attempts": attempts,
             "recovered": recovered, "regressions": regressions, "retries": retries,
+            "observed_result": latest["result"] if previous else None,
             "duration_ms": latest["duration_ms"] if previous else None,
             "evidence": latest["evidence"] if previous else None}
 
@@ -84,13 +93,16 @@ def review(root: Path, task: str, routes: list[str], *, action="change", risks=N
     if len(relay.canonical(packet)) >= relay.MAX_PACKET - 2:
         raise ValueError("Oversized packet")
     env = capture.state(root)
-    inputs = (packet["report"] or {}).get("files", {})
+    handoff = packet["report"] or {}
+    inputs = handoff.get("files", {})
+    matched = set(inputs).difference(handoff.get("changed_files", ()), handoff.get("unavailable_files", ()))
     # A handoff can be absent. Report this explicitly without fabricating an empty plan.
     # Resolve ownership separately from file hashes. An ignored nested repository
     # can move without changing the parent's Git status or the chosen file.
     owners, workspace_open = {}, False
     if inputs and packet["status"] == "current":
-        selected = workspace.inspect_workspace(root, files=list(inputs))
+        selected = workspace.inspect_workspace(root, files=list(inputs), selected_only=True)
+        workspace_open |= selected["status"] != "ok"
         for entry in selected["files"]:
             repo = entry["repository"]
             if not repo or not entry["declared"] or entry["sha256"] != inputs[entry["path"]]:
@@ -117,11 +129,13 @@ def review(root: Path, task: str, routes: list[str], *, action="change", risks=N
             condition_state = "review"
     # Preserve the actual routing order and all selected inputs. Changes to context,
     # decisions, cited evidence, rules, assumptions or HEAD need new evidence.
+    review_tree = env["dirty"] or workspace_open
     bind = plan.digest(["ai-project-os/feedback/v1", env["head"], proposal["plan_sha256"],
-                        packet, owners, workspace_open, conditions, condition_state])
+                        packet, owners, review_tree, conditions, condition_state])
     key = observations.task_key(task)
     rows = [r for r in journal(root) if observations.task_key(r["task"]) == key]
-    checks = [dict(check_history(check["id"], rows, bind, env["head"]), expect=check["expect"])
+    checks = [dict(check_history(check["id"], rows, bind, env["head"], review_tree=review_tree),
+                   expect=check["expect"])
               for check in proposal["checks"]]
     # Unplanned diagnostics cannot substitute for named checks or conceal
     # failure. Count unresolved ones without exposing local names.
@@ -131,20 +145,21 @@ def review(root: Path, task: str, routes: list[str], *, action="change", risks=N
         if row["check"] in known or row["formal"]:
             continue
         if row["bind"] == bind and row["head"] == env["head"]:
-            extra[row["check"]] = "pending" if row["dirty"] or row["end_dirty"] else row["result"]
+            extra[row["check"]] = usable_state(row, env["head"], review_tree)
         elif row["check"] in extra:
             extra[row["check"]] = "pending"
     # A separate formal failure/pending verdict must not disappear behind passing partial checks.
     formal = next((r for r in reversed(rows) if r["formal"]), None)
-    verdict = formal["result"] if formal else None
+    verdict = usable_state(formal, env["head"], review_tree) if formal else None
     if formal and (formal["bind"] != bind or formal["head"] != env["head"]):
         verdict = "stale"
     report = {
         "schema_version": 1, "demo": False, "bind": bind, "level": proposal["level"],
+        "input_count": len(inputs), "matched_inputs": len(matched),
         "relay": packet["status"], "gates": len(packet["gates"]), "preflight": condition_state,
         "requires_confirmation": packet["requires_confirmation"] or proposal["requires_confirmation"],
         "repositories": len(owners), "extra": {k: list(extra.values()).count(k) for k in ("failed", "pending")},
-        "authorized": False, "dirty": env["dirty"] or workspace_open, "risks": proposal["risks"],
+        "authorized": False, "dirty": review_tree, "risks": proposal["risks"],
         "resources": proposal["resources"], "checks": checks, "formal": verdict,
         "recovered": sum(item["recovered"] for item in checks),
         "regressions": sum(item["regressions"] for item in checks),
@@ -178,6 +193,7 @@ def example():
     checks = [dict(check_history(c["id"], history, binding, head), expect=c["expect"])
               for c in scenario["checks"]]
     result = {"schema_version": 1, "demo": True, "bind": binding, "level": scenario["level"],
+              "input_count": 1, "matched_inputs": 1,
               "preflight": "ready", "relay": "current", "gates": 4, "dirty": False, "checks": checks,
               "resources": scenario["resources"], "risks": scenario["risks"], "formal": None,
               "recovered": sum(c["recovered"] for c in checks),

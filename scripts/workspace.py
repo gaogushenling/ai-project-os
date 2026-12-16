@@ -68,7 +68,8 @@ def probe(path: Path, git_dirs: set[Path]) -> tuple[str | None, str | None]:
     return value.strip().decode("ascii"), None
 
 
-def inspect_workspace(target: Path, files=(), routes=()) -> dict:
+def inspect_workspace(target: Path, files=(), routes=(), *, selected_only: bool = False) -> dict:
+    """Inspect the full inventory by default, or just the ownership chain for selected inputs."""
     result = {"status": "ok", "repositories": [], "files": [], "issues": []}
 
     def issue(code: str, path: str | None = None) -> None:
@@ -94,18 +95,28 @@ def inspect_workspace(target: Path, files=(), routes=()) -> dict:
 
     # Walk only the ancestors of the requested files and declared roots. A broken
     # nested checkout is a boundary, even if Git could otherwise find a parent.
-    repositories = dict.fromkeys([Path("."), *declared])
     inputs = {}
+    selected = {Path(".")}
     for name in requested:
         safe_name = None
         try:
             safe_name = portable_path(name)
+            if selected_only:
+                # Preserve even a missing or invalid declared ancestor. A failed
+                # file lookup must never make a child appear owned by its parent.
+                selected.update(Path(safe_name).parents)
+                selected.add(Path(safe_name))
             path = relay.routed_file(root, safe_name)
             relative = path.relative_to(root)
             inputs[relative] = relative.as_posix()
         except (OSError, ValueError, RuntimeError):
             issue("invalid-file", safe_name)
 
+    if selected_only:
+        # All declarations were syntax checked above. Only skip filesystem and
+        # Git probes of unrelated roots. Continue discovering undeclared parents.
+        declared = [path for path in declared if path in selected]
+    repositories = dict.fromkeys([Path("."), *declared])
     for item in [*declared, *inputs]:
         for directory in reversed(item.parents):
             if not regular(root / directory, directory=True):

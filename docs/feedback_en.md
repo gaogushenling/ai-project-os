@@ -22,3 +22,5 @@ python scripts/aios.py feedback --target . --task CART-7 --route verify --action
 3. Rerun `feedback` with identical inputs. With `--strict`, open items exit 1, invalid or busy inputs exit 2. Add `--html` and an unused local filename to read the report offline.
 
 For preconditions use `--preflight-stdin --scope store linux test < examples/preflight.json` with an independently chosen scope and real facts dated today in UTC. Absent conditions are labeled. Stale evidence or missing scope needs review. Only selected handoff inputs and local records are covered. Inspect any uncommitted changes. `verified` confirms the specified records match, without certifying test adequacy or authorizing release.
+
+The input count shows how many file digests still match the handoff. `observed_result` shows the latest run for the current binding. With local changes, a passing command keeps `state` at `pending` until you review the changes. Failures block delivery, including failures outside the plan. A stale binding hides the old result. Use `workspace` to inspect every declared repository.

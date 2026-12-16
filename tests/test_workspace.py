@@ -91,6 +91,56 @@ class WorkspaceTests(unittest.TestCase):
             "declared": True, "sha256": hashlib.sha256(raw).hexdigest(),
         }, files["api/inner/source.py"])
 
+    def test_selected_probes_follow_only_ancestors_and_deduplicate_shared_directories(self):
+        self.repository("service")
+        inner = self.repository("service/child")
+        self.repository("service-other")
+        self.declare(".", "service", "service/child", "service-other", *(f"absent{i}" for i in range(12)))
+        files = ["service/child/one.md", "service/child/two.md"]
+        for name in files:
+            (self.root / name).write_bytes(b"item")
+        with patch.object(workspace, "git", wraps=workspace.git) as run:
+            report = workspace.inspect_workspace(self.root, files=files, selected_only=True)
+        self.assertEqual("ok", report["status"])
+        self.assertEqual([".", "service", "service/child"], [r["path"] for r in report["repositories"]])
+        self.assertEqual([inner, inner], [f["head"] for f in report["files"]])
+        self.assertEqual(10, run.call_count)  # three probes per root, one directory ownership check
+        self.assertFalse(any("service-other" in call.args[0].parts for call in run.call_args_list))
+        with patch.object(workspace, "git", wraps=workspace.git) as run:
+            report = workspace.inspect_workspace(self.root, files=["AGENTS.md"], selected_only=True)
+        self.assertEqual(4, run.call_count)
+        self.assertEqual(self.parent_head, report["files"][0]["head"])
+        full = workspace.inspect_workspace(self.root)
+        self.assertEqual("blocked", full["status"])
+        self.assertEqual(16, len(full["repositories"]))
+
+    def test_selected_unregistered_parent_is_blocked_even_with_declared_grandchild(self):
+        self.repository("outer")
+        self.repository("outer/inner")
+        self.declare(".", "outer/inner", "unrelated")
+        (self.root / "outer/inner/data.md").write_bytes(b"item")
+        report = workspace.inspect_workspace(self.root, files=["outer/inner/data.md"], selected_only=True)
+        self.assertEqual("blocked", report["status"])
+        self.assertEqual([{"code": "undeclared-repository", "path": "outer"}], report["issues"])
+
+    def test_selected_rejects_bare_missing_and_malformed_owners(self):
+        self.declare(".", "missing", "bad", "ordinary", "unused")
+        self.git(self.root, "init", "-q", "--bare", "bare")
+        for name in ("bare", "bad", "ordinary"):
+            (self.root / name).mkdir(exist_ok=True)
+            (self.root / name / "data.txt").write_bytes(b"private-marker")
+        (self.root / "bad/.git").write_text("invalid", encoding="utf8")
+        requested = [f"{name}/data.txt" for name in ("missing", "bare", "bad", "ordinary")]
+        report = workspace.inspect_workspace(self.root, files=requested, selected_only=True)
+        self.assertEqual("blocked", report["status"])
+        issues = {i["path"]: i["code"] for i in report["issues"]}
+        self.assertEqual("missing-repository", issues["missing"])
+        self.assertEqual("missing-repository", issues["ordinary"])
+        self.assertEqual("invalid-repository", issues["bad"])
+        self.assertEqual("unconfirmed-owner", issues["bare/data.txt"])
+        self.assertNotIn("unused", issues)
+        self.assertTrue(all(f["head"] is None and f["repository"] is None for f in report["files"]))
+
     def test_undeclared_nested_repository_never_inherits_parent_head(self):
         nested = self.repository("nested")
         (self.root / "nested/item.md").write_bytes(b"private-marker")
@@ -150,6 +200,8 @@ class WorkspaceTests(unittest.TestCase):
             self.declare(*paths)
             with patch.object(workspace, "git", side_effect=AssertionError("Untrusted Git command")):
                 self.assertEqual("blocked", workspace.inspect_workspace(self.root)["status"])
+                selected = workspace.inspect_workspace(self.root, files=["AGENTS.md"], selected_only=True)
+                self.assertEqual("invalid-project", selected["issues"][0]["code"])
 
     def test_redirected_directory_cannot_supply_inputs_or_declared_roots(self):
         external = self.root.parent / "outside"
@@ -163,6 +215,8 @@ class WorkspaceTests(unittest.TestCase):
             folder.symlink_to(external, target_is_directory=True)
         self.declare(".", "alias")
         report = self.cli("--file", "alias/data.md", blocked=True)
+        selected = workspace.inspect_workspace(self.root, files=["alias/data.md"], selected_only=True)
+        self.assertEqual(report, selected)
         self.assertFalse(report["files"])
         self.assertEqual({"missing-repository", "invalid-file"}, {item["code"] for item in report["issues"]})
 

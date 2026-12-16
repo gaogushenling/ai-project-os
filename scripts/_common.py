@@ -13,7 +13,7 @@ import re
 import stat
 from pathlib import Path
 
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 
 REQUIRED_ROUTE_GATES = {
     "develop": {
