@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REQUIRED_FILES, report_language  # noqa: E402
+from _common import REQUIRED_FILES, layer_hint, report_language  # noqa: E402
 from bridge import codex_connected  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
@@ -105,6 +105,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=Path("."))
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--check-parents", action="store_true",
+                        help="Check parent directories for layer markers without opening their files")
     parser.add_argument("--deep", action="store_true", help="Check relay routes, local memory, tools and context")
     parser.add_argument("--task", help="Check the latest handoff for this exact task ID")
     parser.add_argument("--budget", type=int, help="Estimated context tokens per reading batch")
@@ -117,17 +119,26 @@ def main() -> int:
         parser.error("--task requires a nonempty task ID")
     root = args.target.resolve()
     report = inspect_project(root)
+    levels, hint = layer_hint(root, args.check_parents)
+    if hint:
+        # With no local layer, a bridge or route repair would be premature.
+        report["actions"] = [hint]
+        if levels:
+            report["ancestor_levels"] = levels
+        else:
+            report["parent_check"] = "unconfirmed" if args.check_parents else "not_requested"
     if args.deep or args.task or args.budget or args.html:
         from _report import attention, insights, relay_contract, relay_details, render
         relay = relay_contract(root)
         report["checks"]["relay"] = relay
         if relay["status"] != "passed":
             report["status"] = "partial"
-            missing = relay_details(relay)
-            advice = ("Restore required gates in docs/ai/routes.json. " + missing + "." if missing else
-                      "Check docs/ai/routes.json for invalid gates, linked or private paths and inputs over 32 MiB.")
-            report["actions"].append(advice + " Compare with assets/project-os/docs/ai/routes.json, "
-                                     "keep local rules and rerun doctor --deep.")
+            if not hint:
+                missing = relay_details(relay)
+                advice = ("Restore required gates in docs/ai/routes.json. " + missing + "." if missing else
+                          "Check docs/ai/routes.json for invalid gates, linked or private paths and inputs over 32 MiB.")
+                report["actions"].append(advice + " Compare with assets/project-os/docs/ai/routes.json, "
+                                         "keep local rules and rerun doctor --deep.")
         extra = insights(root, args.task, args.budget or 4096)
         report["insights"] = extra
         report["review"] = attention(extra)

@@ -49,7 +49,7 @@
   "story0": "Across nine decisions on four commits, commit checks caused six extra reviews. File checks caused one because two claims shared a file.",
   "story1": "Two copies, five steps. Restoring the file leaves a failure on record. Retest, record the pass and send a new packet.",
   "story2": "Codex CLI read an explicit packet from Codex desktop, flagged cart.py and recommended a rerun. The desktop ran the tests.",
-  "caseguide": "See the steps and limits",
+  "caseguide": "More cases · What do Codex and Copilot see in a nested repo?",
   "adopttitle": "Try a real handoff",
   "adoptnote": "Give your assistant access to this kit and your project. Paste the request, review the preview and verify one real task in a new session.",
   "feedback": "Share your experience",

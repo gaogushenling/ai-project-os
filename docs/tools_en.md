@@ -13,6 +13,17 @@ Keep project facts in one place. Open the collaboration root in your editor. Che
 | [Cursor project rules](https://cursor.com/docs/context/rules) | `cursor` | `.cursor/rules/ai-project-os.mdc` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | `copilot` | `.github/copilot-instructions.md` |
 
+## [What do Codex and Copilot see in a nested repo?](../examples/cases/README_en.md#client-discovery)
+
+Starting in a separate child repository? Check whether the client sees the parent rules. These commands keep the target fixed and also look for markers above it.
+
+```sh
+python scripts/aios.py detect --target ../product/child --check-parents
+python scripts/aios.py doctor --target ../product/child --check-parents
+```
+
+[Scope and diagnostics](./adoption_en.md)
+
 ## Connect an existing project
 
 Initialize the layer first. When an existing `AGENTS.md` has no link to the project-memory skill, preview the appended lines from the kit root. Here `../notes` is the example project path.

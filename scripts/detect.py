@@ -13,6 +13,11 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
+if __package__:
+    from ._common import layer_hint
+else:
+    from _common import layer_hint
+
 
 SKIP = {"node_modules", "vendor", "venv", "target", "build", "out", "dist", "__pycache__", "coverage"}
 LOCKS = {"package-lock.json": "npm", "npm-shrinkwrap.json": "npm", "pnpm-lock.yaml": "pnpm",
@@ -288,11 +293,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=Path("."))
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--check-parents", action="store_true",
+                        help="Check parent directories for layer markers without opening their files")
     parser.add_argument("--apply", action="store_true", help="Fill empty root command placeholders only")
     args = parser.parse_args()
     try:
         root = args.target.resolve()
         report = detect(root)
+        levels, hint = layer_hint(root, args.check_parents)
+        if levels:
+            report["ancestor_levels"] = levels
+        if hint:
+            report["unknown"].insert(0, hint)
         if args.apply:
             apply(root, report)
     except (OSError, ValueError, TypeError, RuntimeError):

@@ -13,6 +13,17 @@
 | [Cursor 项目规则](https://cursor.com/docs/context/rules) | `cursor` | `.cursor/rules/ai-project-os.mdc` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | `copilot` | `.github/copilot-instructions.md` |
 
+## [Codex 和 Copilot 在子仓里能读到什么？](../examples/cases/README.md#client-discovery)
+
+如果从独立子仓启动，先确认客户端能否看到父级规则。下面两条命令只检查指定目标，并额外查找上级协作文件的标记。
+
+```sh
+python scripts/aios.py detect --target ../product/child --check-parents
+python scripts/aios.py doctor --target ../product/child --check-parents
+```
+
+[诊断和适用范围](./adoption.md)
+
 ## 接入存量项目
 
 先初始化协作层。如果已有 `AGENTS.md` 没有引用项目记忆，在工具包根目录先预览将要追加的文字。示例项目位于 `../notes`。

@@ -30,7 +30,7 @@ Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md)
 
 [See the report](./examples/reports/cart-en.png) · [Reproduce a false alarm from four commits](./examples/history/README_en.md)
 
-[Try six changes online](https://gaogushenling.github.io/ai-project-os/en/) · [Case studies](./examples/cases/README_en.md)
+[Try six changes online](https://gaogushenling.github.io/ai-project-os/en/) · [What do Codex and Copilot see in a nested repo?](./examples/cases/README_en.md)
 
 [![25-second replay of the cart regression and file checks](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/en/#home)
 

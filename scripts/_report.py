@@ -126,7 +126,27 @@ def render(report: dict, language: str) -> str:
     sound = ready and not items
     relay = report["checks"]["relay"]
     relay_help = ""
-    if relay["status"] != "passed":
+    levels = report.get("ancestor_levels")
+    if type(levels) is int and levels > 0:
+        distance = "1 level" if levels == 1 else f"{levels} levels"
+        title = t("先核对协作根目录", "Check the workspace root first", "作業ルートを確認", "Проверьте корень проекта")
+        detail = t(f"上方 {levels} 层有协作文件标记。若覆盖本项目，请从那里重新体检。下方结果只针对当前目录。",
+                   f"Layer markers found {distance} up. If that scope applies, run doctor there. Results below cover only this directory.",
+                   f"{levels} 階層上に設定ファイルがあります。適用範囲を確認してから、その場所で再診断してください。以下は現在のディレクトリの結果です。",
+                   f"Выше обнаружены файлы настройки. Уровней вверх — {levels}. Если этот каталог охватывает проект, запустите doctor там. Ниже показан только текущий каталог.")
+    elif "parent_check" in report:
+        title = t("先核对协作根目录", "Check the workspace root first", "作業ルートを確認", "Проверьте корень проекта")
+        if report["parent_check"] == "not_requested":
+            detail = t("当前目录没有协作层标记。用 --check-parents 检查上级目录。",
+                       "No local layer markers. Use --check-parents to check parent directories.",
+                       "この場所には設定がありません。--check-parents で上位の設定を確認してください。",
+                       "Локальные файлы настройки не найдены. Проверьте родительские каталоги с --check-parents.")
+        else:
+            detail = t("未确认上级协作层。接入前请核对项目范围和已有规则。",
+                       "No parent layer confirmed. Check project scope and existing rules before setup.",
+                       "上位の設定は未確認です。導入前に対象範囲と既存のルールを確認してください。",
+                       "Родительский слой не подтверждён. До настройки проверьте границы проекта и его правила.")
+    elif relay["status"] != "passed":
         title = t("交接路由待修复", "Repair the relay routes", "引き継ぎルートの修正が必要です", "Проверьте маршруты передачи")
         detail = t("对照模板补齐门禁，检查输入路径与大小，保留项目自定义规则。",
                    "Compare gates with the template and check input paths and sizes. Keep your project rules.",

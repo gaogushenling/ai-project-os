@@ -2,7 +2,37 @@
 
 [中文](./README.md) | **English** | [日本語](./README_ja.md) | [Русский](./README_ru.md) · [Back to examples](../README_en.md)
 
-Can you rely on the last passing test? Run these examples from the kit root with Python 3.11+ and Git. The third example also needs Node.js.
+<a name="client-discovery"></a>
+
+## One more .git and the parent rules disappeared
+
+In a subdirectory of the same repository, the first requests from Codex CLI and GitHub Copilot CLI both included markers from the root and child instructions. With a separate `git init` in the child directory, only the child marker appeared when starting there.
+
+| Starting location | Codex CLI 0.169.0 | GitHub Copilot CLI 1.0.127 |
+| --- | --- | --- |
+| Empty repository | None | None |
+| Initialized root | Root, skill description | Root, skill description |
+| Root with Copilot entry | Root, skill description | Root, skill description, Copilot entry |
+| Same repo, child directory | Root, child, skill description | Root, child, skill description, Copilot entry |
+| Nested Git repository | Child | Child |
+
+Two Windows runs with ten fresh processes each gave identical results. Each `AGENTS.md`, the Copilot entry, the project-memory skill description and body, and `commands.test` received distinct random markers. The prompt contained a trial ID and no filenames or file markers. The first requests contained neither the skill body marker nor the test command marker.
+
+The CLIs used isolated settings and temporary projects. A loopback endpoint checked marker presence and returned HTTP 400, producing the expected exit code 1. No model ran. This measures the initial request only. Later reads, IDE behavior and other versions remain untested. [20 observations and control conditions](./client-discovery.json)
+
+If the parent workspace owns the layer, open it there and verify the actual test command for your task. If you start in the child repository, run this from the kit with your child path in place of `../product/child` to locate a possible parent.
+
+```sh
+python scripts/aios.py doctor --target ../product/child --check-parents
+```
+
+Use a checkout that includes `--check-parents`. The v3.2.0 tag predates this option. The sample child has no layer of its own, so expect `partial` and exit code 1. Add `--format json` to see `ancestor_levels` set to 1 for the markers one directory up.
+
+[Scope and diagnostics](../../docs/adoption_en.md)
+
+---
+
+Run the next three examples from the kit root with Python 3.11+ and Git. The third also needs Node.js.
 
 ## One operator changed
 

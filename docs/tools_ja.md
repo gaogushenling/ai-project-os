@@ -13,6 +13,17 @@
 | [Cursor のプロジェクトルール](https://cursor.com/docs/context/rules) | `cursor` | `.cursor/rules/ai-project-os.mdc` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | `copilot` | `.github/copilot-instructions.md` |
 
+## [子リポジトリから Codex と Copilot に何が見えるか](../examples/cases/README_ja.md#client-discovery)
+
+独立した子リポジトリで起動する場合は、親のルールが読み込まれるかを確認してください。次のコマンドは対象を変えずに上位の設定ファイルの有無も調べます。
+
+```sh
+python scripts/aios.py detect --target ../product/child --check-parents
+python scripts/aios.py doctor --target ../product/child --check-parents
+```
+
+[診断と適用範囲](./adoption_ja.md)
+
 ## 既存プロジェクトを接続する
 
 先に共同作業レイヤーを初期化します。既存の `AGENTS.md` に project-memory スキルへのリンクがない場合は、キットのルートで追記する行をプレビューしてください。ここではプロジェクトのパスの例として `../notes` を使います。

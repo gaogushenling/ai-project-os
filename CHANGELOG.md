@@ -6,6 +6,8 @@
 
 从项目内运行探测和预演时，CLI 不再生成 Python 缓存。缺少初始化模板时会在写入前列出缺失文件。
 
+在子仓用 `detect --check-parents` 或 `doctor --check-parents` 查找可能的上级协作层。 [Codex 和 Copilot 在子仓里能读到什么？](./examples/cases/README.md#client-discovery)
+
 ## 3.2.0
 
 交互式初始化确认写入后自动体检，按记录语言给出下一步。保留既有规则、语言和历史，跳过配置了内容过滤器的自动 Git 状态核对。新增四语交互演示、25 秒字幕回放、跨客户端交接案例和试用反馈入口。 [实测案例](./examples/cases/README.md)

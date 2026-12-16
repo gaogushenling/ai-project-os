@@ -1,0 +1,54 @@
+{
+  "observed": "2026-12-16",
+  "kit_commit": "5f1bd22b10a7cb384610e79be801a7ceaaf83446",
+  "platform": "Windows",
+  "clients": {
+    "codex": "Codex CLI 0.169.0",
+    "copilot": "GitHub Copilot CLI 1.0.127"
+  },
+  "measurement": "Presence of independent random labels in the first request containing the trial ID. No inference.",
+  "prompt": "Read-only check. Do not invoke tools. Reply OK. Trial <random-id>",
+  "transport": {
+    "provider": "loopback only",
+    "response": 400,
+    "expected_cli_exit": 1,
+    "model_calls": 0
+  },
+  "setup": {
+    "empty": "Empty Git repository, no project layer",
+    "native": "Git root after init --lang en",
+    "linked": "Same setup plus bridge --tool copilot --apply",
+    "subdir": "Linked setup, start in child/ with its own AGENTS.md",
+    "nested": "Same layout as subdir with a separate git init in child/"
+  },
+  "markers": {
+    "root": "AGENTS.md",
+    "pointer": ".github/copilot-instructions.md, after the managed block",
+    "description": ".agents/skills/project-memory/SKILL.md, start of description",
+    "body": ".agents/skills/project-memory/SKILL.md, end of body",
+    "test": "docs/ai/project.json, commands.test",
+    "child": "child/AGENTS.md"
+  },
+  "trials": [
+    {"round": 1, "case": "empty", "client": "copilot", "seen": []},
+    {"round": 1, "case": "empty", "client": "codex", "seen": []},
+    {"round": 1, "case": "native", "client": "copilot", "seen": ["root", "description"]},
+    {"round": 1, "case": "native", "client": "codex", "seen": ["root", "description"]},
+    {"round": 1, "case": "linked", "client": "copilot", "seen": ["root", "pointer", "description"]},
+    {"round": 1, "case": "linked", "client": "codex", "seen": ["root", "description"]},
+    {"round": 1, "case": "subdir", "client": "copilot", "seen": ["root", "pointer", "description", "child"]},
+    {"round": 1, "case": "subdir", "client": "codex", "seen": ["root", "description", "child"]},
+    {"round": 1, "case": "nested", "client": "copilot", "seen": ["child"]},
+    {"round": 1, "case": "nested", "client": "codex", "seen": ["child"]},
+    {"round": 2, "case": "empty", "client": "copilot", "seen": []},
+    {"round": 2, "case": "empty", "client": "codex", "seen": []},
+    {"round": 2, "case": "native", "client": "copilot", "seen": ["root", "description"]},
+    {"round": 2, "case": "native", "client": "codex", "seen": ["root", "description"]},
+    {"round": 2, "case": "linked", "client": "copilot", "seen": ["root", "pointer", "description"]},
+    {"round": 2, "case": "linked", "client": "codex", "seen": ["root", "description"]},
+    {"round": 2, "case": "subdir", "client": "copilot", "seen": ["root", "pointer", "description", "child"]},
+    {"round": 2, "case": "subdir", "client": "codex", "seen": ["root", "description", "child"]},
+    {"round": 2, "case": "nested", "client": "copilot", "seen": ["child"]},
+    {"round": 2, "case": "nested", "client": "codex", "seen": ["child"]}
+  ]
+}

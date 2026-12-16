@@ -82,6 +82,32 @@ def plain_target(root: Path, relative: Path) -> Path:
     return path
 
 
+def layer_hint(root: Path, check_parents: bool) -> tuple[int | None, str | None]:
+    """Suggest a root to review without opening manifests or inheriting another layer."""
+    if not root.is_dir():
+        return None, None
+    for depth, directory in enumerate((root, *root.parents)):
+        if depth and not check_parents:
+            return None, ("No local layer markers. Confirm the workspace root before setup. "
+                          "Use --check-parents to look for a layer above this directory.")
+        try:
+            markers = [plain_target(directory, Path("docs/ai") / name).is_file()
+                       for name in ("project.json", "routes.json")]
+        except (OSError, ValueError):
+            break  # An inaccessible or redirected component is a boundary.
+        if any(markers):
+            if depth and all(markers):
+                distance = "1 level" if depth == 1 else f"{depth} levels"
+                return depth, (f"Possible project layer {distance} up from the target. Confirm the scope. "
+                               "If it covers this project, open that folder and run doctor there. "
+                               "Results apply only to the requested target.")
+            break  # Do not hide a partial or independent local layer.
+    if depth:
+        return None, ("No parent layer confirmed. Check workspace ownership and existing rules "
+                      "before setting up this directory.")
+    return None, None
+
+
 def require_owned(root: Path, path: Path) -> Path:
     """Check an absolute file destination without crossing a nested Git boundary."""
     if not root.is_absolute() or not path.is_absolute():

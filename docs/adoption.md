@@ -10,7 +10,9 @@
 python -B scripts/detect.py --target <root> --format json
 ```
 
-初始化前即可探测。脚本仅检查根目录及向下两层，跳过隐藏目录和常见生成目录，最多检查 128 个目录、扫描 4096 个目录项。读取选定清单时，最多取 1 MiB 并多读一个字节判断是否超限。探测跳过链接，不执行项目命令、构建脚本、钩子或 CI。去掉 `--format json` 可查看文本摘要。
+初始化前即可探测。清单扫描只覆盖根目录及向下两层，跳过隐藏目录和常见生成目录，最多检查 128 个目录、扫描 4096 个目录项。读取选定清单时，最多取 1 MiB 并多读一个字节判断是否超限。探测跳过链接，不执行项目命令、构建脚本、钩子或 CI。去掉 `--format json` 可查看文本摘要。
+
+当前目标没有本地协作标记时，`detect` 和 `doctor` 会提示可加 `--check-parents`。加上后才逐级核对上级 `docs/ai/project.json` 和 `docs/ai/routes.json` 的文件元数据。该检查不打开上级文件。遇到仅一个标记、链接或不可访问的路径就停止。找到一对标记时，JSON 的 `ancestor_levels` 表示向上几层。检测不到时省略该字段。先核实产品范围，工具不会改换目标或把父级的状态算给子仓。 [Codex 和 Copilot 在子仓里能读到什么？](../examples/cases/README.md#client-discovery)
 
 - `repositories` 列出 Git 标记，包含关联工作树。仓库归属与产品边界仍需另行核实。
 - `evidence` 给出 Node、Python、Maven、Compose、CI 和项目指令标记的相对来源路径。探测只列出 Node 直接依赖中可识别的框架名、简单的 Python 版本约束及 Compose 块式服务映射中的直接服务数。GitHub 和 Gitea 的每个工作流目录最多查看 64 项，只报告能识别的常见检查动作，如 `test` 和 `lint`。不输出命令正文、参数及私有依赖名。不解析 YAML 别名、变量或复用工作流。缺失详情表示未确认。

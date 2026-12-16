@@ -6,7 +6,7 @@
 
 AI Project OS 把项目规则、验证命令和交接记录保存在 Git 仓库里。换人接手，或从 Codex 切到 Claude Code、Cursor，都能核对上次验证过的文件，知道哪些结论需要重新确认。
 
-[在线切换 6 种改动](https://gaogushenling.github.io/ai-project-os/) · [实测案例](./examples/cases/README.md)
+[在线切换 6 种改动](https://gaogushenling.github.io/ai-project-os/) · [Codex 和 Copilot 在子仓里能读到什么？](./examples/cases/README.md)
 
 ## 先试一次离线交接
 

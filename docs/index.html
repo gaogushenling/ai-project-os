@@ -85,7 +85,7 @@ python scripts/aios.py benchmark</code></pre>
   <section class="shell block" id="cases">
     <div class="eyebrow">03 &nbsp;/&nbsp; 实测案例</div><h2>三次交接，三个容易漏掉的细节</h2>
     <div class="stories"><article><span>Git × 4</span><h3>只看提交号，会多查几次？</h3><p>用本仓库的四个提交回放九次判断。按提交号多查六次，按文件多查一次。两项结论共用一个文件，仍有误报。</p></article><article><span>Python → Node.js</span><h3>代码恢复了，为什么还得重测？</h3><p>两个工作副本，五个步骤。上一条记录仍是失败，恢复文件后要重新测试、记录，再生成新包。</p></article><article><span>Codex Desktop → CLI</span><h3>新会话能读懂哪里变了？</h3><p>桌面端生成交接包，显式传给 Codex CLI。它指出 cart.py 已变并建议重测。测试由桌面端运行。</p></article></div>
-    <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README.md">查看可复现步骤与限制 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README.md">更多案例 · Codex 和 Copilot 在子仓里能读到什么？ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
   <div class="band">
     <section class="shell two" id="adopt">

@@ -30,7 +30,7 @@ python scripts/aios.py benchmark
 
 [Отчёт](./examples/reports/cart-ru.png) · [Пример лишней проверки на четырёх коммитах](./examples/history/README_ru.md)
 
-[Испытать 6 сценариев](https://gaogushenling.github.io/ai-project-os/ru/) · [Примеры](./examples/cases/README_ru.md)
+[Испытать 6 сценариев](https://gaogushenling.github.io/ai-project-os/ru/) · [Что видят Codex и Copilot во вложенном репозитории?](./examples/cases/README_ru.md)
 
 [![Повтор теста корзины и сверки файлов за 25 секунд](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ru/#home)
 

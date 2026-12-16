@@ -13,6 +13,17 @@
 | [Правила проекта в Cursor](https://cursor.com/docs/context/rules) | `cursor` | `.cursor/rules/ai-project-os.mdc` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | `copilot` | `.github/copilot-instructions.md` |
 
+## [Что видят Codex и Copilot во вложенном репозитории?](../examples/cases/README_ru.md#client-discovery)
+
+При запуске во вложенном репозитории проверьте, видит ли клиент правила родителя. Эти команды дополнительно ищут признаки настройки выше по дереву, не меняя цель проверки.
+
+```sh
+python scripts/aios.py detect --target ../product/child --check-parents
+python scripts/aios.py doctor --target ../product/child --check-parents
+```
+
+[Диагностика и границы проекта](./adoption_ru.md)
+
 ## Подключение существующего проекта
 
 Сначала инициализируйте слой совместной работы. Если в существующем `AGENTS.md` нет ссылки на навык project-memory, из корневого каталога комплекта просмотрите строки, которые будут добавлены. В примере проект расположен по пути `../notes`.
