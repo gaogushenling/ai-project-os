@@ -24,6 +24,8 @@ python -B .agents/skills/ai-project-os/scripts/aios.py detect --target .
 python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
 ```
 
+初期化後はプロジェクトのルートに留まり、記録言語に合ったページを開いてください。 [プロジェクト内のスキルで初めての引き継ぎ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
+
 インストール先が異なる場合はスクリプトのパスを変更してください。スクリプトや `assets/project-os/` 内の隠しファイルが欠けている場合は、リポジトリ全体をクローンして使います。他の例はキットのディレクトリで実行します。
 
 ## 必要なもの
@@ -63,6 +65,8 @@ AI は、調査結果に基づいて安全で取り消し可能な細部を判�
 
 選択は `docs/ai/project.json` の最上位の `record_language` に保存されます。以後、AI はログ、メモリ、判断の記録、引き継ぎの本文を選択した言語で書きます。プロトコルのフィールド、コマンド、ユーザーの原文はそのまま保持します。既存プロジェクトでユーザーが設定や変更を希望する場合は、`"record_language": "ja"` のようにこのフィールドだけを追加または変更します。過去の記録は書き換えません。`init --force` でも既存の `project.json` は保持されます。
 
+古いプロジェクトでは `project.language` だけが設定されていることがあります。`ready` でも最上位の `record_language` を別途確認し、依頼がある場合に限り、過去の記録を変えずに追加してください。
+
 `doctor`、`feedback`、`insights` のオフラインレポートにもプロジェクトの記録言語を使います。レポートの `--lang` はその出力にだけ適用されます。
 
 ## 手動セットアップ
@@ -76,14 +80,16 @@ cd ai-project-os
 
 以下のコマンドはキットをチェックアウトしたディレクトリで実行します。`--target` には確認済みの共同作業レイヤーのルートを指定してください。別の場所で実行する場合は、スクリプトと対象のパスを正しく解決して指定します。初期化しても保守用スクリプトは導入先にコピーされません。書き込む前に、作成予定のファイルをすべて確認します。
 
+例では `ja` を使用します。2 か所の `ja` を選択した言語コードに、`<project-root>` を確認済みのルートに置き換えてください。
+
 ```powershell
-python scripts/init_project_os.py --target <project-root> --dry-run
+python scripts/init_project_os.py --target <project-root> --lang ja --dry-run
 ```
 
 プレビューを確認したら初期化します。
 
 ```powershell
-python scripts/init_project_os.py --target <project-root>
+python scripts/init_project_os.py --target <project-root> --lang ja
 ```
 
 既存のファイルは既定で保持されます。どのテンプレートとプロトコルファイルが更新されるかを確認するまで `--force` は使わないでください。上位に既存のレイヤーがある場合、`--force` や `--dry-run` を指定しても、その下に新しいレイヤーを作成することはできません。`--allow-nested` は、配下の独立したプロジェクトに専用のレイヤーを設けると明示的に決めた場合に限って使います。既存のレイヤーを統合する機能はありません。

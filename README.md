@@ -47,14 +47,13 @@ python scripts/aios.py benchmark
 <details>
 <summary>手动接入，先看会改哪些文件</summary>
 
-在工具包目录执行，把 `../notes` 换成目标项目根目录。前两条只读。
+在独立工具包目录执行只读检查。将下列命令中的 `../notes` 换成已确认的项目根目录。
 
 ```sh
 python scripts/aios.py detect --target ../notes
-python scripts/aios.py init --target ../notes --dry-run
 ```
 
-确认范围后再执行。选好记录语言，核对预演并确认写入。
+若 `detect` 报错，先核对路径。首次接入时选择记录语言，再检查预演中的绝对路径和文件清单。确认无误后输入 `yes` 写入，直接回车可取消。
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
@@ -81,7 +80,17 @@ python scripts/aios.py doctor --target ../notes
 
 ## 第一次交接
 
-首次使用时，在工具包目录运行命令，将 `../notes` 换成已初始化的目标项目。用未占用的编号。第一条会向项目日志写入待核对项，第二条只读。
+[已安装项目级 Skill？从项目根目录交接](https://gaogushenling.github.io/ai-project-os/first-handoff/skill/)
+
+独立工具包用户在工具包目录执行。将所有 `../notes` 替换为已初始化的项目根目录。请用与项目记录语言一致的 README，摘要会原样写入。
+
+先只读检查编号。只有顶层 `status` 为 `missing` 才继续。已有记录时，命令和提问统一换个编号再查。
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+允许写入时，追加一条待核对的记录，再只读查看。
 
 ```sh
 python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "核对项目记录语言" --file docs/ai/project.json --check record_language --result pending

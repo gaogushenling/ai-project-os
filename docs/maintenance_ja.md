@@ -60,7 +60,7 @@ python scripts/aios.py context --target PROJECT --route resume --route verify --
 python scripts/aios.py doctor --target PROJECT --deep --task APP-1 --budget 4000 --html report.html
 ```
 
-レポートには導入状況、指定した ID の最新の引き継ぎ、メモリの確認結果、コンテキストの予算、ツールの候補がまとまります。`report.html` は現在の作業ディレクトリからの相対パスです。書き込み可能なディレクトリで未使用のファイル名を指定してください。既存のファイルは上書きされません。HTML の言語は `--lang zh`、`--lang en`、`--lang ja`、`--lang ru` のいずれかを追加して指定します。既定は中国語です。
+レポートには導入状況、指定した ID の最新の引き継ぎ、メモリの確認結果、コンテキストの予算、ツールの候補がまとまります。`report.html` は現在の作業ディレクトリからの相対パスです。書き込み可能なディレクトリで未使用のファイル名を指定してください。既存のファイルは上書きされません。HTML の言語は `--lang zh`、`--lang en`、`--lang ja`、`--lang ru` のいずれかを追加して指定します。指定がなければプロジェクトの記録言語を使い、未設定の場合は中国語になります。この指定は HTML にのみ適用され、端末の提案は英語のままです。
 
 `doctor` の終了コードは導入状況を示します。`0` は `ready`、`1` は `partial`、`2` は引数の誤りやレポート作成の失敗です。導入済みでも再検証が必要な場合があります。引き継ぎの自動判定には上記の `resume --require-current` を使ってください。
 

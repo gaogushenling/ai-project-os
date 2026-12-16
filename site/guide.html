@@ -3,8 +3,17 @@
   <div class="eyebrow"><i></i>$intro</div>
   <h1>$guideTitle</h1>
   <p class="lede">$guideDesc</p>
-  <p>$prereq <a class="small-link" href="$blob/docs/getting-started$suffix.md">$guide $out</a></p>
-  <section id="leave">
+  <div id="leave" class="locations" role="group" aria-label="$locationLabel">
+    $kitTab
+    $skillTab
+  </div>
+  <p>$prereq $chooseLanguage <a class="small-link" href="$setupLink">$guide $out</a></p>
+  <section id="preflight">
+    <h2>$checkTitle</h2>
+    <p>$checkNote</p>
+    $preflight
+  </section>
+  <section id="record">
     <h2><span>01</span>$stepOne</h2>
     <p>$writeNote</p>
     $pending

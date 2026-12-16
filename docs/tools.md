@@ -44,6 +44,8 @@ python scripts/aios.py bridge --target ../notes --tool claude --apply
 
 ## 在客户端中验收
 
+请在独立工具包目录运行下方核对命令，将 `../notes` 换成目标根目录。使用项目级 Skill 时，在已初始化的项目根目录运行 `python -B .agents/skills/ai-project-os/scripts/aios.py context --target . --route verify`。
+
 在项目根目录新建会话，要求客户端只读列出适用的指令文件、测试工作目录和测试任务的首个验证要求，不要编辑或执行命令。与 `docs/ai/project.json` 和 `python scripts/aios.py context --target ../notes --route verify` 的结果核对。平常在子仓库打开会话时，也在子目录重复检查。记录客户端版本、启动目录、实际读取来源及覆盖项。
 
 自动化测试覆盖入口生成、原规则保留和重复执行。客户端的实际加载受版本、设置和工作目录影响，需要分别核实。添加入口不会授予权限、启用外部能力或复制记忆。

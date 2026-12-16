@@ -44,6 +44,8 @@ Existing Markdown is preserved byte for byte before the appended block. Repeatin
 
 ## Verify in the actual client
 
+Run the comparison command below from the standalone kit, replacing `../notes` with your project root. For a project skill, run `python -B .agents/skills/ai-project-os/scripts/aios.py context --target . --route verify` from the initialized project root.
+
 Start a fresh session at the project root. Ask the client to list the applicable instruction files, the test working directory and the first verification gate for a test task, without editing or running commands. Compare its answers with `docs/ai/project.json` and `python scripts/aios.py context --target ../notes --route verify`. Repeat from a child repository if you use one. Record client version, workspace root, observed sources and any overrides.
 
 Automated tests cover the generated files, preservation of local rules and idempotency. Each client's loading behavior depends on its settings, version and workspace. Check it separately. The pointers grant no permissions, enable no integrations and copy no memory.

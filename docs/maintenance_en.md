@@ -60,7 +60,7 @@ python scripts/aios.py context --target PROJECT --route resume --route verify --
 python scripts/aios.py doctor --target PROJECT --deep --task APP-1 --budget 4000 --html report.html
 ```
 
-The report covers adoption, the latest handoff for the exact ID, memory review, context budget and tool suggestions. `report.html` is relative to the current working directory. Choose an unused filename in a writable directory. Existing files are never overwritten. Append `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to choose the HTML language. Chinese is the default.
+The report covers adoption, the latest handoff for the exact ID, memory review, context budget and tool suggestions. `report.html` is relative to the current working directory. Choose an unused filename in a writable directory. Existing files are never overwritten. Append `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to choose the HTML language. The HTML report uses the project's record language when available, falling back to Chinese. This option affects only HTML. Terminal suggestions remain in English.
 
 The `doctor` exit code reflects adoption. `0` means `ready`, `1` means `partial` and `2` signals invalid arguments or a failure to create the report. A ready project can still need a new check. Use `resume --require-current` above to test the handoff in automation.
 

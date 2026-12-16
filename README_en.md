@@ -49,14 +49,13 @@ Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md)
 <details>
 <summary>Manual setup with a preview</summary>
 
-Run these read-only commands from the kit. Replace `../notes` with your project root.
+Run this read-only check from the standalone kit. Replace `../notes` throughout with your confirmed project root.
 
 ```sh
 python scripts/aios.py detect --target ../notes
-python scripts/aios.py init --target ../notes --dry-run
 ```
 
-Once the scope is clear, select a record language, review the preview and confirm the write.
+If `detect` fails, check the path first. For a new project, choose the record language, then review the absolute path and file list in the preview. Enter `yes` to write, or press Enter without typing to cancel.
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
@@ -83,7 +82,17 @@ If you see `partial`, verify the commands, working directories and entry points.
 
 ## First handoff
 
-For a first handoff, run these in the kit directory. Replace `../notes` with your initialized project root and choose an unused task ID. The first command appends a pending record. The second only reads.
+[Installed a project skill? Run the handoff from your project root](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/)
+
+For a standalone kit, run these commands in the kit directory. Replace every `../notes` with your initialized project root. Use the README in your project's record language. The summary is saved verbatim.
+
+Check the ID with a read-only query. Continue only if the top-level `status` is `missing`. If a record exists, change the ID in every command and prompt and check again.
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+With write permission, append a pending record and read it back.
 
 ```sh
 python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Check the project record language" --file docs/ai/project.json --check record_language --result pending

@@ -59,6 +59,11 @@ class DocumentationTests(unittest.TestCase):
             for line in text.splitlines():
                 if line.startswith("python scripts/aios.py insights --demo") and "--html" in line:
                     self.assertTrue(line.endswith("--lang " + lang), path)
+            if path.stem.startswith("getting-started"):
+                setup = "python scripts/init_project_os.py --target <project-root> --lang "
+                self.assertEqual([line for line in text.splitlines() if line.startswith(setup.split(" --lang")[0])],
+                                 [setup + lang + " --dry-run", setup + lang])
+                text = text.replace(setup + lang, setup + "LANG")
             text = text.replace("--html feedback.html --lang " + lang, "--html feedback.html --lang LANG")
             return [re.split(r"\s+--task\s+", line.strip().replace("--html outcomes.html --lang " + lang,
                                                                      "--html outcomes.html --lang LANG"))[0]
@@ -105,7 +110,8 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn('data-clip="commands"', home)
                 self.assertIn('<span id="zip-command">python scripts/aios.py benchmark</span>', home)
                 self.assertIn("ai-project-os-3.3.0.zip", home)
-                for page in (base / "index.html", base / "first-handoff/index.html"):
+                for page in (base / "index.html", base / "first-handoff/index.html",
+                             base / "first-handoff/skill/index.html"):
                     self.assertIn(link, page.read_text(encoding="utf-8"))
 
     def test_standalone_skill_links_to_a_localized_exercise_and_the_full_kit(self):

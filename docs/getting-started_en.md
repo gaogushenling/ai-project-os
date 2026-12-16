@@ -24,6 +24,8 @@ Review the detected scope first. Reuse any existing layer that covers the projec
 python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
 ```
 
+After initialization, stay at the project root. Choose your project's record language for the [first handoff with the project skill](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/).
+
 Adjust the script path if your client installed the kit elsewhere. If scripts or hidden files in `assets/project-os/` are missing, use a full clone. The other examples assume you are in the kit directory.
 
 ## What you need
@@ -63,6 +65,8 @@ After the confirmed write, `init --interactive` reports `Adoption: partial` or `
 
 The choice is saved in the top-level `record_language` field of `docs/ai/project.json`. Future sessions use it for logs, project memory, decisions and handoffs. Protocol fields, commands and original user text stay intact. To set or switch languages in an existing project at the user’s request, add or edit only that field, for example `"record_language": "en"`. Keep historical records intact. Even `init --force` preserves an existing `project.json`.
 
+Older projects may have only `project.language`. Even if the doctor reports `ready`, check the top-level `record_language` separately. Add it only on request and preserve past records.
+
 Offline reports from `doctor`, `feedback` and `insights` follow the project's record language. Pass `--lang` to a report command to change only that output.
 
 ## Manual setup
@@ -76,14 +80,16 @@ cd ai-project-os
 
 Run the commands below from the kit checkout, with `--target` pointing to the confirmed collaboration root. If working elsewhere, use the resolved script and target paths; initialization does not copy these maintenance scripts into the target. Preview all planned files before writing:
 
+This example uses `en`. Replace both `en` values with your chosen language code and `<project-root>` with the confirmed root.
+
 ```powershell
-python scripts/init_project_os.py --target <project-root> --dry-run
+python scripts/init_project_os.py --target <project-root> --lang en --dry-run
 ```
 
 Initialize after reviewing the preview:
 
 ```powershell
-python scripts/init_project_os.py --target <project-root>
+python scripts/init_project_os.py --target <project-root> --lang en
 ```
 
 The initializer preserves existing files by default. Do not use `--force` until you have reviewed which template and protocol files it refreshes. It also refuses to create a layer below an existing ancestor layer, even with `--force` or `--dry-run`. Use `--allow-nested` only when an independent nested project deliberately needs its own layer; it does not consolidate existing layers.

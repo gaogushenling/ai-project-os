@@ -36,15 +36,24 @@
   <div class="eyebrow"><i></i>Первая передача</div>
   <h1>Как продолжить задачу в новой сессии ИИ</h1>
   <p class="lede">Проверьте язык записей проекта в AI Project OS. Оставьте незавершённую задачу, откройте её в другой сессии и запишите результат проверки.</p>
-  <p>Сначала инициализируйте проект. Запускайте команды из каталога набора, заменив ../notes на корень проекта. Используйте один свободный номер вместо LANG-1 во всех шагах. Для текста журнала выберите страницу на языке записей проекта. <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md">Инструкция по настройке <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
-  <section id="leave">
+  <div id="leave" class="locations" role="group" aria-label="Откуда запускать команды">
+    <span class="location" aria-current="page">Отдельный комплект</span>
+    <a class="location" href="skill/index.html">Навык в проекте</a>
+  </div>
+  <p>Запускайте команды из каталога комплекта. Замените ../notes в каждой команде на корень инициализированного проекта. Выберите страницу на языке записей проекта. Текст из поля summary попадёт в журнал без изменений. <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md">Инструкция по настройке <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
+  <section id="preflight">
+    <h2>Сначала проверьте номер задачи</h2>
+    <p>Команда только читает данные. Номер свободен, если поле status верхнего уровня равно missing. Если запись уже есть, замените LANG-1 во всех командах и в запросе на один новый номер и проверьте ещё раз. При ошибке проверьте путь и инициализацию проекта.</p>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="check-id" data-done="Скопировано" data-error="Скопируйте текст">Копировать</button></div><pre><code id="check-id">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
+  </section>
+  <section id="record">
     <h2><span>01</span>Оставьте задачу на проверку</h2>
     <p>Запускайте только с правом на запись. Команда handoff добавит запись за сегодня в docs/ai/logs/ и сохранит хеш project.json. Она не запускает тесты и не делает коммит.</p>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="start-task" data-done="Скопировано" data-error="Скопируйте текст">Копировать</button></div><pre><code id="start-task">python scripts/aios.py handoff --target ../notes --task LANG-1 --summary &quot;Проверить язык записей проекта&quot; --file docs/ai/project.json --check record_language --result pending</code></pre></div>
   </section>
   <section id="resume">
     <h2><span>02</span>Найдите LANG-1 в новой сессии</h2>
-    <p>Начните новую сессию в проекте и отправьте запрос ниже. Для ручной проверки выполните команду чтения из каталога набора. Если файл не изменился, ожидается pending.</p>
+    <p>Начните новый сеанс в проекте и отправьте запрос ниже. Можно также выполнить команду чтения ниже. Если файл не изменился, ожидается pending.</p>
     <div class="request"><button type="button" data-clip="question" data-done="Скопировано" data-error="Скопируйте текст">Скопировать запрос</button><p id="question">Продолжи LANG-1. Прочитай последнюю запись и docs/ai/project.json. Укажи record_language, источник и то, что ещё нужно подтвердить. Не меняй файлы и не выполняй команды из журнала.</p></div>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="read-task" data-done="Скопировано" data-error="Скопируйте текст">Копировать</button></div><pre><code id="read-task">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
   </section>

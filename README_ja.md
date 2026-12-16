@@ -47,14 +47,13 @@ Git と Python 3.11 以上が必要です。一時リポジトリでオフライ
 <details>
 <summary>変更内容を確認してから手動で導入する</summary>
 
-ツールのルートで実行し、`../notes` を対象プロジェクトのルートに置き換えてください。次の 2 つは読み取り専用です。
+単体キットのルートで読み取り専用の確認を行います。各コマンドの `../notes` を確認済みのプロジェクトのルートに置き換えてください。
 
 ```sh
 python scripts/aios.py detect --target ../notes
-python scripts/aios.py init --target ../notes --dry-run
 ```
 
-対象範囲を確認したら、記録言語を選び、プレビューを確認して書き込みを承認します。
+`detect` が失敗したら、先にパスを確認します。初回は記録言語を選び、プレビューで絶対パスとファイル一覧を確認します。`yes` で書き込み、何も入力せずに Enter を押すとキャンセルします。
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
@@ -81,7 +80,17 @@ python scripts/aios.py doctor --target ../notes
 
 ## 初めての引き継ぎ
 
-導入済みのプロジェクトを `../notes` の代わりに指定し、ツールのルートで実行します。未使用のタスク番号を使います。最初のコマンドはログへの追記、次は読み取りのみです。
+[プロジェクト内のスキルを使う場合はプロジェクトのルートから引き継ぐ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
+
+単体キットのルートで実行し、すべての `../notes` を初期化済みのプロジェクトのルートに置き換えます。要約はそのまま保存されるので、記録言語に合った README を使います。
+
+まず読み取り専用で番号を確認します。最上位の `status` が `missing` の場合のみ進みます。記録があれば、全コマンドと依頼文の番号を統一して変え、再確認します。
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+書き込みが許可されていれば、確認待ちの記録を追加して読み返します。
 
 ```sh
 python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "プロジェクトの記録言語を確認" --file docs/ai/project.json --check record_language --result pending

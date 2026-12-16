@@ -34,6 +34,8 @@ python -B .agents/skills/ai-project-os/scripts/aios.py detect --target .
 python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
 ```
 
+初始化后留在项目根目录，按项目记录语言打开 [第一次交接的项目级 Skill 命令](https://gaogushenling.github.io/ai-project-os/first-handoff/skill/)
+
 如果安装目录不同，请替换脚本路径。缺少脚本或 `assets/project-os/` 中的隐藏文件时，改用完整的仓库副本。其余示例都从工具包目录运行。
 
 ## 把这个仓库交给 AI
@@ -57,11 +59,13 @@ AI 可以依据检查结果自行决定安全、可恢复的细节，但不能�
 
 ## 首次选择记录语言
 
-新项目首次在终端运行 `init` 时会询问记录语言。可选中文（`zh`，默认）、英语（`en`）、日语（`ja`）或俄语（`ru`）。`--interactive` 会先选语言，再预演，输入 `yes` 才写入。`--dry-run` 不提问，也不写文件。自动化脚本可显式传入 `--lang ja` 等参数。非交互模式下的新项目未指定语言时使用中文。
+新项目首次在终端运行 `init` 时会询问记录语言。可选中文（`zh`，默认）、英语（`en`）、日语（`ja`）或俄语（`ru`）。`--interactive` 会先选语言，再预演，确认后输入 `yes` 写入。`--dry-run` 不提问，也不写文件。自动化脚本可显式传入 `--lang ja` 等参数。非交互模式下的新项目未指定语言时使用中文。
 
 `init --interactive` 在确认写入后会报告 `Adoption: partial` 或 `ready`，并给出一条针对当前项目的建议。不会自动运行项目测试或提交文件。初始化退出码 0 可以表示写入成功或取消。自动化验收请使用独立的 `doctor`。如果共享文件配置了 Git 内容过滤器，体检会保守返回 `records=unconfirmed`，请人工核实。
 
 选择保存在 `docs/ai/project.json` 顶层的 `record_language`。以后 AI 按该设置写日志、项目记忆、决策和交接正文，保留协议字段、命令和用户原文。旧项目需要补设或切换语言时，按用户要求只增改这个字段，例如 `"record_language": "zh"`。历史记录保持原样，`init --force` 也会保留已有的 `project.json`。
+
+旧项目可能只在 `project.language` 保存语言。即使体检显示 `ready`，也请单独检查顶层 `record_language`。保留原始记录，只在用户要求时补设该字段。
 
 项目生成的 `doctor`、`feedback` 和 `insights` 离线报告也沿用记录语言。报告命令的 `--lang` 只切换本次输出。
 
@@ -76,14 +80,16 @@ cd ai-project-os
 
 下面的命令从本接入工具仓库运行，`--target` 指向已确认的协作层根目录。在其他目录工作时，使用解析后的脚本和目标路径；初始化不会将这些维护脚本复制进目标项目。写入前先预览全部计划文件：
 
+以下示例用 `zh`。用你选定的语言代码替换两处 `zh`，用已确认的根目录替换 `<project-root>`。
+
 ```powershell
-python scripts/init_project_os.py --target <project-root> --dry-run
+python scripts/init_project_os.py --target <project-root> --lang zh --dry-run
 ```
 
 确认预演结果后初始化：
 
 ```powershell
-python scripts/init_project_os.py --target <project-root>
+python scripts/init_project_os.py --target <project-root> --lang zh
 ```
 
 初始化器默认保留已有文件。在确认 `--force` 会刷新哪些模板和协议文件之前，不要使用它。祖先目录已有协作层时，它也会拒绝在下面新建第二份，`--force` 和 `--dry-run` 都不能绕过。仅当嵌套目录是有意独立管理的项目时才使用 `--allow-nested`；该选项不会合并现有协作层。

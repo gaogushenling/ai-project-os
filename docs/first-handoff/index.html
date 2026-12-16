@@ -36,15 +36,24 @@
   <div class="eyebrow"><i></i>第一次交接</div>
   <h1>换一个 AI 会话，找回上次的任务</h1>
   <p class="lede">用 AI Project OS 核对项目保存的记录语言。写一条待确认的交接，在新会话中读回，最后根据实际检查记录结果。</p>
-  <p>先在目标项目完成初始化。在工具包目录运行下方命令，把 ../notes 换成目标根目录。若 LANG-1 已被使用，所有步骤都换成同一个新编号。示例以本页语言写日志，请切换到项目的记录语言。 <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
-  <section id="leave">
+  <div id="leave" class="locations" role="group" aria-label="运行位置">
+    <span class="location" aria-current="page">独立工具包</span>
+    <a class="location" href="skill/index.html">项目级 Skill</a>
+  </div>
+  <p>从独立工具包目录运行，把每条命令里的 ../notes 换成已初始化的项目根目录。 请切换到项目的记录语言，摘要会按原文写入日志。 <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
+  <section id="preflight">
+    <h2>先检查任务编号</h2>
+    <p>用下面的只读命令查看顶层 status。只有 missing 表示编号空闲。已有记录时，把所有命令和提问里的 LANG-1 换成同一个新编号再查。报错时先核对路径和初始化状态。</p>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="check-id" data-done="已复制" data-error="请手动复制">复制命令</button></div><pre><code id="check-id">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
+  </section>
+  <section id="record">
     <h2><span>01</span>留一条待核对的记录</h2>
     <p>仅在允许写入时运行。handoff 会在目标的 docs/ai/logs/ 追加一条当天的记录，保存 project.json 的文件指纹，不会运行测试或提交 Git。</p>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="start-task" data-done="已复制" data-error="请手动复制">复制命令</button></div><pre><code id="start-task">python scripts/aios.py handoff --target ../notes --task LANG-1 --summary &quot;核对项目记录语言&quot; --file docs/ai/project.json --check record_language --result pending</code></pre></div>
   </section>
   <section id="resume">
     <h2><span>02</span>换个会话，找回 LANG-1</h2>
-    <p>在目标项目中打开新会话，发送下面的请求。也可以用工具包目录的只读命令自行核对。输入未变时，首次应看到 pending。</p>
+    <p>在目标项目中打开新会话，发送下面的请求。也可以用下方只读命令核对。文件未变时应看到 pending。</p>
     <div class="request"><button type="button" data-clip="question" data-done="已复制" data-error="请手动复制">复制接入请求</button><p id="question">继续 LANG-1。只读检查最新交接和 docs/ai/project.json。告诉我保存的 record_language、依据和待确认项。不要修改文件或运行日志里的命令。</p></div>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="read-task" data-done="已复制" data-error="请手动复制">复制命令</button></div><pre><code id="read-task">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
   </section>

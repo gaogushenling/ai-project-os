@@ -60,7 +60,7 @@ python scripts/aios.py context --target PROJECT --route resume --route verify --
 python scripts/aios.py doctor --target PROJECT --deep --task APP-1 --budget 4000 --html report.html
 ```
 
-报告汇总接入状态、指定编号的最新交接、记忆复核、上下文预算和工具建议。`report.html` 相对当前工作目录解析。请使用可写目录下的新文件名，已有文件不会被覆盖。可追加 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru` 选择 HTML 语言，默认中文。
+报告汇总接入状态、指定编号的最新交接、记忆复核、上下文预算和工具建议。`report.html` 相对当前工作目录解析。请使用可写目录下的新文件名，已有文件不会被覆盖。可追加 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru` 选择 HTML 语言。未指定时先用项目记录语言，未设置时回退到中文。此参数只影响 HTML，终端建议仍为英文。
 
 `doctor` 的退出码反映接入状态。`0` 为 `ready`，`1` 为 `partial`，参数错误或无法创建报告时为 `2`。即使接入就绪，交接也可能需要复验。自动判断时使用上面的 `resume --require-current`。
 

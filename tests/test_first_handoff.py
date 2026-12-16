@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ class FirstHandoffTests(unittest.TestCase):
         urls = [entry.text for entry in sitemap.findall(".//{*}loc")]
         prefixes = ["", "en/", "ja/", "ru/"]
         expected = []
-        for section in ("", "first-handoff/", "read-handoff/"):
+        for section in ("", "first-handoff/", "first-handoff/skill/", "read-handoff/"):
             variants = [ORIGIN + prefix + section for prefix in prefixes]
             for prefix, url in zip(prefixes, variants):
                 page = (DOCS / prefix / section / "index.html").read_text(encoding="utf-8")
@@ -76,42 +77,81 @@ class FirstHandoffTests(unittest.TestCase):
 
     def test_examples_go_from_pending_to_checked_and_detect_changes(self):
         for lang in ("zh", "en", "ja", "ru"):
-            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
-                folder = "" if lang == "zh" else lang
-                suffix = "" if lang == "zh" else "_" + lang
-                readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
-                page = (DOCS / folder / "first-handoff/index.html").read_text(encoding="utf-8")
-                commands = dict(re.findall(r'<code id="([^"]+)">([^<]+)</code>', page))
-                source = json.loads((ROOT / f"site/{lang}.json").read_bytes())
-                summary = source["summary"]
-                target = Path(tmp) / "notes"
-                self.cli(target, "init", "--lang", lang)
-                common = ["--target", "../notes", "--task", "LANG-1"]
-                for step, status in (("start-task", "pending"), ("report-failed", "failed"),
-                                     ("report-passed", "current")):
-                    reported = "passed" if status == "current" else status
-                    write = unescape(commands[step])
-                    self.assertEqual(shlex.split(write), ["python", "scripts/aios.py", "handoff", *common,
-                                     "--summary", summary, "--file", "docs/ai/project.json",
-                                     "--check", "record_language", "--result", reported])
-                    if status == "pending":
-                        self.assertIn(write, readme)
-                    self.assertEqual(shlex.split(commands["read-task"]),
-                                     ["python", "scripts/aios.py", "relay", *common, "--route", "verify"])
-                    self.assertIn(commands["read-task"], readme)
-                    self.cli(target, "handoff", "--task", "LANG-1", "--summary", summary,
-                             "--file", "docs/ai/project.json", "--check", "record_language", "--result", reported)
-                    self.assert_status(target, status)
-                project = target / "docs/ai/project.json"
-                project.write_bytes(project.read_bytes() + b"\n")
-                self.assert_status(target, "changed")
+            for installed in (False, True):
+                with self.subTest(lang=lang, installed=installed), tempfile.TemporaryDirectory() as tmp:
+                    self.exercise_recipe(Path(tmp) / "project space", lang, installed)
 
-    @staticmethod
-    def cli(target, action, *args):
-        return subprocess.check_output([sys.executable, "-B", "-X", "utf8", "scripts/aios.py",
-                                        action, "--target", str(target), *args], cwd=ROOT, timeout=30)
+    def exercise_recipe(self, base, lang, installed):
+        prefix = "" if lang == "zh" else lang + "/"
+        suffix = "" if lang == "zh" else "_" + lang
+        section = "first-handoff/" + ("skill/" if installed else "")
+        page = (DOCS / prefix / section / "index.html").read_text(encoding="utf-8")
+        commands = {key: unescape(value) for key, value in re.findall(r'<code id="([^"]+)">([^<]+)</code>', page)}
+        source = json.loads((ROOT / f"site/{lang}.json").read_bytes())
+        readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+        other = "../index.html" if installed else "skill/index.html"
+        self.assertIn(f'href="{other}"', page)
+        self.assertEqual(page.count('class="location" aria-current="page"'), 1)
+        target = base / "notes"
+        target.mkdir(parents=True)
+        if installed:
+            cwd, dest = target, "."
+            python = ["python", "-B", ".agents/skills/ai-project-os/scripts/aios.py"]
+            kit = target / ".agents/skills/ai-project-os"
+            # A project may already have an unrelated script with the same name.
+            (target / "scripts").mkdir()
+            (target / "scripts/aios.py").write_text("raise SystemExit(1)", encoding="utf-8")
+            getting_started = (DOCS / f"getting-started{suffix}.md").read_text(encoding="utf-8")
+            for entry in (readme, getting_started):
+                self.assertIn(ORIGIN + prefix + section, entry)
+            self.assertNotIn("../notes", page)
+            self.assertIn("#project-skill", page)
+        else:
+            cwd, dest = base / "kit", "../notes"
+            python = ["python", "scripts/aios.py"]
+            kit = cwd
+        shutil.copytree(ROOT / "scripts", kit / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "assets/project-os", kit / "assets/project-os")
 
-    def assert_status(self, target, status):
-        packet = json.loads(self.cli(target, "relay", "--task", "LANG-1", "--route", "verify"))
-        self.assertEqual(status, packet["status"])
-        self.assertEqual(["docs/ai/project.json"] if status == "changed" else [], packet["report"]["changed_files"])
+        def snapshot(folder):
+            return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+        def execute(argv):
+            return subprocess.check_output([sys.executable, "-X", "utf8", *argv[1:]], cwd=cwd, timeout=30)
+
+        common = ["--target", dest, "--task", "LANG-1"]
+        relay = [*python, "relay", *common, "--route", "verify"]
+        self.assertEqual(shlex.split(commands["read-task"]), relay)
+        self.assertEqual(commands["check-id"], commands["read-task"])
+        if not installed:
+            self.assertIn(commands["read-task"], readme)
+            self.assertIn(commands["start-task"], readme)
+
+        def check_status(status):
+            before = snapshot(target)
+            packet = json.loads(execute(relay))
+            self.assertEqual(before, snapshot(target))
+            self.assertEqual(status, packet["status"])
+            if status == "missing":
+                self.assertIsNone(packet["report"])
+            else:
+                changed = ["docs/ai/project.json"] if status == "changed" else []
+                self.assertEqual(changed, packet["report"]["changed_files"])
+
+        initial = snapshot(kit)
+        execute([*python, "init", "--target", dest, "--lang", lang])
+        project = target / "docs/ai/project.json"
+        self.assertEqual(json.loads(project.read_bytes())["record_language"], lang)
+        check_status("missing")
+        for step, status in (("start-task", "pending"), ("report-failed", "failed"), ("report-passed", "current")):
+            reported = "passed" if status == "current" else status
+            write = shlex.split(commands[step])
+            self.assertEqual(write, [*python, "handoff", *common, "--summary", source["summary"],
+                                     "--file", "docs/ai/project.json", "--check", "record_language",
+                                     "--result", reported])
+            execute(write)
+            check_status(status)
+        project.write_bytes(project.read_bytes() + b"\n")
+        check_status("changed")
+        if installed:
+            self.assertEqual(initial, snapshot(kit))

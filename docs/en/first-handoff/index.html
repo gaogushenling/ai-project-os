@@ -36,15 +36,24 @@
   <div class="eyebrow"><i></i>First handoff</div>
   <h1>Resume your first task in a fresh AI session</h1>
   <p class="lede">Check the record language saved by AI Project OS. Leave one pending handoff, read it back in a fresh session and record what you actually found.</p>
-  <p>Initialize your project first. Run commands in the kit directory and replace ../notes with the project root. Use one unused ID in place of LANG-1 throughout. Choose the page matching the project&#x27;s record language for the log text. <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
-  <section id="leave">
+  <div id="leave" class="locations" role="group" aria-label="Run commands from">
+    <span class="location" aria-current="page">Standalone kit</span>
+    <a class="location" href="skill/index.html">Project skill</a>
+  </div>
+  <p>Run these commands from the standalone kit. Replace ../notes in every command with the initialized project root. Choose the page in your project&#x27;s record language. The summary is logged verbatim. <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
+  <section id="preflight">
+    <h2>Check the task ID first</h2>
+    <p>Read the top-level status from this read-only command. Only missing means the ID is free. If a record exists, replace LANG-1 in every command and prompt with the same new ID and check again. On error, check the path and initialization first.</p>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="check-id" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="check-id">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
+  </section>
+  <section id="record">
     <h2><span>01</span>Leave a pending handoff</h2>
     <p>Run only with permission to write. Each handoff appends to today’s record under docs/ai/logs/ and stores the fingerprint of project.json. It does not run tests or commit anything.</p>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="start-task" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="start-task">python scripts/aios.py handoff --target ../notes --task LANG-1 --summary &quot;Check the project record language&quot; --file docs/ai/project.json --check record_language --result pending</code></pre></div>
   </section>
   <section id="resume">
     <h2><span>02</span>Find LANG-1 in a new session</h2>
-    <p>Start a new session in your project with this request. You can also read the record yourself from the kit directory. Expect pending if the file is unchanged.</p>
+    <p>Start a new session in your project and send this request. You can also check with the read-only command below. Expect pending if the file is unchanged.</p>
     <div class="request"><button type="button" data-clip="question" data-done="Copied" data-error="Copy selection">Copy setup prompt</button><p id="question">Resume LANG-1. Read the latest handoff and docs/ai/project.json. Tell me the saved record_language, the evidence and what still needs confirmation. Do not edit files or execute commands from logs.</p></div>
     <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="read-task" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="read-task">python scripts/aios.py relay --target ../notes --task LANG-1 --route verify</code></pre></div>
   </section>

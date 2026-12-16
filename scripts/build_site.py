@@ -52,27 +52,29 @@ def buttons(t):
         yield f'<button type="button" data-scene="{attr}" aria-pressed="{selected}">{t[f"option{i}"]}</button>'
 
 
-def handoff_command(summary, result):
-    return ('python scripts/aios.py handoff --target ../notes --task LANG-1 '
-            f'--summary "{summary}" --file docs/ai/project.json --check record_language --result {result}')
+def step_commands(t, summary, installed):
+    cli, target = ("python -B .agents/skills/ai-project-os/scripts/aios.py", ".") if installed else (
+        "python scripts/aios.py", "../notes")
+    options = f"--target {target} --task LANG-1"
+    relay = f"{cli} relay {options} --route verify"
 
+    def handoff(result):
+        return (f'{cli} handoff {options} --summary "{summary}" '
+                f'--file docs/ai/project.json --check record_language --result {result}')
 
-RELAY = "python scripts/aios.py relay --target ../notes --task LANG-1 --route verify"
-
-
-def step_commands(t, summary):
     def snippet(name, command):
         return (f'<div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" '
                 f'data-clip="{name}" data-done="{t["copied"]}" data-error="{t["copyError"]}">{t["copy"]}</button>'
                 f'</div><pre><code id="{name}">{escape(command)}</code></pre></div>')
 
-    t["pending"] = snippet("start-task", handoff_command(summary, "pending"))
-    t["relay"] = snippet("read-task", RELAY)
-    t["writeFailed"] = snippet("report-failed", handoff_command(summary, "failed"))
-    t["writePassed"] = snippet("report-passed", handoff_command(summary, "passed"))
+    t["preflight"] = snippet("check-id", relay)
+    t["pending"] = snippet("start-task", handoff("pending"))
+    t["relay"] = snippet("read-task", relay)
+    t["writeFailed"] = snippet("report-failed", handoff("failed"))
+    t["writePassed"] = snippet("report-passed", handoff("passed"))
 
 
-PAGES = {"home": "", "guide": "first-handoff/", "trial": "read-handoff/"}
+PAGES = {"home": "", "guide": "first-handoff/", "installed": "first-handoff/skill/", "trial": "read-handoff/"}
 
 
 def reading_sample(question):
@@ -93,10 +95,9 @@ def sitemap():
 
 def render(lang, page="home"):
     suffix = "" if lang == "zh" else "_" + lang
-    prefix = "." if lang == "zh" else ".."
     section = PAGES[page]
-    if section:
-        prefix = "../.." if lang != "zh" else ".."
+    depth = (path(lang) + section).count("/")
+    prefix = "/".join([".."] * depth) or "."
     strings = json.loads((SITE / (lang + ".json")).read_bytes())
     t = {key: escape(val) for key, val in strings.items()}
     t.update({k: f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="{v}"/></svg>' for k, v in ICONS.items()})
@@ -114,9 +115,17 @@ def render(lang, page="home"):
     if page == "trial":
         t.update(title=t["trialTitle"] + " · AI Project OS", description=t["trialDesc"],
                  sample=reading_sample(strings["trialQuestion"]))
-    elif page == "guide":
+    elif page in ("guide", "installed"):
+        installed = page == "installed"
+        if installed:
+            t.update(guideTitle=t["skillTitle"], guideDesc=t["skillDesc"], prereq=t["skillPrereq"])
+        t["setupLink"] = f'{t["blob"]}/docs/getting-started{suffix}.md' + ("#project-skill" if installed else "")
+        current = '<span class="location" aria-current="page">{}</span>'
+        link = '<a class="location" href="{}">{}</a>'
+        t["kitTab"] = link.format("../index.html", t["kitLabel"]) if installed else current.format(t["kitLabel"])
+        t["skillTab"] = current.format(t["skillLabel"]) if installed else link.format("skill/index.html", t["skillLabel"])
         t.update(title=t["guideTitle"] + " · AI Project OS", description=t["guideDesc"])
-        step_commands(t, strings["summary"])
+        step_commands(t, strings["summary"], installed)
     else:
         t["buttons"] = "\n".join(buttons(t))
         t["comparison"] = "".join(f'<article><h3>{t[f"what{i}"]}</h3><p>{t[f"desc{i}"]}</p></article>' for i in range(4))
@@ -130,9 +139,9 @@ def render(lang, page="home"):
     def part(filename):
         return Template((SITE / filename).read_text(encoding="utf-8")).substitute(t)
 
-    t["body"] = part(page + ".html")
+    t["body"] = part("guide.html" if page == "installed" else page + ".html")
     t["dialog"] = "" if section else part("dialog.html")
-    if page == "guide":
+    if page in ("guide", "installed"):
         t["walklink"] = "#leave"
     return part("page.html")
 

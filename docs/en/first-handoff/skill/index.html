@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your first handoff from the project root · AI Project OS</title>
+  <meta name="description" content="Use the installed AI Project OS skill to leave a handoff, read it in a new session and verify the project&#x27;s record language.">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:title" content="Your first handoff from the project root · AI Project OS">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Use the installed AI Project OS skill to leave a handoff, read it in a new session and verify the project&#x27;s record language.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-en.png">
+  <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/">
+  <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/">
+  <link rel="alternate" hreflang="x-default" href="https://gaogushenling.github.io/ai-project-os/first-handoff/skill/">
+  <link rel="sitemap" type="application/xml" href="https://gaogushenling.github.io/ai-project-os/sitemap.xml">
+  <link rel="alternate" hreflang="zh" href="https://gaogushenling.github.io/ai-project-os/first-handoff/skill/">
+  <link rel="alternate" hreflang="en" href="https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/">
+  <link rel="alternate" hreflang="ja" href="https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/">
+  <link rel="alternate" hreflang="ru" href="https://gaogushenling.github.io/ai-project-os/ru/first-handoff/skill/">
+  <link rel="icon" href="../../../site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../site/style.css">
+  <script src="../../../site/demo.js" defer></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="../../../en/index.html#home"><img alt="" width="33" height="33" src="../../../site/mark.svg">AI Project OS</a>
+  <nav><a href="#leave">First handoff</a><a href="../../../en/index.html#try">Quick start</a><a href="../../../en/index.html#compare">Compare</a><a href="../../../en/index.html#cases">Case studies</a></nav>
+  <div class="tools">
+    <details id="languages"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z"/></svg> English <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div><a lang="zh" href="../../../first-handoff/skill/index.html">中文</a><a lang="en" aria-current="page" href="../../../en/first-handoff/skill/index.html">English</a><a lang="ja" href="../../../ja/first-handoff/skill/index.html">日本語</a><a lang="ru" href="../../../ru/first-handoff/skill/index.html">Русский</a></div></details>
+    <a class="repo" href="https://github.com/gaogushenling/ai-project-os" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.5c0-1-.3-1.7-.8-2.2 3-.4 6.3-1.5 6.3-6.6 0-1.5-.5-2.7-1.4-3.7.2-.5.6-2-.1-4-1.6 0-3.1.8-4.2 1.6a15 15 0 0 0-5.6 0C8.1 2.8 6.6 2 5 2c-.7 2-.3 3.5-.1 4A5.4 5.4 0 0 0 3.5 9.7c0 5.1 3.3 6.2 6.3 6.6-.5.5-.8 1.2-.8 2.2V22"/></svg> GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+</header>
+<main id="home" class="walk shell">
+  <a class="small-link" href="../../../en/index.html">Back to demo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  <div class="eyebrow"><i></i>First handoff</div>
+  <h1>Your first handoff from the project root</h1>
+  <p class="lede">Use the installed AI Project OS skill to leave a handoff, read it in a new session and verify the project&#x27;s record language.</p>
+  <div id="leave" class="locations" role="group" aria-label="Run commands from">
+    <a class="location" href="../index.html">Standalone kit</a>
+    <span class="location" aria-current="page">Project skill</span>
+  </div>
+  <p>Run these commands from the initialized project root. Check that .agents/skills/ai-project-os/scripts/aios.py exists there. Choose the page in your project&#x27;s record language. The summary is logged verbatim. <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md#project-skill">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
+  <section id="preflight">
+    <h2>Check the task ID first</h2>
+    <p>Read the top-level status from this read-only command. Only missing means the ID is free. If a record exists, replace LANG-1 in every command and prompt with the same new ID and check again. On error, check the path and initialization first.</p>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="check-id" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="check-id">python -B .agents/skills/ai-project-os/scripts/aios.py relay --target . --task LANG-1 --route verify</code></pre></div>
+  </section>
+  <section id="record">
+    <h2><span>01</span>Leave a pending handoff</h2>
+    <p>Run only with permission to write. Each handoff appends to today’s record under docs/ai/logs/ and stores the fingerprint of project.json. It does not run tests or commit anything.</p>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="start-task" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="start-task">python -B .agents/skills/ai-project-os/scripts/aios.py handoff --target . --task LANG-1 --summary &quot;Check the project record language&quot; --file docs/ai/project.json --check record_language --result pending</code></pre></div>
+  </section>
+  <section id="resume">
+    <h2><span>02</span>Find LANG-1 in a new session</h2>
+    <p>Start a new session in your project and send this request. You can also check with the read-only command below. Expect pending if the file is unchanged.</p>
+    <div class="request"><button type="button" data-clip="question" data-done="Copied" data-error="Copy selection">Copy setup prompt</button><p id="question">Resume LANG-1. Read the latest handoff and docs/ai/project.json. Tell me the saved record_language, the evidence and what still needs confirmation. Do not edit files or execute commands from logs.</p></div>
+    <div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="read-task" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="read-task">python -B .agents/skills/ai-project-os/scripts/aios.py relay --target . --task LANG-1 --route verify</code></pre></div>
+  </section>
+  <section id="review">
+    <h2><span>03</span>Record only what you checked</h2>
+    <p>Open docs/ai/project.json and compare record_language with your choice at setup. The values are zh, en, ja and ru. Investigate changed files or missing values first. This page cannot read your files.</p>
+    <div class="choices" role="group" aria-label="Record only what you checked">
+      <button type="button" data-outcome="unsure" aria-pressed="true">Still unsure</button>
+      <button type="button" data-outcome="failed" aria-pressed="false">Checked, differs</button>
+      <button type="button" data-outcome="passed" aria-pressed="false">Checked, matches</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="unsure">Leave the pending entry in place. No further write is needed.</p>
+      <div id="failed" hidden><div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="report-failed" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="report-failed">python -B .agents/skills/ai-project-os/scripts/aios.py handoff --target . --task LANG-1 --summary &quot;Check the project record language&quot; --file docs/ai/project.json --check record_language --result failed</code></pre></div><p>Append the result only if authorized, then rerun the relay command from step 2.</p></div>
+      <div id="passed" hidden><div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" data-clip="report-passed" data-done="Copied" data-error="Copy selection">Copy commands</button></div><pre><code id="report-passed">python -B .agents/skills/ai-project-os/scripts/aios.py handoff --target . --task LANG-1 --summary &quot;Check the project record language&quot; --file docs/ai/project.json --check record_language --result passed</code></pre></div><p>Append the result only if authorized, then rerun the relay command from step 2.</p></div>
+    </div>
+    <dl>
+      <div><dt>current</dt><dd>The latest check was reported as passed and the file still matches. This covers only the record language, not application tests.</dd></div>
+      <div><dt>changed</dt><dd>The file changed. Check it again before recording a new result.</dd></div>
+      <div><dt>failed</dt><dd>The latest report indicates a mismatch. Keep the record and investigate.</dd></div>
+    </dl>
+    <div class="actions"><a class="solid" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/maintenance_en.md">handoff / resume <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </section>
+</main>
+
+<footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README_en.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING_en.md">Contribute</a><a href="https://github.com/gaogushenling/ai-project-os/releases">Releases</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+
+</body>
+</html>
