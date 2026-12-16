@@ -2,110 +2,84 @@
 
 **中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-**换个会话，继续上次的工作。** 把项目规则、验证命令和交接证据留在仓库里。下一位开发者或 AI 可以追到原始记录，知道该从哪里开始、还差什么。
+**上个会话说测试通过了。你改了代码，还没提交。下个会话知道该重测吗？**
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE)
-
-[接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
-
-[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v3.1.0
+AI Project OS 把项目规则、验证命令和交接记录保存在 Git 仓库里。换人接手，或从 Codex 切到 Claude Code、Cursor，都能核对上次验证过的文件，知道哪些结论需要重新确认。
 
 ## 先试一次离线交接
 
-只需 Git 和 Python。演示在临时目录运行，无需模型或 API 密钥。
+一件商品 6 元，买 3 件。上次测试通过后，有人把乘法改成了加法。Git 提交号没变，购物车总价却从 18 元变成了 9 元。
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py demo
+python scripts/aios.py benchmark
 ```
 
-| 演示场景 | 需要解决的问题 | 如何判断通过 |
+只需 Git 和 Python 3.11+。克隆后可离线运行，示例使用临时仓库，无需模型或 API 密钥。
+
+| 改了什么 | 实际重跑 | 核对上次登记的文件 |
 | --- | --- | --- |
-| 单仓库 | 规则生成了，下一次克隆能拿到吗？ | 体检能从 Git 提交中找到共享文件 |
-| 多仓库 | 前端、后端共用规则，会把代码一起提交吗？ | 父仓索引里没有子仓源码或 Git 链接 |
-| 已有规范 | 接入后原有规则还能保留吗？ | 发现断开的入口，接通后原文逐字节保留 |
+| 只改说明文档 | 通过 | 文件未变 |
+| 改了计算逻辑，尚未提交 | 失败 | `cart.py` 已变，需重测 |
+| 恢复计算逻辑，只把期望值改成 19 | 失败 | `test_cart.py` 已变，需重测 |
 
-三行结果都应从 `partial` 变成 `ready`。演示还要求新进程从相似编号中精确找回 `DEMO-7`，同时保留续办和验证两组要求。[查看验收方法与真实效果对照设计](./examples/README.md)。
+**6 种固定状态里，只看历史会误用 3 次通过记录，核对文件后误用 0 次。** 示例每次都重跑测试。实际交接只比对登记过的文件，漏记的依赖或环境变化仍可能让测试失败。
 
-**上个会话说测试通过，今天还能沿用吗？** 下面的命令会在临时仓库里跑一个购物车测试，分别修改说明文档、计算逻辑和测试文件。在浏览器打开 `cart.html`，可以看到协作层已接入，但有一项测试输入已改变，需要复验。
+想看单仓、多仓和已有规则的项目如何交接？运行 `python scripts/aios.py demo`。三个示例都应显示 `partial → ready`，并由新进程找回 `DEMO-7`。[查看三个示例](./examples/README.md)
 
-```sh
-python scripts/aios.py benchmark --html cart.html
-```
+[看故障时的报告](./examples/reports/cart-zh.png) · [用本仓库的 4 次提交复现一次误报](./examples/history/README.md)
 
-默认生成中文报告。可加 `--lang en`、`--lang ja` 或 `--lang ru`。请使用新文件名。命令只在临时示例中跑测试，真实项目的交接命令只记录你报告的结果和选定文件指纹。
+## 接入自己的项目
 
-<details>
-<summary>查看故障复现时的体检报告</summary>
-
-![查看故障复现时的体检报告](./examples/reports/cart-zh.png)
-
-</details>
-
-在临时项目中生成一份可直接解析的交接包，运行 `python scripts/aios.py demo --packet`。接手时用 `relay` 同时查看上次检查、决策依据、失败尝试、下一步和当前项目的检查要求。
-
-[在检查前识别风险，保留首次结果](./docs/checks.md) · 先用演示查看哪些条件会让检查停下，再给你已批准的测试留下可复核的记录。
-
-[按改动规划验收，在新会话复验](./docs/feedback.md) · 从任务风险定位缺失的验证，按实际记录选择下一步。
-
-## 用两期证据复盘
-
-从已记录的结果找出值得复验的环节。先选一项问题，补充能暴露该问题的测试，再用下一期同口径的结果核对变化。
-
-```sh
-python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html --lang zh
-```
-
-[项目复盘与持续改进](./docs/review.md)
-
-## 在你的项目中使用
-
-把本仓库和目标项目交给 AI，复制下面这段话。
+**已有 AGENTS.md 也可以用。** 原来的规则说明项目该怎么做，交接记录说明某次任务具体查过什么。把工具包和目标项目一起交给 AI，复制下面这段话。
 
 > 帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。
 
-也可以在工具包目录手动操作。把 `../notes` 换成目标项目根目录，前两条命令只读。
+[打开接入指南](./docs/getting-started.md) · [查看各客户端如何读取同一份记录](./docs/tools.md)
+
+<details>
+<summary>手动接入，先看会改哪些文件</summary>
+
+在工具包目录执行，把 `../notes` 换成目标项目根目录。前两条只读。
 
 ```sh
 python scripts/aios.py detect --target ../notes
 python scripts/aios.py init --target ../notes --dry-run
 ```
 
-确认范围后再初始化，按体检建议补齐项目事实与版本记录。
+确认范围后再执行。选好记录语言，核对预演并确认写入。
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
 
-首次运行 `init --interactive` 时，先选记录语言，再检查预演并确认写入。新项目把选择保存在 `docs/ai/project.json` 的 `record_language` 字段，后续会话直接沿用。脚本也可以用 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru` 指定。
+首次看到 `partial` 时，核实项目命令、工作目录和入口，按项目流程审阅并提交协作文件，再跑体检。`ready` 只代表本地文件和 Git 检查通过。
 
-首次看到 `partial` 很正常。请核实 `docs/ai/project.json` 中的命令、工作目录和验收标准，检查入口，按项目流程提交经审阅的协作文件，再跑一次体检。`ready` 表示本地文件与 Git 检查通过。还需在实际客户端新建会话，确认它能指出测试命令和依据。
+</details>
 
-## 日常使用
+## 下次打开新会话
 
-在协作层根目录打开 AI，直接描述任务。例如“继续 APP-1，核对测试结果，告诉我还有什么未完成”。工具包提供以下只读检查。
+在项目根目录直接描述任务，例如“继续 APP-1。上次跑了什么测试？哪些文件变了？下一步该做什么？”用自己已记录的任务编号替换 `APP-1`。
 
 ```sh
+python scripts/aios.py resume --target ../notes --task APP-1 --require-current
 python scripts/aios.py relay --target ../notes --task APP-1 --route verify
-python scripts/aios.py resume --target ../notes --task APP-1
-python scripts/aios.py context --target ../notes --task "继续 APP-1 并验证"
-python scripts/aios.py memory --target ../notes --review
-python scripts/aios.py profile --target ../notes
-python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
-python scripts/aios.py upgrade --target ../notes --dry-run
 ```
 
-只想看项目需要哪些工具时，`recommend` 在本地核对依赖、已声明能力和锁定内容。它会解释候选项和替代办法，默认最多三项。跨会话复用检查结果前，请先看[如何记录输入并判断是否需要重测](./docs/maintenance.md)。
+`handoff` 记录你报告的结果和选定文件的指纹，不会执行测试。`resume --require-current` 检查最新记录的输入。[记录第一条交接](./docs/maintenance.md) · [查看跨工具协议](./docs/protocol.md)
 
-| 想做什么 | 从这里开始 |
-| --- | --- |
-| 识别项目文件、命令来源和缺失项 | [探测与体检](./docs/adoption.md) |
-| 用 Codex、Claude Code、Cursor、GitHub Copilot 共享项目事实 | [入口预览与客户端验收](./docs/tools.md) |
-| 查看加载范围、归档或恢复纠偏 | [上下文和记忆](./docs/maintenance.md) |
-| 合并新版协议，保留本地定制 | [升级、冲突与回退](./docs/upgrade.md) |
-| 选择项目级 Skill 或 MCP Server | [可选能力目录](./references/recommended-integrations.md) |
+## 再试两个实际问题
+
+- **换一个提交就要全部重测吗？** 运行 `python scripts/aios.py case-study` 回放本仓库的历史。9 次判断中，按提交号会额外复验 6 次，按文件会多验 1 次。两个结论共用一个文件时，只改其中一项也会触发两项复验。
+- **希望保留一份可分享的报告？** 运行 `python scripts/aios.py benchmark --html cart.html`，用浏览器打开新生成的中文报告。文件名已存在时请换个名字。
+
+[排查接入问题](./docs/adoption.md) · [管理多仓](./docs/workspace.md) · [升级与回退](./docs/upgrade.md) · [选择 Skill 和 MCP Server](./references/recommended-integrations.md)
+
+[规划验收](./docs/feedback.md) · [记录检查结果](./docs/checks.md) · [衡量实际效果](./docs/outcomes.md) · [复盘](./docs/review.md) · [更新说明](./CHANGELOG.md)
+
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.1.0
 
 ## 初衷与目标
 
@@ -119,6 +93,7 @@ python scripts/aios.py upgrade --target ../notes --dry-run
 `references/recommended-integrations.json` 中一个源码仓库只保留一条推荐。推荐项不自动安装或启用。先核对来源、许可证和目标路径，再按需选择。项目级默认目录为 `.agents/skills`，MCP 配置默认路径为 `.codex/config.toml`。
 
 ```sh
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
 python scripts/list_recommended_integrations.py
 python scripts/install_project_integration.py --help
 python scripts/aios.py validate --target ../notes --strict
@@ -127,6 +102,8 @@ python scripts/aios.py validate --target ../notes --strict
 校验器对照清单和锁文件核对技能及托管配置。密钥筛查是启发式检查。运行权限、客户端是否加载、线上状态和产品验收仍需独立证据。
 
 </details>
+
+试过一次真实交接？欢迎在[反馈区](https://github.com/gaogushenling/ai-project-os/issues)告诉我们，你用了什么工具、新会话遗漏了什么。示例请去掉私有信息。
 
 [贡献与反馈](./CONTRIBUTING.md)
 
