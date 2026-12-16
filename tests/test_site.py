@@ -50,7 +50,12 @@ class SiteTests(unittest.TestCase):
                 if link.startswith("#"):
                     self.assertIn(link[1:], page.ids)
                 elif link.startswith("https://github.com/gaogushenling/ai-project-os/blob/main/"):
-                    self.assertTrue((ROOT / link.split("/blob/main/", 1)[1]).is_file(), link)
+                    relative, sep, anchor = link.split("/blob/main/", 1)[1].partition("#")
+                    target = (ROOT / relative).resolve()
+                    self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), link)
+                    if sep:
+                        self.assertTrue(anchor, link)
+                        self.assertIn(f'<a name="{anchor}"></a>', target.read_text(encoding="utf-8"), link)
                 elif not link.startswith("https://"):
                     target = (base / link).resolve()
                     self.assertTrue(target.is_relative_to(DOCS) and target.is_file(), link)

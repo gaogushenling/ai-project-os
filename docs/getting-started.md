@@ -18,6 +18,28 @@ AI Project OS 为现有项目或产品工作区增加一层轻量、可移植的
 
 在工具包根目录运行 `python scripts/aios.py demo` 体验[三个临时项目](../examples/README.md)。写入前先用 `python scripts/aios.py detect --target ../notes` [探测项目](./adoption.md)，将 `../notes` 换成实际协作层根目录。完成后运行 `python scripts/aios.py doctor --target ../notes`。原入口未接通时先预览[共享指令](./tools.md)，再在实际客户端验收一项任务。
 
+<a name="snapshot"></a>
+
+## 用自己的文件试一次，无需初始化
+
+先用下方命令核对本工具包的 README。要检查自己的项目，把 `.` 换成目标根目录，`README.md` 换成相对路径。可重复 `--file` 选择 1 至 32 个不同的普通文件，每个最多 32 MiB。请避开私密文件，输出包含路径和指纹，仅供本地使用。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang zh
+```
+
+`--interactive` 在内存中保留第一次读取的结果。直接按回车可看到 `unchanged`。在编辑器中保存一次改动后再按回车，`changed_files` 会列出变化。输入 `q` 取消。`--lang` 只切换提示语言。
+
+### 在两个会话之间比较文件
+
+跨会话时，去掉 `--interactive --lang zh`，在实际验证时运行一次，自己保留 `input_sha256`。新会话在同一个根目录下使用同一组 `--file`，追加 `--compare` 和先前的 64 位摘要。它只比较整组相对路径和文件字节，顺序无关。路径或换行变化也会影响结果。摘要不包含项目身份。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md
+```
+
+退出码 0 表示生成指纹或内容相同，1 表示有变化，2 表示取消或无法比较。文件缺失、链接或读取失败时先排查。`checks_run` 始终为 `false`。未选中的依赖或环境仍可能变化。如果当时没留指纹，无法事后证明测试时的内容。
+
 <a name="project-skill"></a>
 
 ## 从已安装的 Skill 开始

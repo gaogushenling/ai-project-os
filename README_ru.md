@@ -20,7 +20,7 @@ python scripts/aios.py benchmark
 
 Git и Python 3.11+. Пример работает автономно, без модели и ключа.
 
-[ai-project-os-3.3.0.zip][kit-zip] → Распакуйте архив и выполните `python scripts/aios.py benchmark` в распакованной папке.
+[ai-project-os-3.4.0.zip][kit-zip] → Распакуйте архив и выполните `python scripts/aios.py benchmark` в распакованной папке.
 
 | Изменение | Повторный тест | Сверка файлов |
 | --- | --- | --- |
@@ -37,6 +37,19 @@ Git и Python 3.11+. Пример работает автономно, без м
 [Испытать 6 сценариев](https://gaogushenling.github.io/ai-project-os/ru/) · [Что видят Codex и Copilot во вложенном репозитории?](./examples/cases/README_ru.md)
 
 [![Повтор теста корзины и сверки файлов за 25 секунд](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ru/#home)
+
+<details>
+<summary>Проверьте свои файлы до настройки</summary>
+
+В каталоге комплекта запустите команду и нажмите Enter для результата unchanged. Замените точку на корень проекта, а README.md на относительный путь к своему файлу. Сохраните правку до нажатия Enter, чтобы увидеть список changed_files.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ru
+```
+
+Команда только читает выбранные файлы. Она не пишет журнал и не запускает тесты. Зависимости и окружение проверьте отдельно. [Сравнение файлов между сеансами](./docs/getting-started_ru.md#snapshot)
+
+</details>
 
 ## Подключите свой проект
 
@@ -114,7 +127,7 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 [План проверки](./docs/feedback_ru.md) · [Журнал проверок](./docs/checks_ru.md) · [Оценка эффекта](./docs/outcomes_ru.md) · [Разбор результатов](./docs/review_ru.md) · [История изменений](./CHANGELOG_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.3.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## Для чего нужен проект
 

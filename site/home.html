@@ -46,6 +46,18 @@ cd ai-project-os
         <div class="output"><span>$falsepass</span><strong>3 → 0</strong></div>
       </div>
     </section>
+    <div class="shell snapshot">
+      <details class="answer">
+        <summary>$snapshotTitle $down</summary>
+        <p>$snapshotHow</p>
+        <div class="terminal">
+          <div class="bar"><span>snapshot</span><button type="button" data-clip="snapshot-command" data-done="$copied" data-error="$copyError">$copy</button></div>
+          <pre><code id="snapshot-command">python scripts/aios.py snapshot --target . --file README.md --interactive --lang $lang</code></pre>
+        </div>
+        <p>$snapshotLimits</p>
+        <a class="small-link" href="$blob/docs/getting-started$suffix.md#snapshot">$snapshotMore $out</a>
+      </details>
+    </div>
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; $compare</div><h2>$comparetitle</h2>

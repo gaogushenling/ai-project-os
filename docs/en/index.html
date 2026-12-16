@@ -68,7 +68,7 @@
     <section class="shell two" id="try">
       <div><div class="eyebrow">01 &nbsp;/&nbsp; Quick start</div><h2>Reproduce a stale pass</h2><p>Requires Git and Python 3.11+. Using the ZIP? Extract it, open the folder containing scripts/aios.py and run the last line only. The demo uses a temporary repository and needs no model or key.</p>
         <div class="viz-links">
-          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Choose ai-project-os-3.3.0.zip in Assets <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Choose ai-project-os-3.4.0.zip in Assets <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Having trouble? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -84,6 +84,18 @@ cd ai-project-os
         <div class="output"><span>False passes · history → file checks</span><strong>3 → 0</strong></div>
       </div>
     </section>
+    <div class="shell snapshot">
+      <details class="answer">
+        <summary>Try your own files before setup <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>Run this from the kit and press Enter for unchanged. To try your own files, replace . with your project root and README.md with a relative path. Save an edit in your editor before pressing Enter to see changed_files.</p>
+        <div class="terminal">
+          <div class="bar"><span>snapshot</span><button type="button" data-clip="snapshot-command" data-done="Copied" data-error="Copy selection">Copy commands</button></div>
+          <pre><code id="snapshot-command">python scripts/aios.py snapshot --target . --file README.md --interactive --lang en</code></pre>
+        </div>
+        <p>Only the selected files are read. No log or test run. Check the environment and dependencies separately.</p>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md#snapshot">Compare files across sessions <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </details>
+    </div>
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; Compare</div><h2>Already have AGENTS.md?</h2>

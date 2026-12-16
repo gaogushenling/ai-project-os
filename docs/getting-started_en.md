@@ -8,6 +8,28 @@ AI Project OS adds a small, portable collaboration layer to an existing project 
 
 Run `python scripts/aios.py demo` from the kit to see [three temporary projects](../examples/README_en.md). [Discover the target](./adoption_en.md) with `python scripts/aios.py detect --target ../notes` before writing. Replace `../notes` with the collaboration root. Use `python scripts/aios.py doctor --target ../notes` after setup. If an existing entry is disconnected, preview a [shared instruction pointer](./tools_en.md). Check the client with one real task.
 
+<a name="snapshot"></a>
+
+## Try your own files before setup
+
+Start with the kit's README. For your own project, replace `.` with its root and `README.md` with a relative path. Repeat `--file` for 1–32 distinct regular files, up to 32 MiB each. Skip private files and keep the paths and digests in the output local.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
+```
+
+`--interactive` holds the first reading in memory. Press Enter for `unchanged`, or save an edit in your editor first to see `changed_files`. Type `q` to cancel. `--lang` controls only the prompt.
+
+### Compare files across sessions
+
+For a later session, omit `--interactive --lang en`. Run the command at the time of your actual check and retain `input_sha256`. From the same root, repeat the same `--file` selection with `--compare` followed by that 64-character digest. This compares the set of relative paths and file bytes as a whole. Order is irrelevant, but renames and line endings count. The digest does not identify a project.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md
+```
+
+Exit 0 means a snapshot was produced or the selection matched, 1 means it changed, and 2 means cancellation or an unavailable comparison. Check missing, linked or unreadable files. `checks_run` is always `false`. Dependencies and environment may have changed. A snapshot taken later cannot establish what was tested earlier.
+
 <a name="project-skill"></a>
 
 ## Start from a project-local skill

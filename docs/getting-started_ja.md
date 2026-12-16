@@ -8,6 +8,28 @@ AI Project OS は、既存のプロジェクトや製品のワークスペース
 
 キットのルートで `python scripts/aios.py demo` を実行すると、[一時的に作成される 3 つのプロジェクト](../examples/README_ja.md)を試せます。書き込む前に `python scripts/aios.py detect --target ../notes` で[対象を調査](./adoption_ja.md)します。`../notes` は共同作業レイヤーのルートに置き換えてください。設定後に `python scripts/aios.py doctor --target ../notes` を実行します。既存の指示ファイルからレイヤーを参照できない場合は、[共通の指示への参照を追加する方法](./tools_ja.md)をプレビューしてください。最後に、実際のタスクを 1 件使ってクライアントの動作を確かめます。
 
+<a name="snapshot"></a>
+
+## 初期化せずに自分のファイルで試す
+
+まずキットの README を使います。自分のプロジェクトでは `.` をルートに、`README.md` を相対パスに置き換えます。`--file` を繰り返して異なる通常ファイルを 1～32 件指定できます。各 32 MiB までです。機密ファイルは避け、出力のパスと指紋はローカルに保管してください。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
+```
+
+`--interactive` では最初の読み取り結果をメモリに保持します。そのまま Enter で `unchanged`、編集を保存してから Enter で `changed_files` を確認できます。`q` で中止します。`--lang` は案内の言語だけを指定します。
+
+### セッションをまたいでファイルを比較する
+
+別のセッションで比較するには `--interactive --lang ja` を外し、実際の検証時に実行して `input_sha256` を控えます。同じルートで同じ `--file` の組を指定し、`--compare` の後に 64 文字の指紋を付けます。比較の対象は相対パスと内容の組全体です。順番には依存しませんが、改名や改行コードの変更は影響します。指紋にプロジェクトの識別情報は含みません。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md
+```
+
+終了コード 0 は指紋の作成または一致、1 は変更、2 は中止または比較不能です。欠落やリンク、読み取り権限を確認してください。`checks_run` は常に `false` です。対象外の依存関係や環境は変化し得ます。後から作った指紋で過去の検証時の状態を証明することはできません。
+
 <a name="project-skill"></a>
 
 ## プロジェクト内のスキルから始める

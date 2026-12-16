@@ -2,7 +2,7 @@
 
 [中文](./upgrade.md) | **English** | [日本語](./upgrade_ja.md) | [Русский](./upgrade_ru.md)
 
-Kit v3.3.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+Kit v3.4.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
 
 Run these commands from the kit with Python 3.11 or newer. Replace `../notes` with your existing collaboration root. Stop other writers and review uncommitted changes first. Run the first command and review its output before applying the update.
 

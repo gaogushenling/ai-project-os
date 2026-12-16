@@ -68,7 +68,7 @@
     <section class="shell two" id="try">
       <div><div class="eyebrow">01 &nbsp;/&nbsp; Быстрый старт</div><h2>Проверьте сами</h2><p>Нужны Git и Python 3.11+. Если скачали ZIP, распакуйте его и выполните только последнюю строку из папки с scripts/aios.py. Пример использует временный репозиторий без модели и ключа.</p>
         <div class="viz-links">
-          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">В Assets выберите ai-project-os-3.3.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">В Assets выберите ai-project-os-3.4.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md">Инструкция по настройке <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="../ru/first-handoff/index.html">Первая передача <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md">Есть проблема? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -84,6 +84,18 @@ cd ai-project-os
         <div class="output"><span>Ошибки · история → сверка файлов</span><strong>3 → 0</strong></div>
       </div>
     </section>
+    <div class="shell snapshot">
+      <details class="answer">
+        <summary>Проверьте свои файлы до настройки <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>В каталоге комплекта запустите команду и нажмите Enter для результата unchanged. Замените точку на корень проекта, а README.md на относительный путь к своему файлу. Сохраните правку до нажатия Enter, чтобы увидеть список changed_files.</p>
+        <div class="terminal">
+          <div class="bar"><span>snapshot</span><button type="button" data-clip="snapshot-command" data-done="Скопировано" data-error="Скопируйте текст">Копировать</button></div>
+          <pre><code id="snapshot-command">python scripts/aios.py snapshot --target . --file README.md --interactive --lang ru</code></pre>
+        </div>
+        <p>Команда только читает выбранные файлы. Она не пишет журнал и не запускает тесты. Зависимости и окружение проверьте отдельно.</p>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ru.md#snapshot">Сравнение файлов между сеансами <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </details>
+    </div>
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; Сравнение</div><h2>Уже есть AGENTS.md?</h2>

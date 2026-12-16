@@ -20,7 +20,7 @@ python scripts/aios.py benchmark
 
 Git と Python 3.11 以上が必要です。一時リポジトリでオフライン実行でき、モデルもキーも不要です。
 
-[ai-project-os-3.3.0.zip][kit-zip] を展開し、展開先のフォルダーで `python scripts/aios.py benchmark` を実行します。
+[ai-project-os-3.4.0.zip][kit-zip] を展開し、展開先のフォルダーで `python scripts/aios.py benchmark` を実行します。
 
 | 変更内容 | 再テスト結果 | 記録したファイルの照合 |
 | --- | --- | --- |
@@ -35,6 +35,19 @@ Git と Python 3.11 以上が必要です。一時リポジトリでオフライ
 [不具合発生時のレポート](./examples/reports/cart-ja.png) · [このリポジトリの 4 つのコミットで過剰な再確認を再現](./examples/history/README_ja.md)
 
 [![カートの不具合とファイル照合を 25 秒で再現](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ja/#home)
+
+<details>
+<summary>初期化せずに自分のファイルで試す</summary>
+
+キットのルートで実行し、Enter を押すと unchanged と表示されます。自分のファイルで試すには、. をプロジェクトのルートに、README.md を相対パスに置き換えます。編集を保存してから Enter を押すと changed_files で差分を確認できます。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
+```
+
+指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。 [セッションをまたいでファイルを比較する](./docs/getting-started_ja.md#snapshot)
+
+</details>
 
 ## 自分のプロジェクトに導入する
 
@@ -112,7 +125,7 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 [検証計画](./docs/feedback_ja.md) · [検証の記録](./docs/checks_ja.md) · [効果測定](./docs/outcomes_ja.md) · [振り返り](./docs/review_ja.md) · [変更履歴](./CHANGELOG_ja.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.3.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## このプロジェクトの目的
 

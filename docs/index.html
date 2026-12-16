@@ -68,7 +68,7 @@
     <section class="shell two" id="try">
       <div><div class="eyebrow">01 &nbsp;/&nbsp; 快速开始</div><h2>三行命令，复现一次误判</h2><p>需要 Git 和 Python 3.11+。下载 ZIP 后解压，打开包含 scripts/aios.py 的目录，只运行最后一行。示例使用临时仓库，无需模型或密钥。</p>
         <div class="viz-links">
-          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">在发行页选择 ai-project-os-3.3.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">在发行页选择 ai-project-os-3.4.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="./first-handoff/index.html">第一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">遇到问题？ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -84,6 +84,18 @@ cd ai-project-os
         <div class="output"><span>误用旧结果次数 · 仅看历史 → 核对文件</span><strong>3 → 0</strong></div>
       </div>
     </section>
+    <div class="shell snapshot">
+      <details class="answer">
+        <summary>用自己的文件试一次，无需初始化 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>先在工具包目录运行这条命令，直接回车会看到 unchanged。要换成自己的文件，把 . 改为项目根目录，把 README.md 改为相对路径。在编辑器里保存一次修改后按回车，查看 changed_files。</p>
+        <div class="terminal">
+          <div class="bar"><span>snapshot</span><button type="button" data-clip="snapshot-command" data-done="已复制" data-error="请手动复制">复制命令</button></div>
+          <pre><code id="snapshot-command">python scripts/aios.py snapshot --target . --file README.md --interactive --lang zh</code></pre>
+        </div>
+        <p>只读取指定文件，不写日志、不执行测试。文件相同也要考虑环境和依赖。</p>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md#snapshot">在两个会话之间比较文件 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </details>
+    </div>
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; 能力对照</div><h2>已经有 AGENTS.md，还需要什么？</h2>

@@ -20,7 +20,7 @@ python scripts/aios.py benchmark
 
 需要 Git 和 Python 3.11+。示例在临时仓库离线运行，无需模型或密钥。
 
-[下载 ai-project-os-3.3.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行 `python scripts/aios.py benchmark`。
+[下载 ai-project-os-3.4.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行 `python scripts/aios.py benchmark`。
 
 | 改了什么 | 实际重跑 | 核对上次登记的文件 |
 | --- | --- | --- |
@@ -35,6 +35,19 @@ python scripts/aios.py benchmark
 [看故障时的报告](./examples/reports/cart-zh.png) · [用本仓库的 4 次提交复现一次误报](./examples/history/README.md)
 
 [![25 秒回放 · 购物车测试与文件变化](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/#home)
+
+<details>
+<summary>用自己的文件试一次，无需初始化</summary>
+
+先在工具包目录运行这条命令，直接回车会看到 unchanged。要换成自己的文件，把 . 改为项目根目录，把 README.md 改为相对路径。在编辑器里保存一次修改后按回车，查看 changed_files。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang zh
+```
+
+只读取指定文件，不写日志、不执行测试。文件相同也要考虑环境和依赖。 [在两个会话之间比较文件](./docs/getting-started.md#snapshot)
+
+</details>
 
 ## 接入自己的项目
 
@@ -112,7 +125,7 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 [规划验收](./docs/feedback.md) · [记录检查结果](./docs/checks.md) · [衡量实际效果](./docs/outcomes.md) · [复盘](./docs/review.md) · [更新说明](./CHANGELOG.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.3.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## 初衷与目标
 

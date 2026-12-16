@@ -20,7 +20,7 @@ python scripts/aios.py benchmark
 
 Git and Python 3.11+. Runs offline in a temporary repo, no model or key.
 
-[ai-project-os-3.3.0.zip][kit-zip] → Extract, then run `python scripts/aios.py benchmark` in the extracted folder.
+[ai-project-os-3.4.0.zip][kit-zip] → Extract, then run `python scripts/aios.py benchmark` in the extracted folder.
 
 | Change | Actual rerun | Recorded inputs |
 | --- | --- | --- |
@@ -37,6 +37,19 @@ Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md)
 [Try six changes online](https://gaogushenling.github.io/ai-project-os/en/) · [What do Codex and Copilot see in a nested repo?](./examples/cases/README_en.md)
 
 [![25-second replay of the cart regression and file checks](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/en/#home)
+
+<details>
+<summary>Try your own files before setup</summary>
+
+Run this from the kit and press Enter for unchanged. To try your own files, replace . with your project root and README.md with a relative path. Save an edit in your editor before pressing Enter to see changed_files.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
+```
+
+Only the selected files are read. No log or test run. Check the environment and dependencies separately. [Compare files across sessions](./docs/getting-started_en.md#snapshot)
+
+</details>
 
 ## Use it in your project
 
@@ -114,7 +127,7 @@ If the file is unchanged, expect `pending`. Open your project in a new session a
 
 [Plan verification](./docs/feedback_en.md) · [Record checks](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Review results](./docs/review_en.md) · [Changelog](./CHANGELOG_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.3.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## Motivation and purpose
 

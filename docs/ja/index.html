@@ -68,7 +68,7 @@
     <section class="shell two" id="try">
       <div><div class="eyebrow">01 &nbsp;/&nbsp; 始め方</div><h2>3 行で誤判定を再現</h2><p>Git と Python 3.11 以上が必要です。ZIP の場合は展開後、scripts/aios.py があるディレクトリで最後の行だけ実行します。一時リポジトリを使い、モデルもキーも不要です。</p>
         <div class="viz-links">
-          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Assets で ai-project-os-3.3.0.zip を選択 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Assets で ai-project-os-3.4.0.zip を選択 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ja.md">導入ガイド <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="../ja/first-handoff/index.html">初めての引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">問題を報告 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -84,6 +84,18 @@ cd ai-project-os
         <div class="output"><span>誤判定件数 · 履歴のみ → ファイル照合</span><strong>3 → 0</strong></div>
       </div>
     </section>
+    <div class="shell snapshot">
+      <details class="answer">
+        <summary>初期化せずに自分のファイルで試す <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>キットのルートで実行し、Enter を押すと unchanged と表示されます。自分のファイルで試すには、. をプロジェクトのルートに、README.md を相対パスに置き換えます。編集を保存してから Enter を押すと changed_files で差分を確認できます。</p>
+        <div class="terminal">
+          <div class="bar"><span>snapshot</span><button type="button" data-clip="snapshot-command" data-done="コピーしました" data-error="手動でコピー">コマンドをコピー</button></div>
+          <pre><code id="snapshot-command">python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja</code></pre>
+        </div>
+        <p>指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。</p>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ja.md#snapshot">セッションをまたいでファイルを比較する <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </details>
+    </div>
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; 機能比較</div><h2>AGENTS.md があれば十分？</h2>

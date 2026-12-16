@@ -11,6 +11,7 @@ COMMANDS = {
     "feedback": ("feedback", "Reconcile a fresh handoff with actual checks and recommend the next action"),
     "preflight": ("preflight", "Check execution conditions and distinguish a retry from a regression"),
     "capture": ("capture", "Preview or run an explicit check and preserve its original outcome"),
+    "snapshot": ("snapshot", "Compare selected files before setup without writing to the project"),
     "demo": ("demo", "Try three disposable Git projects"),
     "profile": ("project_profile", "Inspect local dependency links and Skill/MCP health offline"),
     "detect": ("detect", "Discover project facts and candidate commands"),

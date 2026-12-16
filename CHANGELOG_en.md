@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.4.0
+
+Kit v3.4.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+
+New read-only `snapshot` command. See which files changed in one terminal or compare a group of files across sessions without initialization or project logs. [Try your own files before setup](./docs/getting-started_en.md#snapshot)
+
 ## 3.3.0
 
 Kit v3.3.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.

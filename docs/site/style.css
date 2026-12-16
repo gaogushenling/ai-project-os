@@ -68,6 +68,10 @@ dd{font-weight:600;text-align:right;max-width:58%}
 .link:hover,.small-link:hover{text-decoration:underline}
 .band{background:#eaf0eb}
 .two,.block{padding:68px 0}
+.snapshot{padding-bottom:40px;margin-top:-20px}
+.snapshot .terminal{margin:16px 0}
+.snapshot .terminal pre{padding-bottom:0}
+.snapshot .small-link{margin-top:12px}
 .block+.block{border-top:1px solid var(--border)}
 h2{font-size:clamp(26px,2.55vw,36px);line-height:1.27;letter-spacing:-.025em;text-wrap:pretty}
 .eyebrow+h2{margin-top:12px}

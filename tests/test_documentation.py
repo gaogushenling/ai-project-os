@@ -59,6 +59,10 @@ class DocumentationTests(unittest.TestCase):
             for line in text.splitlines():
                 if line.startswith("python scripts/aios.py insights --demo") and "--html" in line:
                     self.assertTrue(line.endswith("--lang " + lang), path)
+            selected = "snapshot --target . --file README.md --interactive --lang "
+            if path.stem.startswith(("README", "getting-started")) and selected in text:
+                self.assertIn(selected + lang + "\n", text)
+                text = text.replace(selected + lang, selected + "LANG")
             if path.stem.startswith("getting-started"):
                 setup = "python scripts/init_project_os.py --target <project-root> --lang "
                 self.assertEqual([line for line in text.splitlines() if line.startswith(setup.split(" --lang")[0])],
@@ -101,7 +105,7 @@ class DocumentationTests(unittest.TestCase):
                 for family in ("README", "CONTRIBUTING", "examples/cases/README"):
                     self.assertIn(link, (ROOT / f"{family}{suffix}.md").read_text(encoding="utf-8"))
                 start = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8").split("## ")[1]
-                self.assertIn("ai-project-os-3.3.0.zip", start)
+                self.assertIn("ai-project-os-3.4.0.zip", start)
                 self.assertIn("`python scripts/aios.py benchmark`", start)
                 self.assertIn(link, start)
                 base = ROOT / "docs" / (lang if suffix else "")
@@ -109,7 +113,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn('data-clip="zip-command"', home)
                 self.assertIn('data-clip="commands"', home)
                 self.assertIn('<span id="zip-command">python scripts/aios.py benchmark</span>', home)
-                self.assertIn("ai-project-os-3.3.0.zip", home)
+                self.assertIn("ai-project-os-3.4.0.zip", home)
                 for page in (base / "index.html", base / "first-handoff/index.html",
                              base / "first-handoff/skill/index.html"):
                     self.assertIn(link, page.read_text(encoding="utf-8"))
