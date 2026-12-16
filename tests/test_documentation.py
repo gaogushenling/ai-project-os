@@ -112,6 +112,7 @@ class DocumentationTests(unittest.TestCase):
         for suffix, lang in zip(LANGUAGES, ("zh", "en", "ja", "ru")):
             with self.subTest(language=lang):
                 page = (ROOT / f"SKILL{suffix}.md").read_text(encoding="utf-8")
+                self.assertLessEqual(len(page.splitlines()), 140)
                 intro = page.split("\n## ", 1)[0]
                 targets = re.findall(r"\]\((https://[^)]+)\)", intro)
                 section = ("" if lang == "zh" else lang + "/") + "read-handoff/"

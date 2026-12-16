@@ -17,10 +17,6 @@ Check the newest handoff first. When the kit is available, use `resume --require
 
 ## First principles
 
-Let any AI enter a project and, based on the project's own verified information, keep delivering usable, verifiable, reproducible results with the minimum necessary capabilities — without overstepping.
-
-Six rules follow:
-
 1. **The project is the source of truth**: rules, context, skills, MCP configuration, and versions live with the project, not in a personal global environment.
 2. **The goal is product delivery**: the measure is whether users can use the result and whether it can be accepted — not how much code was generated.
 3. **Only the minimum necessary capabilities**: load, install, and enable only what the current project actually needs.
