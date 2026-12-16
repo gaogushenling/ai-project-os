@@ -151,6 +151,8 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
+Пробовали примеры A и B в Claude Code или Cursor? Кратко перескажите рекомендации для каждого примера в [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Комментарии открыты для всех. Не публикуйте переписку.
+
 Попробовали передать задачу? [Расскажите](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md), какие инструменты использовали и что упустила следующая сессия. Не публикуйте конфиденциальные данные.
 
 [Участие в проекте и обратная связь](./CONTRIBUTING_ru.md)

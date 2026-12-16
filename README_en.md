@@ -151,6 +151,8 @@ The validator compares installed skills and managed configuration against the ma
 
 </details>
 
+Tried samples A and B in Claude Code or Cursor? Summarize each recommendation in [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Comments are public. Leave out chat transcripts.
+
 Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) which tools you used and what the next session missed. Omit private details.
 
 [Contributing and feedback](./CONTRIBUTING_en.md)

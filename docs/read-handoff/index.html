@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>两份记录都写着通过。哪份该重测？ · AI Project OS</title>
-  <meta name="description" content="复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。">
+  <meta name="description" content="在空目录打开新会话，关闭工具。把下方问题和两个公开样本一起发给 AI，只试一次。收到回答后再展开解答。无需安装或打开自己的项目。">
   <meta name="theme-color" content="#f7f8f4">
   <meta property="og:title" content="两份记录都写着通过。哪份该重测？ · AI Project OS">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。">
+  <meta property="og:description" content="在空目录打开新会话，关闭工具。把下方问题和两个公开样本一起发给 AI，只试一次。收到回答后再展开解答。无需安装或打开自己的项目。">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-zh.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/read-handoff/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
@@ -35,7 +35,7 @@
   <a class="small-link" href="../index.html">返回演示 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
   <h1>两份记录都写着通过。哪份该重测？</h1>
-  <p class="lede">复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。</p>
+  <p class="lede">在空目录打开新会话，关闭工具。把下方问题和两个公开样本一起发给 AI，只试一次。收到回答后再展开解答。无需安装或打开自己的项目。</p>
   <div class="terminal">
     <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="已复制" data-error="请手动复制">复制问题和样本</button></div>
     <pre tabindex="0" aria-label="复制问题和样本"><code id="sample">以下是同一任务在两个时间点的交接摘要。每份 report.status 都将交接时的文件与该次验证登记的文件版本作比较。只根据给出的数据回答，不要使用工具或运行命令。分别说明 A、B 的上次结果、当前文件状态、能确认什么、还有什么不确定，以及你建议的下一步。请引用具体字段。
@@ -75,11 +75,24 @@
     <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">查看五步实跑记录 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </details>
   <section>
+    <h2>你的 AI 怎么判断 A 和 B？</h2>
+    <p>用 Claude Code 或 Cursor 试过？可以把提纲复制到 GitHub，用自己的话填写。答对、答错或不确定都欢迎。评论公开，请勿贴对话原文、截图或私有信息。收入案例前会另征同意。</p>
+    <div class="request">
+      <button type="button" data-clip="outline" data-done="已复制" data-error="请手动复制">复制回复提纲</button>
+      <pre><code id="outline">- 客户端、版本、模型（如已知）及试读语言 → …
+- A 建议的下一步 → …
+- B 建议的下一步 → …
+- AI 有没有声称本次运行了测试？…</code></pre>
+    </div>
+    <div class="actions">
+      <a class="solid" href="https://github.com/gaogushenling/ai-project-os/issues/1">在 #1 回复试读结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+  <section>
     <h2>换成自己的项目试一次</h2>
-    <p>网页不会读取你的回复。想分享观察时，只需注明客户端、版本和一处判断差异。GitHub 反馈公开可见，请勿粘贴对话或私有代码。</p>
     <div class="actions">
       <a class="solid" href="../first-handoff/index.html">第一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">分享试用结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">反馈项目接入或后续使用 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </section>
 </main>

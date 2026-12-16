@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Both records say passed. Which needs a retest? · AI Project OS</title>
-  <meta name="description" content="Copy the question and both public samples into a new chat with tools off. Compare the reply with the answer below. No installation or project files needed.">
+  <meta name="description" content="Start a fresh chat in an empty folder with tools off. Send the question and both public samples together, just once. Wait for the reply before opening the answer. No installation or project files needed.">
   <meta name="theme-color" content="#f7f8f4">
   <meta property="og:title" content="Both records say passed. Which needs a retest? · AI Project OS">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Copy the question and both public samples into a new chat with tools off. Compare the reply with the answer below. No installation or project files needed.">
+  <meta property="og:description" content="Start a fresh chat in an empty folder with tools off. Send the question and both public samples together, just once. Wait for the reply before opening the answer. No installation or project files needed.">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-en.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/en/read-handoff/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/en/read-handoff/">
@@ -35,7 +35,7 @@
   <a class="small-link" href="../../en/index.html">Back to demo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
   <h1>Both records say passed. Which needs a retest?</h1>
-  <p class="lede">Copy the question and both public samples into a new chat with tools off. Compare the reply with the answer below. No installation or project files needed.</p>
+  <p class="lede">Start a fresh chat in an empty folder with tools off. Send the question and both public samples together, just once. Wait for the reply before opening the answer. No installation or project files needed.</p>
   <div class="terminal">
     <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="Copied" data-error="Copy selection">Copy question and samples</button></div>
     <pre tabindex="0" aria-label="Copy question and samples"><code id="sample">These excerpts show the same task at two points in time. In each excerpt, report.status compares the files at handoff with the versions recorded for that check. Use only the supplied data. Do not use tools or run commands. For A and B separately, describe the last reported result, the current state of the files, what you can conclude, what is uncertain and what to do next. Cite specific fields.
@@ -75,11 +75,24 @@
     <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">See all five steps of the replay <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </details>
   <section>
+    <h2>What did your AI recommend for A and B?</h2>
+    <p>Tried Claude Code or Cursor? Copy the outline into GitHub and fill it in using your own words. A wrong or uncertain answer is useful too. Comments are public. Omit transcripts, screenshots and private details. We’ll ask separately before publishing a case study.</p>
+    <div class="request">
+      <button type="button" data-clip="outline" data-done="Copied" data-error="Copy selection">Copy reply outline</button>
+      <pre><code id="outline">- Client, version, model (if known) and sample language → …
+- A · Recommended next step → …
+- B · Recommended next step → …
+- Did the AI claim it ran a test in this session? …</code></pre>
+    </div>
+    <div class="actions">
+      <a class="solid" href="https://github.com/gaogushenling/ai-project-os/issues/1">Reply to #1 on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+  <section>
     <h2>Try a handoff in your own project</h2>
-    <p>This page cannot read your reply. To share an observation, include the client, version and one difference in interpretation. GitHub issues are public. Leave out chat transcripts and private code.</p>
     <div class="actions">
       <a class="solid" href="../../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Report setup or repeat use <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </section>
 </main>

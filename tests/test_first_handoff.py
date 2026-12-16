@@ -35,6 +35,31 @@ class FirstHandoffTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(' id="([^"]+)"', page)), len(set(re.findall(' id="([^"]+)"', page))))
         self.assertCountEqual(expected, urls)
 
+    def test_reading_feedback_is_separate_from_project_adoption(self):
+        issue = "https://github.com/gaogushenling/ai-project-os/issues/1"
+        for lang in ("zh", "en", "ja", "ru"):
+            with self.subTest(lang=lang):
+                base = DOCS if lang == "zh" else DOCS / lang
+                suffix = "" if lang == "zh" else "_" + lang
+                page = (base / "read-handoff/index.html").read_text(encoding="utf-8")
+                sample, answer = page.split('<details class="answer">', 1)
+                result = answer.split("</details>", 1)[1]
+                self.assertNotIn(issue, sample)
+                self.assertEqual(result.count(f'href="{issue}"'), 1)
+                self.assertIn("Claude Code", result)
+                self.assertIn("Cursor", result)
+                self.assertEqual(1, result.count('data-clip="outline"'))
+                outline = unescape(re.search(r'<code id="outline">([^<]+)</code>', result).group(1))
+                self.assertEqual(outline, json.loads((ROOT / f"site/{lang}.json").read_bytes())["trialOutline"])
+                self.assertRegex(outline, r"(?m)^- A .+…$")
+                self.assertRegex(outline, r"(?m)^- B .+…$")
+                self.assertEqual(4, outline.count("…"))
+                self.assertNotRegex(outline, r"changed|current|passed|failed|cart\.py|\[x\]")
+                self.assertIn(f"issues/new?template=field-report{suffix}.md", result)
+                for stem in ("README", "CONTRIBUTING"):
+                    text = (ROOT / f"{stem}{suffix}.md").read_text(encoding="utf-8")
+                    self.assertIn(f"]({issue})", text)
+
     def test_no_install_trial_shares_only_public_excerpts(self):
         trace = json.loads((ROOT / "examples/relay-roundtrip.json").read_bytes())
         steps = {row["step"]: row for row in trace["steps"]}

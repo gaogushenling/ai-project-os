@@ -17,11 +17,21 @@
     <a class="small-link" href="$blob/examples/relay-roundtrip.json">$trialSource $out</a>
   </details>
   <section>
-    <h2>$trialNext</h2>
+    <h2>$trialShare</h2>
     <p>$trialNote</p>
+    <div class="request">
+      <button type="button" data-clip="outline" data-done="$copied" data-error="$copyError">$trialCopy</button>
+      <pre><code id="outline">$trialOutline</code></pre>
+    </div>
+    <div class="actions">
+      <a class="solid" href="$repo/issues/1">$trialDiscuss $out</a>
+    </div>
+  </section>
+  <section>
+    <h2>$trialNext</h2>
     <div class="actions">
       <a class="solid" href="$walklink">$intro $arrow</a>
-      <a class="ghost" href="$repo/issues/new?template=field-report$suffix.md">$feedback $out</a>
+      <a class="ghost" href="$repo/issues/new?template=field-report$suffix.md">$trialProject $out</a>
     </div>
   </section>
 </main>

@@ -4,7 +4,9 @@
 
 [Поделиться результатом](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md) · [Примеры](./examples/cases/README_ru.md)
 
-[Проверить в чате с ИИ](https://gaogushenling.github.io/ai-project-os/ru/read-handoff/) · Установка не нужна. Дайте новому чату два открытых примера и сверьте ответ. Сообщите, если ИИ принял прошлый результат за проверку, которую выполнил сам.
+[Проверить в чате с ИИ](https://gaogushenling.github.io/ai-project-os/ru/read-handoff/) · Без установки
+
+Пробовали примеры A и B в Claude Code или Cursor? Кратко перескажите рекомендации для каждого примера в [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Комментарии открыты для всех. Не публикуйте переписку.
 
 Для первого вклада достаточно описать воспроизводимую проблему при подключении. Начните с [автономных примеров](./examples/README_ru.md). Повторите задачу в редакторе и отметьте, где впервые возникла ошибка при выборе инструкции, каталога или команды.
 

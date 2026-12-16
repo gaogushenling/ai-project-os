@@ -4,7 +4,9 @@
 
 [分享一次交接结果](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [实测案例](./examples/cases/README.md)
 
-[让你的 AI 试读交接](https://gaogushenling.github.io/ai-project-os/read-handoff/) · 无需安装。把两个公开样本交给新会话，对照参考答案。可用一句话反馈 AI 是否把历史通过记录当作本次验证。
+[让你的 AI 试读交接](https://gaogushenling.github.io/ai-project-os/read-handoff/) · 无需安装
+
+用 Claude Code 或 Cursor 试读了 A、B 两份样本？欢迎在 [#1](https://github.com/gaogushenling/ai-project-os/issues/1) 简述 AI 各自建议怎么做。评论公开，请勿粘贴原始对话。
 
 可复现的接入问题就是有价值的首次贡献。先跑[离线示例](./examples/README.md)，再从自己的编辑器试一次，记录第一次选错的指令、工作目录或命令。
 

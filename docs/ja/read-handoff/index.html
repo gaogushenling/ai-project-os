@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>どちらも合格の記録。再テストが必要なのは？ · AI Project OS</title>
-  <meta name="description" content="ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。">
+  <meta name="description" content="空のフォルダーで新しいチャットを開き、ツールを無効にします。下の質問と公開サンプル 2 件をまとめて一度だけ送ってください。回答が届いたら解説を開きます。インストールも自分のプロジェクトも不要です。">
   <meta name="theme-color" content="#f7f8f4">
   <meta property="og:title" content="どちらも合格の記録。再テストが必要なのは？ · AI Project OS">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。">
+  <meta property="og:description" content="空のフォルダーで新しいチャットを開き、ツールを無効にします。下の質問と公開サンプル 2 件をまとめて一度だけ送ってください。回答が届いたら解説を開きます。インストールも自分のプロジェクトも不要です。">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-ja.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
@@ -35,7 +35,7 @@
   <a class="small-link" href="../../ja/index.html">デモに戻る <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
   <h1>どちらも合格の記録。再テストが必要なのは？</h1>
-  <p class="lede">ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。</p>
+  <p class="lede">空のフォルダーで新しいチャットを開き、ツールを無効にします。下の質問と公開サンプル 2 件をまとめて一度だけ送ってください。回答が届いたら解説を開きます。インストールも自分のプロジェクトも不要です。</p>
   <div class="terminal">
     <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="コピーしました" data-error="手動でコピー">質問とサンプルをコピー</button></div>
     <pre tabindex="0" aria-label="質問とサンプルをコピー"><code id="sample">同じタスクの異なる時点の引き継ぎ記録を抜粋しました。各 report.status は、引き継ぎ時のファイルとその検証で登録した版を比較した結果です。次のデータだけを使い、ツールの利用やコマンドの実行はしないでください。A と B それぞれについて、前回の結果、ファイルの現状、判断できること、まだ分からないこと、次にすべきことを、フィールド名を挙げて説明してください。
@@ -75,11 +75,24 @@
     <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">5 段階の実行記録を見る <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </details>
   <section>
+    <h2>AI は A と B で何を勧めましたか？</h2>
+    <p>Claude Code または Cursor で試した方は、下のひな形を GitHub に貼り付け、ご自身の言葉でお書きください。誤答や曖昧な回答も参考になります。コメントは公開されます。会話の原文、スクリーンショット、非公開情報は載せないでください。事例としての掲載には別途同意をお願いします。</p>
+    <div class="request">
+      <button type="button" data-clip="outline" data-done="コピーしました" data-error="手動でコピー">返信のひな形をコピー</button>
+      <pre><code id="outline">- クライアント名、バージョン、モデル（分かれば）、サンプルの言語 → …
+- A で勧められた次の手順 → …
+- B で勧められた次の手順 → …
+- 今回のチャットでテストを実行したと AI が述べましたか？…</code></pre>
+    </div>
+    <div class="actions">
+      <a class="solid" href="https://github.com/gaogushenling/ai-project-os/issues/1">GitHub の #1 に返信 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+  <section>
     <h2>自分のプロジェクトで試す</h2>
-    <p>このページは回答を読み取りません。共有する場合は、クライアント名、バージョン、解釈の違いを一つ書いてください。GitHub の投稿は公開されます。会話や非公開コードは載せないでください。</p>
     <div class="actions">
       <a class="solid" href="../../ja/first-handoff/index.html">初めての引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">試用結果を共有 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">導入や継続利用の感想を送る <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </section>
 </main>

@@ -4,7 +4,9 @@
 
 [引き継ぎ結果を共有](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md) · [検証事例](./examples/cases/README_ja.md)
 
-[AI に引き継ぎを読んでもらう](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/) · インストール不要です。新しいチャットで 2 件の公開サンプルを読み、解説と比べてください。過去の結果を今回の実行結果と混同したかどうかも、ぜひお知らせください。
+[AI に引き継ぎを読んでもらう](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/) · インストール不要
+
+Claude Code または Cursor で試しましたか？ A と B で勧められた手順を [#1](https://github.com/gaogushenling/ai-project-os/issues/1) にお寄せください。コメントは公開されます。会話の原文は載せないでください。
 
 導入時の問題を再現できる形で報告することも、大切な貢献です。[オフラインの例](./examples/README_ja.md)を試し、同じタスクをエディターから実行してみてください。指示、作業ディレクトリ、コマンドのうち、最初に想定と違った点を記録します。
 

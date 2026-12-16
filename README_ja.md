@@ -149,6 +149,8 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
+Claude Code または Cursor で試しましたか？ A と B で勧められた手順を [#1](https://github.com/gaogushenling/ai-project-os/issues/1) にお寄せください。コメントは公開されます。会話の原文は載せないでください。
+
 実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md) でお知らせください。非公開情報は含めないでください。
 
 [貢献とフィードバック](./CONTRIBUTING_ja.md)

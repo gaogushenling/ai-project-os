@@ -4,7 +4,9 @@
 
 [Share a handoff](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) · [Case studies](./examples/cases/README_en.md)
 
-[Try in your AI chat](https://gaogushenling.github.io/ai-project-os/en/read-handoff/) · No installation needed. Ask a new chat to read two public samples, then check its answer. Tell us if it treated a past result as a test it ran itself.
+[Try in your AI chat](https://gaogushenling.github.io/ai-project-os/en/read-handoff/) · No installation needed
+
+Tried samples A and B in Claude Code or Cursor? Summarize each recommendation in [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Comments are public. Leave out chat transcripts.
 
 A reproducible adoption problem is a useful first contribution. Start with [the offline examples](./examples/README_en.md). Try the same task from your editor and note the first instruction, directory or command that was wrong.
 

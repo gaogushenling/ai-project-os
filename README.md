@@ -149,6 +149,8 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
+用 Claude Code 或 Cursor 试读了 A、B 两份样本？欢迎在 [#1](https://github.com/gaogushenling/ai-project-os/issues/1) 简述 AI 各自建议怎么做。评论公开，请勿粘贴原始对话。
+
 试过一次真实交接？欢迎在[反馈区](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)告诉我们，你用了什么工具、新会话遗漏了什么。示例请去掉私有信息。
 
 [贡献与反馈](./CONTRIBUTING.md)

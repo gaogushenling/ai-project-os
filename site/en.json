@@ -97,7 +97,7 @@
   "statusFailed": "The latest report indicates a mismatch. Keep the record and investigate.",
   "trialLink": "Try a handoff in your AI chat · No install",
   "trialTitle": "Both records say passed. Which needs a retest?",
-  "trialDesc": "Copy the question and both public samples into a new chat with tools off. Compare the reply with the answer below. No installation or project files needed.",
+  "trialDesc": "Start a fresh chat in an empty folder with tools off. Send the question and both public samples together, just once. Wait for the reply before opening the answer. No installation or project files needed.",
   "copySample": "Copy question and samples",
   "trialQuestion": "These excerpts show the same task at two points in time. In each excerpt, report.status compares the files at handoff with the versions recorded for that check. Use only the supplied data. Do not use tools or run commands. For A and B separately, describe the last reported result, the current state of the files, what you can conclude, what is uncertain and what to do next. Cite specific fields.",
   "reveal": "Check the answer",
@@ -106,6 +106,11 @@
   "trialLimit": "Both records say reported. Reading them gives this session no evidence that it ran a test itself. This exercise checks how a client interprets excerpts. It cannot test automatic discovery of project rules.",
   "trialSource": "See all five steps of the replay",
   "trialNext": "Try a handoff in your own project",
-  "trialNote": "This page cannot read your reply. To share an observation, include the client, version and one difference in interpretation. GitHub issues are public. Leave out chat transcripts and private code.",
-  "back": "Back to demo"
+  "trialNote": "Tried Claude Code or Cursor? Copy the outline into GitHub and fill it in using your own words. A wrong or uncertain answer is useful too. Comments are public. Omit transcripts, screenshots and private details. We’ll ask separately before publishing a case study.",
+  "back": "Back to demo",
+  "trialShare": "What did your AI recommend for A and B?",
+  "trialCopy": "Copy reply outline",
+  "trialOutline": "- Client, version, model (if known) and sample language → …\n- A · Recommended next step → …\n- B · Recommended next step → …\n- Did the AI claim it ran a test in this session? …",
+  "trialDiscuss": "Reply to #1 on GitHub",
+  "trialProject": "Report setup or repeat use"
 }

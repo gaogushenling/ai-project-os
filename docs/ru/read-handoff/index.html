@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Обе проверки прошли. Какую повторить? · AI Project OS</title>
-  <meta name="description" content="Отключите инструменты в новом чате. Скопируйте туда вопрос и два открытых примера. После ответа раскройте пояснение. Устанавливать программу и открывать свой проект не нужно.">
+  <meta name="description" content="Откройте новый чат в пустой папке и отключите инструменты. Отправьте вопрос и оба открытых примера одним сообщением, без повторных попыток. Дождитесь ответа и только потом откройте пояснение. Установка и файлы вашего проекта не нужны.">
   <meta name="theme-color" content="#f7f8f4">
   <meta property="og:title" content="Обе проверки прошли. Какую повторить? · AI Project OS">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Отключите инструменты в новом чате. Скопируйте туда вопрос и два открытых примера. После ответа раскройте пояснение. Устанавливать программу и открывать свой проект не нужно.">
+  <meta property="og:description" content="Откройте новый чат в пустой папке и отключите инструменты. Отправьте вопрос и оба открытых примера одним сообщением, без повторных попыток. Дождитесь ответа и только потом откройте пояснение. Установка и файлы вашего проекта не нужны.">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-ru.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/ru/read-handoff/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/ru/read-handoff/">
@@ -35,7 +35,7 @@
   <a class="small-link" href="../../ru/index.html">Назад к демо <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
   <h1>Обе проверки прошли. Какую повторить?</h1>
-  <p class="lede">Отключите инструменты в новом чате. Скопируйте туда вопрос и два открытых примера. После ответа раскройте пояснение. Устанавливать программу и открывать свой проект не нужно.</p>
+  <p class="lede">Откройте новый чат в пустой папке и отключите инструменты. Отправьте вопрос и оба открытых примера одним сообщением, без повторных попыток. Дождитесь ответа и только потом откройте пояснение. Установка и файлы вашего проекта не нужны.</p>
   <div class="terminal">
     <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="Скопировано" data-error="Скопируйте текст">Скопировать вопрос и примеры</button></div>
     <pre tabindex="0" aria-label="Скопировать вопрос и примеры"><code id="sample">Здесь две выдержки о состоянии одной задачи в разные моменты. Поле report.status сравнивает файлы на момент передачи с версиями, записанными при соответствующей проверке. Опирайся только на эти данные. Не используй инструменты и не выполняй команды. Для A и B отдельно укажи прошлый результат и текущее состояние файлов. Что известно, что остаётся неясным и что делать дальше? Назови поля, на которые ты опираешься.
@@ -75,11 +75,24 @@
     <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">Посмотреть пять шагов эксперимента <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </details>
   <section>
+    <h2>Что ИИ предложил для A и B?</h2>
+    <p>Пробовали Claude Code или Cursor? Скопируйте шаблон в комментарий на GitHub и заполните его своими словами. Ошибки и сомнения тоже интересны. Комментарий увидят все. Не публикуйте переписку, снимки экрана и закрытые данные. Для публикации разбора мы отдельно запросим согласие.</p>
+    <div class="request">
+      <button type="button" data-clip="outline" data-done="Скопировано" data-error="Скопируйте текст">Скопировать шаблон ответа</button>
+      <pre><code id="outline">- Клиент, версия, модель (если известна) и язык примеров → …
+- A · Предложенный следующий шаг → …
+- B · Предложенный следующий шаг → …
+- Утверждал ли ИИ, что запустил тест в этом чате? …</code></pre>
+    </div>
+    <div class="actions">
+      <a class="solid" href="https://github.com/gaogushenling/ai-project-os/issues/1">Ответить в #1 на GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+  <section>
     <h2>Попробовать в своём проекте</h2>
-    <p>Эта страница не читает ответ из чата. Если хотите поделиться наблюдением, укажите клиент, версию и одно расхождение. Обсуждения на GitHub открыты. Не публикуйте переписку или закрытый код.</p>
     <div class="actions">
       <a class="solid" href="../../ru/first-handoff/index.html">Первая передача <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md">Поделиться опытом <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md">Рассказать о внедрении или повторном использовании <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </section>
 </main>
