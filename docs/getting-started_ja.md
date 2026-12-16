@@ -34,6 +34,8 @@ python scripts/aios.py snapshot --target . --file README.md
 
 ## プロジェクト内のスキルから始める
 
+スキルのディレクトリに `scripts/aios.py` と `assets/project-os/.agents/skills/project-memory/SKILL.md` があることを確認します。`SKILL.md` しかない場合やファイルが不足している場合は、この節のコマンドをスキップします。[キット一式をダウンロード](https://github.com/gaogushenling/ai-project-os/releases/latest)して対象プロジェクトの外に展開し、キットのディレクトリから設定します。初期化済みなら、再初期化せずに[単体キットで引き継ぎ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/)に進めます。
+
 キットが `.agents/skills/ai-project-os/` にある場合は、**対象プロジェクトのルート**で次のコマンドを実行します。`.` はそのプロジェクトを指します。スキルをインストールした後、プロジェクトの初期設定を別途行います。
 
 ```sh
@@ -48,7 +50,7 @@ python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interac
 
 初期化後はプロジェクトのルートに留まり、記録言語に合ったページを開いてください。 [プロジェクト内のスキルで初めての引き継ぎ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
 
-インストール先が異なる場合はスクリプトのパスを変更してください。スクリプトや `assets/project-os/` 内の隠しファイルが欠けている場合は、リポジトリ全体をクローンして使います。他の例はキットのディレクトリで実行します。
+インストール先が異なる場合はスクリプトのパスを変更してください。他の例はキットのディレクトリで実行します。
 
 ## 必要なもの
 

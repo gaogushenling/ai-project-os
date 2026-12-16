@@ -5,7 +5,7 @@ description: Git プロジェクトに AI Project OS のメモリを導入する
 
 # AI Project OS
 
-[中文](./SKILL.md) | [English](./SKILL_en.md) | **日本語** | [Русский](./SKILL_ru.md)
+[中文](./SKILL.md) | [English](./SKILL_en.md) | **日本語** | [Русский](./SKILL_ru.md) · [4 languages on GitHub ↗](https://github.com/gaogushenling/ai-project-os/blob/main/SKILL_ja.md)
 
 古いテスト結果を AI が見分けられるか、[公開された 2 件の引き継ぎで試せます](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/)。インストールもプロジェクトの読み込みも不要です。
 

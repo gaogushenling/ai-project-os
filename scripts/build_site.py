@@ -117,8 +117,14 @@ def render(lang, page="home"):
                  sample=reading_sample(strings["trialQuestion"]))
     elif page in ("guide", "installed"):
         installed = page == "installed"
+        t["kitHelp"] = ""
         if installed:
             t.update(guideTitle=t["skillTitle"], guideDesc=t["skillDesc"], prereq=t["skillPrereq"])
+            t["kitHelp"] = (
+                f'\n  <p>{t["skillMissing"]} '
+                f'<a class="small-link" href="{REPO}/releases/latest">{t["ziplink"]} {t["out"]}</a> · '
+                f'<a class="small-link" href="../index.html">{t["kitLabel"]} {t["arrow"]}</a></p>'
+            )
         t["setupLink"] = f'{t["blob"]}/docs/getting-started{suffix}.md' + ("#project-skill" if installed else "")
         current = '<span class="location" aria-current="page">{}</span>'
         link = '<a class="location" href="{}">{}</a>'

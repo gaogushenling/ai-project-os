@@ -5,7 +5,7 @@ description: Используйте AI Project OS, чтобы настроить
 
 # AI Project OS
 
-[中文](./SKILL.md) | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | **Русский**
+[中文](./SKILL.md) | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | **Русский** · [4 languages on GitHub ↗](https://github.com/gaogushenling/ai-project-os/blob/main/SKILL_ru.md)
 
 Чтобы узнать, заметит ли ИИ устаревший результат теста, [сравните два открытых примера](https://gaogushenling.github.io/ai-project-os/ru/read-handoff/). Устанавливать программу или открывать проект не нужно.
 

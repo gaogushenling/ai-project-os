@@ -44,6 +44,8 @@ python scripts/aios.py snapshot --target . --file README.md
 
 ## 从已安装的 Skill 开始
 
+先检查 Skill 目录中是否同时有 `scripts/aios.py` 和 `assets/project-os/.agents/skills/project-memory/SKILL.md`。只有 `SKILL.md` 或缺少文件时，请跳过本节命令。[下载完整工具包](https://github.com/gaogushenling/ai-project-os/releases/latest)，解压到目标项目之外，在工具包目录按独立接入方式操作。已有协作层的项目可直接[用独立工具包交接](https://gaogushenling.github.io/ai-project-os/first-handoff/)，无需重新初始化。
+
 如果工具包已经在目标项目的 `.agents/skills/ai-project-os/` 下，在**目标项目根目录**运行下列命令。`.` 指当前项目。安装 Skill 后，项目规则和交接记录仍需单独初始化。
 
 ```sh
@@ -58,7 +60,7 @@ python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interac
 
 初始化后留在项目根目录，按项目记录语言打开 [第一次交接的项目级 Skill 命令](https://gaogushenling.github.io/ai-project-os/first-handoff/skill/)
 
-如果安装目录不同，请替换脚本路径。缺少脚本或 `assets/project-os/` 中的隐藏文件时，改用完整的仓库副本。其余示例都从工具包目录运行。
+如果安装目录不同，请替换脚本路径。其余示例都从工具包目录运行。
 
 ## 把这个仓库交给 AI
 

@@ -5,7 +5,7 @@ description: Use AI Project OS to set up project memory in Git or resume a codin
 
 # AI Project OS
 
-[中文](./SKILL.md) | **English** | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md)
+[中文](./SKILL.md) | **English** | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md) · [4 languages on GitHub ↗](https://github.com/gaogushenling/ai-project-os/blob/main/SKILL_en.md)
 
 To see whether an AI can spot a stale test result, [try two public handoffs](https://gaogushenling.github.io/ai-project-os/en/read-handoff/) without installing anything or opening a project.
 

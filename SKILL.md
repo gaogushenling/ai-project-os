@@ -5,7 +5,7 @@ description: 在 Git 项目中接入 AI Project OS，或跨会话交接时核对
 
 # AI Project OS
 
-**中文** | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md)
+**中文** | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md) · [4 languages on GitHub ↗](https://github.com/gaogushenling/ai-project-os/blob/main/SKILL.md)
 
 只想看看 AI 能否识别过期测试结果？可直接[试读两份公开交接](https://gaogushenling.github.io/ai-project-os/read-handoff/)，无需安装或打开项目。
 

@@ -34,6 +34,8 @@ Exit 0 means a snapshot was produced or the selection matched, 1 means it change
 
 ## Start from a project-local skill
 
+Check the skill directory for both `scripts/aios.py` and `assets/project-os/.agents/skills/project-memory/SKILL.md`. If you only have `SKILL.md` or either file is missing, skip the commands in this section. [Download the full kit](https://github.com/gaogushenling/ai-project-os/releases/latest), extract it outside the target project and run setup from the kit directory. Already initialized? [Use the standalone handoff](https://gaogushenling.github.io/ai-project-os/en/first-handoff/) without initializing again.
+
 If the kit is in `.agents/skills/ai-project-os/`, run these commands from the **project root**. The dot targets that project. Installing the skill leaves project setup for a separate step.
 
 ```sh
@@ -48,7 +50,7 @@ python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interac
 
 After initialization, stay at the project root. Choose your project's record language for the [first handoff with the project skill](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/).
 
-Adjust the script path if your client installed the kit elsewhere. If scripts or hidden files in `assets/project-os/` are missing, use a full clone. The other examples assume you are in the kit directory.
+Adjust the script path if your client installed the kit elsewhere. The other examples assume you are in the kit directory.
 
 ## What you need
 

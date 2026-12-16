@@ -35,6 +35,27 @@ class FirstHandoffTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(' id="([^"]+)"', page)), len(set(re.findall(' id="([^"]+)"', page))))
         self.assertCountEqual(expected, urls)
 
+    def test_single_file_skill_has_an_exit_before_any_command(self):
+        repo = "https://github.com/gaogushenling/ai-project-os"
+        for lang in ("zh", "en", "ja", "ru"):
+            with self.subTest(lang=lang):
+                suffix = "" if lang == "zh" else "_" + lang
+                base = DOCS if lang == "zh" else DOCS / lang
+                installed = (base / "first-handoff/skill/index.html").read_text(encoding="utf-8")
+                before = installed.split('<section id="preflight">', 1)[0]
+                self.assertEqual(1, before.count(f'href="{repo}/releases/latest"'))
+                self.assertIn('href="../index.html"', before.split("assets/project-os/.agents/skills/project-memory/SKILL.md", 1)[-1])
+                guide = (DOCS / f"getting-started{suffix}.md").read_text(encoding="utf-8")
+                setup = guide.split('<a name="project-skill"></a>', 1)[1].split("```sh", 1)[0]
+                for text in (before, setup):
+                    self.assertIn("scripts/aios.py", text)
+                    self.assertIn("assets/project-os/.agents/skills/project-memory/SKILL.md", text)
+                    self.assertIn(repo + "/releases/latest", text)
+                intro = (ROOT / f"SKILL{suffix}.md").read_text(encoding="utf-8").split("\n## ", 1)[0]
+                self.assertIn(f"]({repo}/blob/main/SKILL{suffix}.md)", intro)
+                separate = (base / "first-handoff/index.html").read_text(encoding="utf-8")
+                self.assertNotIn(".agents/skills/ai-project-os/", separate)
+
     def test_reading_feedback_is_separate_from_project_adoption(self):
         issue = "https://github.com/gaogushenling/ai-project-os/issues/1"
         for lang in ("zh", "en", "ja", "ru"):
