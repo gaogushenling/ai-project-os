@@ -19,7 +19,19 @@
       "node_status": "changed",
       "changed_files": [
         "cart.py"
-      ]
+      ],
+      "excerpt": {
+        "task": "CART-7",
+        "status": "changed",
+        "report": {
+          "result": "passed",
+          "status": "changed",
+          "changed_files": [
+            "cart.py"
+          ],
+          "source": "reported"
+        }
+      }
     },
     {
       "step": "failure-recorded",
@@ -48,7 +60,17 @@
       },
       "original_accepted": false,
       "node_status": "current",
-      "changed_files": []
+      "changed_files": [],
+      "excerpt": {
+        "task": "CART-7",
+        "status": "current",
+        "report": {
+          "result": "passed",
+          "status": "unchanged",
+          "changed_files": [],
+          "source": "reported"
+        }
+      }
     }
   ],
   "latest_accepted": true

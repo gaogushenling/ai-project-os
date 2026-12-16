@@ -4,7 +4,9 @@
 
 **Tests passed. You edited the code without committing. Will the next session know to retest?**
 
-AI Project OS keeps project rules, verification commands and task handoffs in your Git repo. Switch developers or move from Codex to Claude Code or Cursor and check which files have changed since the last test.
+AI Project OS keeps rules, test commands and handoffs in Git. Switch developers or AI tools and see which files changed since the last test.
+
+[Try in your AI chat][read-handoff]
 
 ## Try a handoff offline
 
@@ -149,4 +151,5 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 
 Apache-2.0
 
+[read-handoff]: https://gaogushenling.github.io/ai-project-os/en/read-handoff/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

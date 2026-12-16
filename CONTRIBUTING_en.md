@@ -4,6 +4,8 @@
 
 [Share a handoff](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) · [Case studies](./examples/cases/README_en.md)
 
+[Try in your AI chat](https://gaogushenling.github.io/ai-project-os/en/read-handoff/) · No installation needed. Ask a new chat to read two public samples, then check its answer. Tell us if it treated a past result as a test it ran itself.
+
 A reproducible adoption problem is a useful first contribution. Start with [the offline examples](./examples/README_en.md). Try the same task from your editor and note the first instruction, directory or command that was wrong.
 
 - [Report a setup or upgrade problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md). Include the smallest synthetic folder layout and the exact failed command.

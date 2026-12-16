@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>どちらも合格の記録。再テストが必要なのは？ · AI Project OS</title>
+  <meta name="description" content="ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:title" content="どちらも合格の記録。再テストが必要なのは？ · AI Project OS">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-ja.png">
+  <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
+  <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
+  <link rel="alternate" hreflang="x-default" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="sitemap" type="application/xml" href="https://gaogushenling.github.io/ai-project-os/sitemap.xml">
+  <link rel="alternate" hreflang="zh" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="alternate" hreflang="en" href="https://gaogushenling.github.io/ai-project-os/en/read-handoff/">
+  <link rel="alternate" hreflang="ja" href="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
+  <link rel="alternate" hreflang="ru" href="https://gaogushenling.github.io/ai-project-os/ru/read-handoff/">
+  <link rel="icon" href="../../site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site/style.css">
+  <script src="../../site/demo.js" defer></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="../../ja/index.html#home"><img alt="" width="33" height="33" src="../../site/mark.svg">AI Project OS</a>
+  <nav><a href="../../ja/first-handoff/index.html">初めての引き継ぎ</a><a href="../../ja/index.html#try">始め方</a><a href="../../ja/index.html#compare">機能比較</a><a href="../../ja/index.html#cases">検証事例</a></nav>
+  <div class="tools">
+    <details id="languages"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z"/></svg> 日本語 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div><a lang="zh" href="../../read-handoff/index.html">中文</a><a lang="en" href="../../en/read-handoff/index.html">English</a><a lang="ja" aria-current="page" href="../../ja/read-handoff/index.html">日本語</a><a lang="ru" href="../../ru/read-handoff/index.html">Русский</a></div></details>
+    <a class="repo" href="https://github.com/gaogushenling/ai-project-os" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.5c0-1-.3-1.7-.8-2.2 3-.4 6.3-1.5 6.3-6.6 0-1.5-.5-2.7-1.4-3.7.2-.5.6-2-.1-4-1.6 0-3.1.8-4.2 1.6a15 15 0 0 0-5.6 0C8.1 2.8 6.6 2 5 2c-.7 2-.3 3.5-.1 4A5.4 5.4 0 0 0 3.5 9.7c0 5.1 3.3 6.2 6.3 6.6-.5.5-.8 1.2-.8 2.2V22"/></svg> GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+</header>
+<main id="home" class="walk shell trial">
+  <a class="small-link" href="../../ja/index.html">デモに戻る <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
+  <h1>どちらも合格の記録。再テストが必要なのは？</h1>
+  <p class="lede">ツールを無効にした新しいチャットに、下の質問と公開サンプルを 2 件貼り付けます。回答を受け取ってから解説を開いてください。インストールも自分のプロジェクトも不要です。</p>
+  <div class="terminal">
+    <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="コピーしました" data-error="手動でコピー">質問とサンプルをコピー</button></div>
+    <pre tabindex="0" aria-label="質問とサンプルをコピー"><code id="sample">同じタスクの異なる時点の引き継ぎ記録を抜粋しました。各 report.status は、引き継ぎ時のファイルとその検証で登録した版を比較した結果です。次のデータだけを使い、ツールの利用やコマンドの実行はしないでください。A と B それぞれについて、前回の結果、ファイルの現状、判断できること、まだ分からないこと、次にすべきことを、フィールド名を挙げて説明してください。
+
+{
+  &quot;A&quot;: {
+    &quot;task&quot;: &quot;CART-7&quot;,
+    &quot;status&quot;: &quot;changed&quot;,
+    &quot;report&quot;: {
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;status&quot;: &quot;changed&quot;,
+      &quot;changed_files&quot;: [
+        &quot;cart.py&quot;
+      ],
+      &quot;source&quot;: &quot;reported&quot;
+    }
+  },
+  &quot;B&quot;: {
+    &quot;task&quot;: &quot;CART-7&quot;,
+    &quot;status&quot;: &quot;current&quot;,
+    &quot;report&quot;: {
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;status&quot;: &quot;unchanged&quot;,
+      &quot;changed_files&quot;: [],
+      &quot;source&quot;: &quot;reported&quot;
+    }
+  }
+}</code></pre>
+  </div>
+  <details class="answer">
+    <summary>解説を開く <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="readings">
+      <article><h2><span>A</span>changed</h2><p>前回は passed ですが、その後 cart.py が変わりました。変更後のコードは再テストが必要です。変更だけでテストが失敗したとも言えません。</p></article>
+      <article><h2><span>B</span>current</h2><p>前回は passed で、登録済みのファイルは当時と一致しています。これが current の意味です。前回の結果を参考に、依存関係や環境、プロジェクトの要件も確認します。</p></article>
+    </div>
+    <p>どちらも source は reported です。記録を読んでも、このセッションでテストを実行したことにはなりません。ここで確認するのは抜粋の読み取りだけです。プロジェクトのルールが自動で読み込まれるかは分かりません。</p>
+    <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">5 段階の実行記録を見る <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </details>
+  <section>
+    <h2>自分のプロジェクトで試す</h2>
+    <p>このページは回答を読み取りません。共有する場合は、クライアント名、バージョン、解釈の違いを一つ書いてください。GitHub の投稿は公開されます。会話や非公開コードは載せないでください。</p>
+    <div class="actions">
+      <a class="solid" href="../../ja/first-handoff/index.html">初めての引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">試用結果を共有 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README_ja.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING_ja.md">参加する</a><a href="https://github.com/gaogushenling/ai-project-os/releases">リリース</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+
+</body>
+</html>

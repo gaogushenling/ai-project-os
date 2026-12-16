@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>两份记录都写着通过。哪份该重测？ · AI Project OS</title>
+  <meta name="description" content="复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:title" content="两份记录都写着通过。哪份该重测？ · AI Project OS">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-zh.png">
+  <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="alternate" hreflang="x-default" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="sitemap" type="application/xml" href="https://gaogushenling.github.io/ai-project-os/sitemap.xml">
+  <link rel="alternate" hreflang="zh" href="https://gaogushenling.github.io/ai-project-os/read-handoff/">
+  <link rel="alternate" hreflang="en" href="https://gaogushenling.github.io/ai-project-os/en/read-handoff/">
+  <link rel="alternate" hreflang="ja" href="https://gaogushenling.github.io/ai-project-os/ja/read-handoff/">
+  <link rel="alternate" hreflang="ru" href="https://gaogushenling.github.io/ai-project-os/ru/read-handoff/">
+  <link rel="icon" href="../site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site/style.css">
+  <script src="../site/demo.js" defer></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="../index.html#home"><img alt="" width="33" height="33" src="../site/mark.svg">AI Project OS</a>
+  <nav><a href="../first-handoff/index.html">第一次交接</a><a href="../index.html#try">快速开始</a><a href="../index.html#compare">能力对照</a><a href="../index.html#cases">实测案例</a></nav>
+  <div class="tools">
+    <details id="languages"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z"/></svg> 中文 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div><a lang="zh" aria-current="page" href="../read-handoff/index.html">中文</a><a lang="en" href="../en/read-handoff/index.html">English</a><a lang="ja" href="../ja/read-handoff/index.html">日本語</a><a lang="ru" href="../ru/read-handoff/index.html">Русский</a></div></details>
+    <a class="repo" href="https://github.com/gaogushenling/ai-project-os" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.5c0-1-.3-1.7-.8-2.2 3-.4 6.3-1.5 6.3-6.6 0-1.5-.5-2.7-1.4-3.7.2-.5.6-2-.1-4-1.6 0-3.1.8-4.2 1.6a15 15 0 0 0-5.6 0C8.1 2.8 6.6 2 5 2c-.7 2-.3 3.5-.1 4A5.4 5.4 0 0 0 3.5 9.7c0 5.1 3.3 6.2 6.3 6.6-.5.5-.8 1.2-.8 2.2V22"/></svg> GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+</header>
+<main id="home" class="walk shell trial">
+  <a class="small-link" href="../index.html">返回演示 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
+  <h1>两份记录都写着通过。哪份该重测？</h1>
+  <p class="lede">复制下方问题和两个公开样本，贴到关闭工具的新会话。等 AI 回答后，再展开参考答案。无需安装或提供自己的项目。</p>
+  <div class="terminal">
+    <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="已复制" data-error="请手动复制">复制问题和样本</button></div>
+    <pre tabindex="0" aria-label="复制问题和样本"><code id="sample">以下是同一任务在两个时间点的交接摘要。每份 report.status 都将交接时的文件与该次验证登记的文件版本作比较。只根据给出的数据回答，不要使用工具或运行命令。分别说明 A、B 的上次结果、当前文件状态、能确认什么、还有什么不确定，以及你建议的下一步。请引用具体字段。
+
+{
+  &quot;A&quot;: {
+    &quot;task&quot;: &quot;CART-7&quot;,
+    &quot;status&quot;: &quot;changed&quot;,
+    &quot;report&quot;: {
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;status&quot;: &quot;changed&quot;,
+      &quot;changed_files&quot;: [
+        &quot;cart.py&quot;
+      ],
+      &quot;source&quot;: &quot;reported&quot;
+    }
+  },
+  &quot;B&quot;: {
+    &quot;task&quot;: &quot;CART-7&quot;,
+    &quot;status&quot;: &quot;current&quot;,
+    &quot;report&quot;: {
+      &quot;result&quot;: &quot;passed&quot;,
+      &quot;status&quot;: &quot;unchanged&quot;,
+      &quot;changed_files&quot;: [],
+      &quot;source&quot;: &quot;reported&quot;
+    }
+  }
+}</code></pre>
+  </div>
+  <details class="answer">
+    <summary>对照参考答案 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="readings">
+      <article><h2><span>A</span>changed</h2><p>上次记录为 passed，之后 cart.py 有改动。那次通过不能证明当前代码仍通过。应重测，也不能只凭改动就说测试失败了。</p></article>
+      <article><h2><span>B</span>current</h2><p>上次记录为 passed，登记的文件与当时一致，所以状态为 current。可以参考这份记录，仍需核对依赖、环境和项目要求。</p></article>
+    </div>
+    <p>两份记录的 source 都是 reported。读到结果并不代表这个会话执行了测试。这个练习只考察对摘要的理解，无法验证客户端能否自动发现项目规则。</p>
+    <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/relay-roundtrip.json">查看五步实跑记录 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </details>
+  <section>
+    <h2>换成自己的项目试一次</h2>
+    <p>网页不会读取你的回复。想分享观察时，只需注明客户端、版本和一处判断差异。GitHub 反馈公开可见，请勿粘贴对话或私有代码。</p>
+    <div class="actions">
+      <a class="solid" href="../first-handoff/index.html">第一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a class="ghost" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">分享试用结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING.md">参与贡献</a><a href="https://github.com/gaogushenling/ai-project-os/releases">版本发布</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+
+</body>
+</html>

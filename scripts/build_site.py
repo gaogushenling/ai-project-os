@@ -72,20 +72,30 @@ def step_commands(t, summary):
     t["writePassed"] = snippet("report-passed", handoff_command(summary, "passed"))
 
 
+PAGES = {"home": "", "guide": "first-handoff/", "trial": "read-handoff/"}
+
+
+def reading_sample(question):
+    trace = json.loads((ROOT / "examples/relay-roundtrip.json").read_bytes())
+    rows = {row["step"]: row for row in trace["steps"]}
+    pair = {"A": rows["local-edit"]["excerpt"], "B": rows["retested"]["excerpt"]}
+    return escape(question + "\n\n" + json.dumps(pair, ensure_ascii=False, indent=2))
+
+
 def sitemap():
     root = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for section in ("", "first-handoff/"):
+    for section in PAGES.values():
         for lang in LANGS:
             SubElement(SubElement(root, "url"), "loc").text = ORIGIN + path(lang) + section
     indent(root, space="  ")
     return tostring(root, encoding="unicode", xml_declaration=True) + "\n"
 
 
-def render(lang, guide=False):
+def render(lang, page="home"):
     suffix = "" if lang == "zh" else "_" + lang
     prefix = "." if lang == "zh" else ".."
-    section = "first-handoff/" if guide else ""
-    if guide:
+    section = PAGES[page]
+    if section:
         prefix = "../.." if lang != "zh" else ".."
     strings = json.loads((SITE / (lang + ".json")).read_bytes())
     t = {key: escape(val) for key, val in strings.items()}
@@ -100,8 +110,11 @@ def render(lang, guide=False):
         current = ' aria-current="page"' if k == lang else ""
         menu.append(f'<a lang="{k}"{current} href="{prefix}/{path(k)}{section}index.html">{name}</a>')
     t["switcher"] = "".join(menu)
-    t["homeAnchor"] = t["backlink"] if guide else ""
-    if guide:
+    t["homeAnchor"] = t["backlink"] if section else ""
+    if page == "trial":
+        t.update(title=t["trialTitle"] + " · AI Project OS", description=t["trialDesc"],
+                 sample=reading_sample(strings["trialQuestion"]))
+    elif page == "guide":
         t.update(title=t["guideTitle"] + " · AI Project OS", description=t["guideDesc"])
         step_commands(t, strings["summary"])
     else:
@@ -117,9 +130,9 @@ def render(lang, guide=False):
     def part(filename):
         return Template((SITE / filename).read_text(encoding="utf-8")).substitute(t)
 
-    t["body"] = part("guide.html" if guide else "home.html")
-    t["dialog"] = "" if guide else part("dialog.html")
-    if guide:
+    t["body"] = part(page + ".html")
+    t["dialog"] = "" if section else part("dialog.html")
+    if page == "guide":
         t["walklink"] = "#leave"
     return part("page.html")
 
@@ -130,8 +143,8 @@ def main():
     args = parser.parse_args()
     outputs = {DOCS / "sitemap.xml": sitemap()}
     for lang in LANGS:
-        outputs[DOCS / path(lang) / "index.html"] = render(lang)
-        outputs[DOCS / path(lang) / "first-handoff" / "index.html"] = render(lang, guide=True)
+        for page, section in PAGES.items():
+            outputs[DOCS / path(lang) / section / "index.html"] = render(lang, page)
     for output, html in outputs.items():
         if args.check:
             if output.read_text(encoding="utf-8") != html:

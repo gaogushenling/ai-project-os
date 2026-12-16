@@ -69,6 +69,13 @@ def replay(work):
             raise ValueError(f"Wrong test summary at {step}")
         rows.append({"step": step, "test": test, "original_accepted": not reject,
                      "node_status": view["status"], "changed_files": view["changed"]})
+        if step in ("local-edit", "retested"):
+            # Keep the public reading exercise tied to the CLI. Omit commands, logs and hashes.
+            packet = json.loads(local)
+            rows[-1]["excerpt"] = {
+                "task": packet["task"], "status": packet["status"],
+                "report": {k: packet["report"][k] for k in ("result", "status", "changed_files", "source")},
+            }
         return local
 
     observe("received", "current", initial)

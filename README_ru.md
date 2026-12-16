@@ -4,7 +4,9 @@
 
 **Тесты прошли. Вы изменили код без коммита. Как в новой сессии узнать, что пора повторить тесты?**
 
-AI Project OS хранит правила проекта, команды проверки и записи о передаче задач в Git. При переходе с Codex на Claude Code или Cursor видно, какие файлы изменились после проверки.
+AI Project OS хранит правила, проверки и записи о задачах в Git. При смене ИИ видно, что изменилось после теста.
+
+[Проверить в чате с ИИ][read-handoff]
 
 ## Попробуйте передать задачу локально
 
@@ -149,4 +151,5 @@ python scripts/aios.py validate --target ../notes --strict
 
 Apache-2.0
 
+[read-handoff]: https://gaogushenling.github.io/ai-project-os/ru/read-handoff/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

@@ -82,5 +82,17 @@
   "statusCurrent": "The latest check was reported as passed and the file still matches. This covers only the record language, not application tests.",
   "statusChanged": "The file changed. Check it again before recording a new result.",
   "statusFailed": "The latest report indicates a mismatch. Keep the record and investigate.",
+  "trialLink": "Try a handoff in your AI chat · No install",
+  "trialTitle": "Both records say passed. Which needs a retest?",
+  "trialDesc": "Copy the question and both public samples into a new chat with tools off. Compare the reply with the answer below. No installation or project files needed.",
+  "copySample": "Copy question and samples",
+  "trialQuestion": "These excerpts show the same task at two points in time. In each excerpt, report.status compares the files at handoff with the versions recorded for that check. Use only the supplied data. Do not use tools or run commands. For A and B separately, describe the last reported result, the current state of the files, what you can conclude, what is uncertain and what to do next. Cite specific fields.",
+  "reveal": "Check the answer",
+  "answerA": "The last report says passed, but cart.py has changed since then. Retest the new code. The edit alone cannot tell you whether the test will fail.",
+  "answerB": "The last report says passed and the recorded files still match, so the status is current. You can refer to that result. Check dependencies, the environment and any project requirements.",
+  "trialLimit": "Both records say reported. Reading them gives this session no evidence that it ran a test itself. This exercise checks how a client interprets excerpts. It cannot test automatic discovery of project rules.",
+  "trialSource": "See all five steps of the replay",
+  "trialNext": "Try a handoff in your own project",
+  "trialNote": "This page cannot read your reply. To share an observation, include the client, version and one difference in interpretation. GitHub issues are public. Leave out chat transcripts and private code.",
   "back": "Back to demo"
 }

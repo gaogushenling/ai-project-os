@@ -21,7 +21,7 @@ class FirstHandoffTests(unittest.TestCase):
         urls = [entry.text for entry in sitemap.findall(".//{*}loc")]
         prefixes = ["", "en/", "ja/", "ru/"]
         expected = []
-        for section in ("", "first-handoff/"):
+        for section in ("", "first-handoff/", "read-handoff/"):
             variants = [ORIGIN + prefix + section for prefix in prefixes]
             for prefix, url in zip(prefixes, variants):
                 page = (DOCS / prefix / section / "index.html").read_text(encoding="utf-8")
@@ -33,6 +33,46 @@ class FirstHandoffTests(unittest.TestCase):
                 self.assertIn(f'href="{ORIGIN}sitemap.xml"', page)
                 self.assertEqual(len(re.findall(' id="([^"]+)"', page)), len(set(re.findall(' id="([^"]+)"', page))))
         self.assertCountEqual(expected, urls)
+
+    def test_no_install_trial_shares_only_public_excerpts(self):
+        trace = json.loads((ROOT / "examples/relay-roundtrip.json").read_bytes())
+        steps = {row["step"]: row for row in trace["steps"]}
+        for lang in ("zh", "en", "ja", "ru"):
+            prefix = "" if lang == "zh" else lang + "/"
+            suffix = "" if lang == "zh" else "_" + lang
+            with self.subTest(lang=lang):
+                base = DOCS / prefix
+                page = (base / "read-handoff/index.html").read_text(encoding="utf-8")
+                home = (base / "index.html").read_text(encoding="utf-8")
+                self.assertIn('href="./read-handoff/index.html"', home)
+                for stem in ("README", "CONTRIBUTING"):
+                    text = (ROOT / f"{stem}{suffix}.md").read_text(encoding="utf-8")
+                    self.assertIn(ORIGIN + prefix + "read-handoff/", text)
+                self.assertEqual(1, page.count('data-clip="sample"'))
+                self.assertIn("template=field-report" + suffix + ".md", page)
+                self.assertNotIn("<form", page)
+                self.assertNotIn("<input", page)
+                source = json.loads((ROOT / f"site/{lang}.json").read_bytes())
+                sample = unescape(re.search(r'<code id="sample">([^<]+)</code>', page).group(1))
+                prompt, data = sample.split("\n\n", 1)
+                self.assertEqual(prompt, source["trialQuestion"])
+                self.assertIn("report.status", prompt)
+                self.assertNotIn("cart.py", prompt)
+                self.assertNotIn(source["answerA"], sample)
+                self.assertNotIn(source["answerB"], sample)
+                self.assertIn('<details class="answer">', page)
+                entries = json.loads(data)
+                self.assertEqual(list(entries), ["A", "B"])
+                for key, step, state, proof in (("A", "local-edit", "changed", "changed"),
+                                                ("B", "retested", "current", "unchanged")):
+                    entry = entries[key]
+                    self.assertEqual(entry, steps[step]["excerpt"])
+                    self.assertEqual(set(entry), {"task", "status", "report"})
+                    self.assertEqual((entry["task"], entry["status"]), ("CART-7", state))
+                    self.assertEqual(entry["report"], {"result": "passed", "status": proof,
+                                     "changed_files": steps[step]["changed_files"], "source": "reported"})
+                self.assertEqual(entries["A"]["report"]["changed_files"], ["cart.py"])
+                self.assertEqual(entries["B"]["report"]["changed_files"], [])
 
     def test_examples_go_from_pending_to_checked_and_detect_changes(self):
         for lang in ("zh", "en", "ja", "ru"):

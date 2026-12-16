@@ -6,7 +6,7 @@
 
 AI Project OS は、プロジェクトのルール、検証コマンド、タスクの引き継ぎ記録を Git リポジトリに残します。担当者が交代しても、Codex から Claude Code や Cursor に切り替えても、前回の検証後にどのファイルが変わったかを確認できます。
 
-[6 つの変更を試す](https://gaogushenling.github.io/ai-project-os/ja/) · [子リポジトリから Codex と Copilot に何が見えるか](./examples/cases/README_ja.md)
+[6 つの変更を試す](https://gaogushenling.github.io/ai-project-os/ja/) · [AI に引き継ぎを読んでもらう](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/) · [子リポジトリから Codex と Copilot に何が見えるか](./examples/cases/README_ja.md)
 
 ## オフラインで引き継ぎを試す
 

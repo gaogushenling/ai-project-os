@@ -1,0 +1,27 @@
+<main id="home" class="walk shell trial">
+  <a class="small-link" href="$backlink">$back $arrow</a>
+  <div class="eyebrow"><i></i>RELAY V1 &nbsp; / &nbsp; CART-7</div>
+  <h1>$trialTitle</h1>
+  <p class="lede">$trialDesc</p>
+  <div class="terminal">
+    <div class="bar"><span>A + B</span><button type="button" data-clip="sample" data-done="$copied" data-error="$copyError">$copySample</button></div>
+    <pre tabindex="0" aria-label="$copySample"><code id="sample">$sample</code></pre>
+  </div>
+  <details class="answer">
+    <summary>$reveal $down</summary>
+    <div class="readings">
+      <article><h2><span>A</span>changed</h2><p>$answerA</p></article>
+      <article><h2><span>B</span>current</h2><p>$answerB</p></article>
+    </div>
+    <p>$trialLimit</p>
+    <a class="small-link" href="$blob/examples/relay-roundtrip.json">$trialSource $out</a>
+  </details>
+  <section>
+    <h2>$trialNext</h2>
+    <p>$trialNote</p>
+    <div class="actions">
+      <a class="solid" href="$walklink">$intro $arrow</a>
+      <a class="ghost" href="$repo/issues/new?template=field-report$suffix.md">$feedback $out</a>
+    </div>
+  </section>
+</main>
