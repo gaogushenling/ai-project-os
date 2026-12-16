@@ -41,6 +41,8 @@ AI 可以依据检查结果自行决定安全、可恢复的细节，但不能�
 
 新项目首次在终端运行 `init` 时会询问记录语言。可选中文（`zh`，默认）、英语（`en`）、日语（`ja`）或俄语（`ru`）。`--interactive` 会先选语言，再预演，输入 `yes` 才写入。`--dry-run` 不提问，也不写文件。自动化脚本可显式传入 `--lang ja` 等参数。非交互模式下的新项目未指定语言时使用中文。
 
+`init --interactive` 在确认写入后会报告 `Adoption: partial` 或 `ready`，并给出一条针对当前项目的建议。不会自动运行项目测试或提交文件。初始化退出码 0 可以表示写入成功或取消。自动化验收请使用独立的 `doctor`。如果共享文件配置了 Git 内容过滤器，体检会保守返回 `records=unconfirmed`，请人工核实。
+
 选择保存在 `docs/ai/project.json` 顶层的 `record_language`。以后 AI 按该设置写日志、项目记忆、决策和交接正文，保留协议字段、命令和用户原文。旧项目需要补设或切换语言时，按用户要求只增改这个字段，例如 `"record_language": "zh"`。历史记录保持原样，`init --force` 也会保留已有的 `project.json`。
 
 项目生成的 `doctor`、`feedback` 和 `insights` 离线报告也沿用记录语言。报告命令的 `--lang` 只切换本次输出。

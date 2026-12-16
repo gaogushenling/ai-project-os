@@ -41,6 +41,8 @@ The AI may decide safe and reversible details from inspected evidence. It must n
 
 When you first run `init` for a new project in a terminal, choose Chinese (`zh`, default), English (`en`), Japanese (`ja`) or Russian (`ru`). With `--interactive`, you choose a language, review the preview and enter `yes` to write files. `--dry-run` skips questions and writes nothing. In scripts, pass a language such as `--lang en`. A new non-interactive setup defaults to Chinese when no language is specified.
 
+After the confirmed write, `init --interactive` reports `Adoption: partial` or `ready` with one suggested next step. It does not run project tests or commit changes. Exit 0 can mean a successful write or cancellation. Use `doctor` for an automated gate. Git content filters on shared files yield `records=unconfirmed` and need manual review.
+
 The choice is saved in the top-level `record_language` field of `docs/ai/project.json`. Future sessions use it for logs, project memory, decisions and handoffs. Protocol fields, commands and original user text stay intact. To set or switch languages in an existing project at the user’s request, add or edit only that field, for example `"record_language": "en"`. Keep historical records intact. Even `init --force` preserves an existing `project.json`.
 
 Offline reports from `doctor`, `feedback` and `insights` follow the project's record language. Pass `--lang` to a report command to change only that output.

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="$locale">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title</title>
+  <meta name="description" content="$description">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:title" content="$title">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-$lang.png">
+  <meta property="og:url" content="$canonical">
+  <link rel="canonical" href="$canonical">
+  $alternates
+  <link rel="icon" href="$prefix/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="$prefix/site/style.css">
+  <script src="$prefix/site/demo.js" defer></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="#home"><img alt="" width="33" height="33" src="$prefix/site/mark.svg">AI Project OS</a>
+  <nav><a href="#try">$start</a><a href="#compare">$compare</a><a href="#cases">$cases</a></nav>
+  <div class="tools">
+    <details id="languages"><summary>$globe $language $down</summary><div>$switcher</div></details>
+    <a class="repo" href="$repo" aria-label="GitHub">$github GitHub $out</a>
+  </div>
+</header>
+<main id="home">
+  <div class="hero shell">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>$eyebrow</div>
+      <h1>$headline<br><em>$second</em></h1>
+      <p>$description</p>
+      <div class="actions"><a class="solid" href="#try">$cta $arrow</a><a class="ghost" href="$prefix/site/preview.mp4" id="play">$video $watch</a></div>
+      <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
+    </div>
+    <section class="replay" aria-labelledby="replay-heading">
+      <div class="caption"><h2 id="replay-heading">$replay</h2><span>CART-7</span></div>
+      <div class="choices" role="group" aria-label="$replay">$buttons</div>
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <div class="editor">
+          <div class="filename"><span aria-hidden="true">&lt;/&gt;</span> <code id="file">cart.py</code></div>
+          <pre><code><span id="before">− return price * qty</span>
+<span id="after">+ return price + qty</span></code></pre>
+        </div>
+        <dl>
+          <div><dt>$history</dt><dd>$passed</dd></div>
+          <div><dt>$record</dt><dd id="signal">$changed</dd></div>
+          <div><dt>$actual</dt><dd id="test" class="fail">$failed · 9 ≠ 18</dd></div>
+        </dl>
+      </div>
+      <a class="small-link" href="$blob/examples/reports/cart-$lang.png">$showreport $out</a>
+    </section>
+  </div>
+  <div class="band">
+    <section class="shell two" id="try">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; $start</div><h2>$trytitle</h2><p>$trynote</p>
+        <a class="link" href="$blob/docs/getting-started$suffix.md">$guide $arrow</a></div>
+      <div class="terminal">
+        <div class="bar"><span class="dots" aria-hidden="true">● ● ●</span><span>Terminal</span><button type="button" data-clip="commands" data-done="$copied" data-error="$copyError">$copy</button></div>
+        <pre><code id="commands">git clone https://github.com/gaogushenling/ai-project-os.git
+cd ai-project-os
+python scripts/aios.py benchmark</code></pre>
+        <div class="output"><span>$falsepass</span><strong>3 → 0</strong></div>
+      </div>
+    </section>
+  </div>
+  <section class="shell block" id="compare">
+    <div class="eyebrow">02 &nbsp;/&nbsp; $compare</div><h2>$comparetitle</h2>
+    <div class="compare">$comparison</div>
+    <p>$limits</p>
+    <a class="link" href="$blob/docs/tools$suffix.md">$toolguide $arrow</a>
+  </section>
+  <section class="shell block" id="cases">
+    <div class="eyebrow">03 &nbsp;/&nbsp; $cases</div><h2>$casetitle</h2>
+    <div class="stories">$stories</div>
+    <a class="link" href="$blob/examples/cases/README$suffix.md">$caseguide $arrow</a>
+  </section>
+  <div class="band">
+    <section class="shell two" id="adopt">
+      <div><h2>$adopttitle</h2><p>$adoptnote</p>
+        <a class="link" href="$repo/issues/new?template=field-report.md">$feedback $arrow</a></div>
+      <div class="request"><button type="button" data-clip="request" data-done="$copied" data-error="$copyError">$copyPrompt</button><p id="request">$prompt</p></div>
+    </section>
+  </div>
+</main>
+<footer class="shell"><strong>AI Project OS</strong><a href="$blob/README$suffix.md">README</a><a href="$blob/CONTRIBUTING$suffix.md">$contribute</a><a href="$repo/releases">$releases</a><a href="$repo">GitHub $out</a></footer>
+<dialog id="film" aria-label="$watch">
+  <form method="dialog"><button type="submit" aria-label="$close">×</button></form>
+  <video controls playsinline preload="none" aria-label="$watch" aria-describedby="transcript" src="$prefix/site/preview.mp4"><track kind="captions" srclang="$lang" label="$language" src="$prefix/site/demo.$lang.vtt" default></video>
+  <details><summary>$transcript</summary><div id="transcript">$transcriptBody</div></details>
+</dialog>
+</body>
+</html>

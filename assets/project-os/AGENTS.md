@@ -1,6 +1,6 @@
 # AI collaboration
 
-<!-- AI Project OS 3.1.0 -->
+<!-- AI Project OS 3.2.0 -->
 
 Use `insights` for outcome reviews. Separate live observations, replays and demos. Require independent recovery verdicts, leave gaps unknown and keep raw sessions private. Reviews grant no approvals.
 

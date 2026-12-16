@@ -6,6 +6,8 @@
 
 AI Project OS 把项目规则、验证命令和交接记录保存在 Git 仓库里。换人接手，或从 Codex 切到 Claude Code、Cursor，都能核对上次验证过的文件，知道哪些结论需要重新确认。
 
+[在线切换 6 种改动](https://gaogushenling.github.io/ai-project-os/) · [实测案例](./examples/cases/README.md)
+
 ## 先试一次离线交接
 
 一件商品 6 元，买 3 件。上次测试通过后，有人把乘法改成了加法。Git 提交号没变，购物车总价却从 18 元变成了 9 元。
@@ -30,6 +32,8 @@ python scripts/aios.py benchmark
 
 [看故障时的报告](./examples/reports/cart-zh.png) · [用本仓库的 4 次提交复现一次误报](./examples/history/README.md)
 
+[![25 秒回放 · 购物车测试与文件变化](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/#home)
+
 ## 接入自己的项目
 
 **已有 AGENTS.md 也可以用。** 原来的规则说明项目该怎么做，交接记录说明某次任务具体查过什么。把工具包和目标项目一起交给 AI，复制下面这段话。
@@ -52,12 +56,26 @@ python scripts/aios.py init --target ../notes --dry-run
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
+```
+
+交互模式确认写入后会自动体检，并按所选语言给出下一步。修正项目资料后，再单独运行下方的 `doctor`。
+
+```sh
 python scripts/aios.py doctor --target ../notes
 ```
 
 首次看到 `partial` 时，核实项目命令、工作目录和入口，按项目流程审阅并提交协作文件，再跑体检。`ready` 只代表本地文件和 Git 检查通过。
 
 </details>
+
+## 已有项目规则、记忆和技能，如何分工？
+
+| 已有能力 | 解决的问题 | 购物车示例 |
+| --- | --- | --- |
+| AGENTS.md | 项目有哪些规则？ | 告诉接手者交付前要跑哪个测试。 |
+| 会话记忆 | 之前为什么这样做？ | 保留上次讨论的上下文，跨工具可见性取决于客户端。 |
+| Skill | 这类任务怎么做？ | 复用排查总价错误的步骤。 |
+| AI Project OS | 上次通过的记录涉及哪些文件？ | 核对 `cart.py` 和 `test_cart.py`，指出需要复验的改动。 |
 
 ## 下次打开新会话
 
@@ -79,7 +97,7 @@ python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 
 [规划验收](./docs/feedback.md) · [记录检查结果](./docs/checks.md) · [衡量实际效果](./docs/outcomes.md) · [复盘](./docs/review.md) · [更新说明](./CHANGELOG.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.1.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.2.0
 
 ## 初衷与目标
 
@@ -103,7 +121,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-试过一次真实交接？欢迎在[反馈区](https://github.com/gaogushenling/ai-project-os/issues)告诉我们，你用了什么工具、新会话遗漏了什么。示例请去掉私有信息。
+试过一次真实交接？欢迎在[反馈区](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)告诉我们，你用了什么工具、新会话遗漏了什么。示例请去掉私有信息。
 
 [贡献与反馈](./CONTRIBUTING.md)
 

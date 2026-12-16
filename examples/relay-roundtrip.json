@@ -1,0 +1,55 @@
+{
+  "protocol": "ai-project-os/relay/v1",
+  "model_runs": 0,
+  "steps": [
+    {
+      "step": "received",
+      "test": {
+        "exit": 0,
+        "total": 18
+      },
+      "original_accepted": true,
+      "node_status": "current",
+      "changed_files": []
+    },
+    {
+      "step": "local-edit",
+      "test": null,
+      "original_accepted": false,
+      "node_status": "changed",
+      "changed_files": [
+        "cart.py"
+      ]
+    },
+    {
+      "step": "failure-recorded",
+      "test": {
+        "exit": 1,
+        "total": 9
+      },
+      "original_accepted": false,
+      "node_status": "failed",
+      "changed_files": []
+    },
+    {
+      "step": "restored-before-retest",
+      "test": null,
+      "original_accepted": false,
+      "node_status": "changed",
+      "changed_files": [
+        "cart.py"
+      ]
+    },
+    {
+      "step": "retested",
+      "test": {
+        "exit": 0,
+        "total": 18
+      },
+      "original_accepted": false,
+      "node_status": "current",
+      "changed_files": []
+    }
+  ],
+  "latest_accepted": true
+}

@@ -1,0 +1,68 @@
+{
+  "mode": "fixture",
+  "cases": [
+    {
+      "case": "baseline",
+      "test_exit": 0,
+      "evidence": "unchanged",
+      "changed_files": [],
+      "history_only": true,
+      "checked": true
+    },
+    {
+      "case": "docs-only",
+      "test_exit": 0,
+      "evidence": "unchanged",
+      "changed_files": [],
+      "history_only": true,
+      "checked": true
+    },
+    {
+      "case": "local-change",
+      "test_exit": 1,
+      "evidence": "changed",
+      "changed_files": [
+        "cart.py"
+      ],
+      "history_only": true,
+      "checked": false
+    },
+    {
+      "case": "logic-change",
+      "test_exit": 1,
+      "evidence": "changed",
+      "changed_files": [
+        "cart.py"
+      ],
+      "history_only": true,
+      "checked": false
+    },
+    {
+      "case": "restored",
+      "test_exit": 0,
+      "evidence": "unchanged",
+      "changed_files": [],
+      "history_only": true,
+      "checked": true
+    },
+    {
+      "case": "test-change",
+      "test_exit": 1,
+      "evidence": "changed",
+      "changed_files": [
+        "test_cart.py"
+      ],
+      "history_only": true,
+      "checked": false
+    }
+  ],
+  "history_only": {
+    "reuse": 6,
+    "false_reuse": 3
+  },
+  "checked": {
+    "reuse": 3,
+    "false_reuse": 0
+  },
+  "model_runs": 0
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Project OS · AI 编程的项目记忆与交接</title>
+  <meta name="description" content="AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:title" content="AI Project OS · AI 编程的项目记忆与交接">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-zh.png">
+  <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/">
+  <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/">
+  <link rel="alternate" hreflang="zh" href="https://gaogushenling.github.io/ai-project-os/">
+  <link rel="alternate" hreflang="en" href="https://gaogushenling.github.io/ai-project-os/en/">
+  <link rel="alternate" hreflang="ja" href="https://gaogushenling.github.io/ai-project-os/ja/">
+  <link rel="alternate" hreflang="ru" href="https://gaogushenling.github.io/ai-project-os/ru/">
+  <link rel="icon" href="./site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site/style.css">
+  <script src="./site/demo.js" defer></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="#home"><img alt="" width="33" height="33" src="./site/mark.svg">AI Project OS</a>
+  <nav><a href="#try">快速开始</a><a href="#compare">能力对照</a><a href="#cases">实测案例</a></nav>
+  <div class="tools">
+    <details id="languages"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z"/></svg> 中文 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div><a lang="zh" aria-current="page" href="./index.html">中文</a><a lang="en" href="./en/index.html">English</a><a lang="ja" href="./ja/index.html">日本語</a><a lang="ru" href="./ru/index.html">Русский</a></div></details>
+    <a class="repo" href="https://github.com/gaogushenling/ai-project-os" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.5c0-1-.3-1.7-.8-2.2 3-.4 6.3-1.5 6.3-6.6 0-1.5-.5-2.7-1.4-3.7.2-.5.6-2-.1-4-1.6 0-3.1.8-4.2 1.6a15 15 0 0 0-5.6 0C8.1 2.8 6.6 2 5 2c-.7 2-.3 3.5-.1 4A5.4 5.4 0 0 0 3.5 9.7c0 5.1 3.3 6.2 6.3 6.6-.5.5-.8 1.2-.8 2.2V22"/></svg> GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+</header>
+<main id="home">
+  <div class="hero shell">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>AI 编程 · 跨会话交接</div>
+      <h1>上次测试通过，<br><em>现在还算数吗？</em></h1>
+      <p>AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。</p>
+      <div class="actions"><a class="solid" href="#try">在本地试一次 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="./site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> 看 25 秒演示</a></div>
+      <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
+    </div>
+    <section class="replay" aria-labelledby="replay-heading">
+      <div class="caption"><h2 id="replay-heading">切换改动，查看实测结果</h2><span>CART-7</span></div>
+      <div class="choices" role="group" aria-label="切换改动，查看实测结果"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">原始状态</button>
+<button type="button" data-scene="{&quot;file&quot;:&quot;notes.md&quot;,&quot;before&quot;:&quot;  &quot;,&quot;after&quot;:&quot;+ Documentation only&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">只改文档</button>
+<button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 已变，需重测&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失败 · 9 ≠ 18&quot;}" aria-pressed="true">代码未提交</button>
+<button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 已变，需重测&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失败 · 9 ≠ 18&quot;}" aria-pressed="false">已提交错误</button>
+<button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price + qty&quot;,&quot;after&quot;:&quot;+ return price * qty&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">恢复代码</button>
+<button type="button" data-scene="{&quot;file&quot;:&quot;test_cart.py&quot;,&quot;before&quot;:&quot;− total(6, 3) == 18&quot;,&quot;after&quot;:&quot;+ total(6, 3) == 19&quot;,&quot;signal&quot;:&quot;test_cart.py 已变，需重测&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失败 · 18 ≠ 19&quot;}" aria-pressed="false">只改测试</button></div>
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <div class="editor">
+          <div class="filename"><span aria-hidden="true">&lt;/&gt;</span> <code id="file">cart.py</code></div>
+          <pre><code><span id="before">− return price * qty</span>
+<span id="after">+ return price + qty</span></code></pre>
+        </div>
+        <dl>
+          <div><dt>上次记录</dt><dd>通过</dd></div>
+          <div><dt>登记的文件</dt><dd id="signal">cart.py 已变，需重测</dd></div>
+          <div><dt>实际重测</dt><dd id="test" class="fail">失败 · 9 ≠ 18</dd></div>
+        </dl>
+      </div>
+      <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-zh.png">查看回归时的报告 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </section>
+  </div>
+  <div class="band">
+    <section class="shell two" id="try">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; 快速开始</div><h2>三行命令，复现一次误判</h2><p>只需 Git 和 Python 3.11+。克隆后离线运行，脚本在临时仓库中实测六种状态。它不调用模型，也不触碰你的项目。</p>
+        <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      <div class="terminal">
+        <div class="bar"><span class="dots" aria-hidden="true">● ● ●</span><span>Terminal</span><button type="button" data-clip="commands" data-done="已复制" data-error="请手动复制">复制命令</button></div>
+        <pre><code id="commands">git clone https://github.com/gaogushenling/ai-project-os.git
+cd ai-project-os
+python scripts/aios.py benchmark</code></pre>
+        <div class="output"><span>误用旧结果次数 · 仅看历史 → 核对文件</span><strong>3 → 0</strong></div>
+      </div>
+    </section>
+  </div>
+  <section class="shell block" id="compare">
+    <div class="eyebrow">02 &nbsp;/&nbsp; 能力对照</div><h2>已经有 AGENTS.md，还需要什么？</h2>
+    <div class="compare"><article><h3>项目规则</h3><p>在 AGENTS.md 里写清楚如何测试，哪些目录不能修改。</p></article><article><h3>会话记忆</h3><p>保留你的习惯和讨论背景。换工具时要确认对方能否读取这些内容。</p></article><article><h3>可复用技能</h3><p>把排查、评审等重复工作写成 Skill，让步骤可以复用。</p></article><article><h3>可核对的交接</h3><p>用 AI Project OS 记录每次任务的验证结果与文件指纹。接手时对照当前文件。</p></article></div>
+    <p>文件一致只能说明选定的输入没变。工具不会凭一条交接记录重新执行测试，遗漏的依赖和环境变化仍需另查。</p>
+    <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/tools.md">查看 Codex、Claude Code、Cursor 和 Copilot 的接入方法 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </section>
+  <section class="shell block" id="cases">
+    <div class="eyebrow">03 &nbsp;/&nbsp; 实测案例</div><h2>三次交接，三个容易漏掉的细节</h2>
+    <div class="stories"><article><span>Git × 4</span><h3>只看提交号，会多查几次？</h3><p>用本仓库的四个提交回放九次判断。按提交号多查六次，按文件多查一次。两项结论共用一个文件，仍有误报。</p></article><article><span>Python → Node.js</span><h3>代码恢复了，为什么还得重测？</h3><p>两个工作副本，五个步骤。上一条记录仍是失败，恢复文件后要重新测试、记录，再生成新包。</p></article><article><span>Codex Desktop → CLI</span><h3>新会话能读懂哪里变了？</h3><p>桌面端生成交接包，显式传给 Codex CLI。它指出 cart.py 已变并建议重测。测试由桌面端运行。</p></article></div>
+    <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README.md">查看可复现步骤与限制 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </section>
+  <div class="band">
+    <section class="shell two" id="adopt">
+      <div><h2>在自己的项目里试一次</h2><p>让 AI 同时读到工具包和目标项目。复制这段请求，先看预演，再确认写入。新会话中用一个真实任务检查效果。</p>
+        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">分享试用结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      <div class="request"><button type="button" data-clip="request" data-done="已复制" data-error="请手动复制">复制接入请求</button><p id="request">帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。</p></div>
+    </section>
+  </div>
+</main>
+<footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING.md">参与贡献</a><a href="https://github.com/gaogushenling/ai-project-os/releases">版本发布</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="film" aria-label="看 25 秒演示">
+  <form method="dialog"><button type="submit" aria-label="关闭">×</button></form>
+  <video controls playsinline preload="none" aria-label="看 25 秒演示" aria-describedby="transcript" src="./site/preview.mp4"><track kind="captions" srclang="zh" label="中文" src="./site/demo.zh.vtt" default></video>
+  <details><summary>文字版</summary><div id="transcript">上次测试通过，6 × 3 = 18。<br>只改说明文档，登记的文件没有变化。<br>还没提交，购物车总额就变成了 9。<br>乘法改成了加法，cart.py 已变化。<br>提交改动后，测试依然失败。<br>需要重新检查 cart.py。<br>恢复代码，只把测试期望从 18 改成 19。<br>这次变化的是 test_cart.py。<br>六种状态中，核对文件识别出三次过期结果。<br>仅比较所选文件，仍需重跑测试。</div></details>
+</dialog>
+</body>
+</html>

@@ -244,6 +244,10 @@ class UpgradeTests(unittest.TestCase):
                 "461b9a85f8f45374181df511ebfe4cf0fde7d5440280f613d370e37c40a45818",
                 "028dec98f0415e7d9d0b28f04bfe3a90f1e2a371652ddc3a831d7857cc522b3d",
             ),
+            "3.1.0": (  # a128d20
+                "4f5187c3b0914749ea2d0838cbca0ae9016f038e7fc2924cbfa9b2777850d87a",
+                "78cc0250e899c78758d93a125d9e02970e66103804658779c6e435554c07c73a",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():
@@ -348,6 +352,31 @@ class UpgradeTests(unittest.TestCase):
             self.assertEqual(self.baseline("1.3.0", name) + appended, (self.root / name).read_bytes())
         self.assertEqual(data, ledger.read_bytes())
         self.assertEqual(raw, first.read_bytes())
+
+    def test_release_310_upgrade_keeps_language_logs_and_entry_customizations(self):
+        extra = b"\nKeep local review rules.\n"
+        for name in (ENTRY, MEMORY):
+            (self.root / name).write_bytes(self.baseline("3.1.0", name) + extra)
+        project = self.root / "docs/ai/project.json"
+        facts = json.loads(project.read_bytes())
+        facts["record_language"] = "ja"
+        project.write_text(json.dumps(facts), encoding="utf-8")
+        log = self.root / "docs/ai/logs/2026-08-25.md"
+        log.write_bytes("# 作業記録\r\n\r\n履歴を保持\r\n".encode("utf-8"))
+        before = self.files()
+        preview = self.cli("--dry-run", "--diff")
+        self.assertIn(f"3.1.0 -> {upgrade.VERSION}", preview)
+        self.assertEqual(before, self.files())
+        self.assertFalse(self.history.exists())
+        self.cli("--apply")
+        after = {**before, **{k: v + extra for k, v in self.current.items()}}
+        self.assertEqual(after, self.files())
+        self.cli("--apply")
+        self.assertEqual(after, self.files())
+        backup, = self.history.glob("*.json")
+        self.assertEqual("3.1.0", json.loads(backup.read_bytes())["base"])
+        self.cli("--rollback", backup.stem)
+        self.assertEqual(before, self.files())
 
     def native_pair(self):
         self.entry.write_bytes(b"\xef\xbb\xbf# Local rules\r\nRun local checks and ask before release.")

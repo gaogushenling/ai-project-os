@@ -30,6 +30,10 @@ python scripts/aios.py benchmark
 
 [Отчёт](./examples/reports/cart-ru.png) · [Пример лишней проверки на четырёх коммитах](./examples/history/README_ru.md)
 
+[Испытать 6 сценариев](https://gaogushenling.github.io/ai-project-os/ru/) · [Примеры](./examples/cases/README_ru.md)
+
+[![Повтор теста корзины и сверки файлов за 25 секунд](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ru/#home)
+
 ## Подключите свой проект
 
 **Уже есть AGENTS.md?** Сохраните правила проекта и добавьте к ним сведения о том, что проверяли в конкретной задаче. Предоставьте помощнику доступ к этому набору инструментов и целевому проекту и передайте ему запрос.
@@ -52,12 +56,26 @@ python scripts/aios.py init --target ../notes --dry-run
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
+```
+
+После подтверждения записи интерактивная настройка проверяет проект и предлагает следующий шаг на выбранном языке. Заполните сведения и повторите `doctor`.
+
+```sh
 python scripts/aios.py doctor --target ../notes
 ```
 
 При статусе `partial` проверьте команды, рабочие каталоги и точки входа. Просмотрите общие файлы, сделайте коммит по правилам проекта и повторите проверку. Статус `ready` относится только к локальным файлам и проверкам Git.
 
 </details>
+
+## Как сочетаются инструкции, память и навыки?
+
+| Инструмент | Вопрос | Пример корзины |
+| --- | --- | --- |
+| AGENTS.md | Каковы правила? | Укажите обязательный тест перед сдачей. |
+| Память чата | Почему так решили? | Сохраните контекст обсуждения. Доступ зависит от клиента. |
+| Skill | Как повторить работу? | Используйте готовый сценарий поиска ошибок в расчёте. |
+| AI Project OS | Какие файлы проверяли? | Сравните `cart.py` и `test_cart.py`, чтобы найти изменения для повторного теста. |
 
 ## Начните следующую сессию
 
@@ -79,7 +97,7 @@ python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 
 [План проверки](./docs/feedback_ru.md) · [Журнал проверок](./docs/checks_ru.md) · [Оценка эффекта](./docs/outcomes_ru.md) · [Разбор результатов](./docs/review_ru.md) · [История изменений](./CHANGELOG_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.1.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.2.0
 
 ## Для чего нужен проект
 
@@ -103,7 +121,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-Попробовали передать задачу? [Расскажите](https://github.com/gaogushenling/ai-project-os/issues), какие инструменты использовали и что упустила следующая сессия. Не публикуйте конфиденциальные данные.
+Попробовали передать задачу? [Расскажите](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md), какие инструменты использовали и что упустила следующая сессия. Не публикуйте конфиденциальные данные.
 
 [Участие в проекте и обратная связь](./CONTRIBUTING_ru.md)
 

@@ -2,6 +2,8 @@
 
 **中文** | [English](./CONTRIBUTING_en.md) | [日本語](./CONTRIBUTING_ja.md) | [Русский](./CONTRIBUTING_ru.md)
 
+[分享一次交接结果](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [实测案例](./examples/cases/README.md)
+
 可复现的接入问题就是有价值的首次贡献。先跑[离线示例](./examples/README.md)，再从自己的编辑器试一次，记录第一次选错的指令、工作目录或命令。
 
 - [报告接入或升级问题](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md)，附上最小虚构目录和失败命令。

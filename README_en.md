@@ -30,6 +30,10 @@ Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md)
 
 [See the report](./examples/reports/cart-en.png) · [Reproduce a false alarm from four commits](./examples/history/README_en.md)
 
+[Try six changes online](https://gaogushenling.github.io/ai-project-os/en/) · [Case studies](./examples/cases/README_en.md)
+
+[![25-second replay of the cart regression and file checks](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/en/#home)
+
 ## Use it in your project
 
 **Already have an AGENTS.md?** Keep your project rules. A handoff adds what you actually checked for a specific task. Give your assistant access to this kit and the target project, then paste this request.
@@ -52,12 +56,26 @@ Once the scope is clear, select a record language, review the preview and confir
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
+```
+
+After you confirm, interactive setup runs local checks and suggests a next step in the chosen language. Run `doctor` separately after filling in the project details.
+
+```sh
 python scripts/aios.py doctor --target ../notes
 ```
 
 If you see `partial`, verify the commands, working directories and entry points. Review and commit the collaboration files following your project’s workflow, then run the check again. `ready` covers local files and Git checks only.
 
 </details>
+
+## How do instructions, memory and skills fit together?
+
+| Tool | Question | Cart example |
+| --- | --- | --- |
+| AGENTS.md | What are the rules? | Name the test required before delivery. |
+| Chat memory | Why did we do this? | Keep discussion context. Availability varies across clients. |
+| Skill | How do I repeat this task? | Reuse a workflow for debugging totals. |
+| AI Project OS | What did the old result cover? | Compare `cart.py` and `test_cart.py` to spot changes that need a retest. |
 
 ## Start your next session
 
@@ -79,7 +97,7 @@ python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 
 [Plan verification](./docs/feedback_en.md) · [Record checks](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Review results](./docs/review_en.md) · [Changelog](./CHANGELOG_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.1.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.2.0
 
 ## Motivation and purpose
 
@@ -103,7 +121,7 @@ The validator compares installed skills and managed configuration against the ma
 
 </details>
 
-Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues) which tools you used and what the next session missed. Omit private details.
+Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) which tools you used and what the next session missed. Omit private details.
 
 [Contributing and feedback](./CONTRIBUTING_en.md)
 

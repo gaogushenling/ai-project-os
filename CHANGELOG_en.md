@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.2.0
+
+Interactive setup now checks the project after a confirmed write and suggests one next step in the record language. Existing rules, language and history stay intact. Git content filters trigger a manual review. Explore the four-language demo, a 25-second captioned replay, cross-client case studies and a short feedback form. [Case studies](./examples/cases/README_en.md)
+
 ## 3.1.0
 
 Choose the language of project records once at setup. New logs, memory and handoffs follow that choice. Chinese is the default. Existing settings and records are preserved. [English](./docs/getting-started_en.md)

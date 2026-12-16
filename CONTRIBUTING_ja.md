@@ -2,6 +2,8 @@
 
 [中文](./CONTRIBUTING.md) | [English](./CONTRIBUTING_en.md) | **日本語** | [Русский](./CONTRIBUTING_ru.md)
 
+[引き継ぎ結果を共有](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [検証事例](./examples/cases/README_ja.md)
+
 導入時の問題を再現できる形で報告することも、大切な貢献です。[オフラインの例](./examples/README_ja.md)を試し、同じタスクをエディターから実行してみてください。指示、作業ディレクトリ、コマンドのうち、最初に想定と違った点を記録します。
 
 - [導入やアップグレードの問題を報告する](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md)際は、架空の最小ディレクトリ構成と、失敗したコマンドを正確に記載してください。

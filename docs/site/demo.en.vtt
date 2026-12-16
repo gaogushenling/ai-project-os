@@ -1,0 +1,21 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.500
+6 × 3 = 18. The test passed.
+The docs edit left both inputs unchanged.
+
+00:00:04.500 --> 00:00:10.000
+Before a commit, 6 + 3 gives 9.
+The check flags cart.py.
+
+00:00:10.000 --> 00:00:14.000
+After the commit, the test still fails.
+Recheck cart.py.
+
+00:00:14.000 --> 00:00:19.000
+Restore the code and expect 19 instead of 18.
+This time, test_cart.py changed.
+
+00:00:19.000 --> 00:00:25.000
+File checks caught three stale passes in six states.
+Only selected files are checked. Rerun tests.

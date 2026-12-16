@@ -2,6 +2,8 @@
 
 [中文](./CONTRIBUTING.md) | **English** | [日本語](./CONTRIBUTING_ja.md) | [Русский](./CONTRIBUTING_ru.md)
 
+[Share a handoff](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) · [Case studies](./examples/cases/README_en.md)
+
 A reproducible adoption problem is a useful first contribution. Start with [the offline examples](./examples/README_en.md). Try the same task from your editor and note the first instruction, directory or command that was wrong.
 
 - [Report a setup or upgrade problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=bug_report.md). Include the smallest synthetic folder layout and the exact failed command.

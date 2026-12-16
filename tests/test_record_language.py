@@ -1,6 +1,7 @@
 """Check first-use language selection through both supported setup commands."""
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -183,3 +184,88 @@ class RecordLanguageTests(unittest.TestCase):
             self.assertEqual(code, result.returncode, result.stdout)
             self.assertEqual(bool(code), b"json-invalid" in result.stdout)
             self.assertEqual(contents, project.read_bytes())
+
+    def test_guided_setup_reports_one_localized_step_after_confirmation(self):
+        for lang, cue in (("zh", "测试命令"), ("en", "test command"), ("ja", "テストコマンド"),
+                          ("ru", "команду тестирования")):
+            with self.subTest(lang=lang):
+                root = self.cwd / f"my app's $sample {lang}"
+                text = self.init("--interactive", root=root, stdin=f"{lang}\nyes\n")
+                self.assertIn("Adoption: partial", text)
+                self.assertIn("data=warnings", text)
+                self.assertIn("entry=linked", text)
+                self.assertIn(cue, text)
+                self.assertIn("docs/ai/project.json", text)
+                command = text.splitlines()[-1]
+                self.assertIn("detect --target", command)
+                if sys.platform == "win32":
+                    self.assertTrue(command.endswith("'" + str(root).replace("'", "''") + "'"))
+                else:
+                    self.assertEqual(str(root), shlex.split(command)[-1])
+                self.assertNotIn("--apply", text)
+                self.assertEqual(1, text.count("created     AGENTS.md"))
+                self.assertFalse((root / ".git").exists())
+
+    def test_preview_cancellation_and_scripts_skip_guidance(self):
+        for args, reply in ((("--interactive", "--dry-run"), "yes\n"),
+                            (("--interactive",), "en\nno\n"), ((), "")):
+            text = self.init(*args, stdin=reply)
+            self.assertNotIn("Adoption:", text)
+
+    def test_guidance_preserves_native_entry_and_prioritizes_its_read_only_preview(self):
+        self.root.mkdir()
+        entry = self.root / "AGENTS.md"
+        entry.write_bytes(b"Native instructions\n")
+        text = self.init("--interactive", stdin="ja\nyes\n", direct=True)
+        self.assertIn("entry=unconfirmed", text)
+        self.assertIn("bridge --tool codex --dry-run --target", text)
+        self.assertNotIn("--apply", text)
+        self.assertNotIn("<project-root>", text)
+        self.assertEqual(b"Native instructions\n", entry.read_bytes())
+        self.assertNotIn("Native instructions", text)
+
+    def test_existing_problems_remain_visible_without_changing_user_files(self):
+        self.init("--lang", "en")
+        rules = self.root / "AGENTS.md"
+        rules.write_bytes(rules.read_bytes() + b"<!-- ai-project-os:begin -->\n")
+        original = rules.read_bytes()
+        text = self.init("--interactive", stdin="yes\n")
+        self.assertIn("entry=unconfirmed", text)
+        self.assertEqual(original, rules.read_bytes())
+        rules.write_bytes(original.split(b"<!-- ai-project-os:begin -->")[0])
+        routes = self.root / "docs/ai/routes.json"
+        routes.write_bytes(b"invalid-private-text")
+        text = self.init("--interactive", stdin="yes\n")
+        self.assertIn("validate --strict --target", text)
+        self.assertEqual(b"invalid-private-text", routes.read_bytes())
+        self.assertNotIn("invalid-private-text", text)
+
+    def test_guidance_reports_pending_then_ready_without_staging_or_running_tests(self):
+        self.init("--lang", "en")
+        self.git("init", "-q")
+        project = self.root / "docs/ai/project.json"
+        data = json.loads(project.read_bytes())
+        data["project"]["summary"] = "Example"
+        data["quality_gates"] = ["unit tests"]
+        data["commands"] = {"test": "echo DO_NOT_RUN > marker.txt"}
+        project.write_text(json.dumps(data), encoding="utf-8")
+        pending = self.init("--interactive", stdin="yes\n")
+        self.assertIn("Adoption: partial", pending)
+        self.assertIn("records=no_commit", pending)
+        self.assertIn("doctor --target", pending)
+        self.assertEqual(b"", self.git("ls-files"))
+        self.git("add", ".gitignore", "AGENTS.md", ".agents", "docs/ai")
+        self.git("commit", "-qm", "fixture")
+        ready = self.init("--interactive", stdin="yes\n")
+        self.assertIn("Adoption: ready", ready)
+        self.assertIn("new session", ready)
+        self.assertNotIn("DO_NOT_RUN", pending + ready)
+        self.assertFalse((self.root / "marker.txt").exists())
+        self.assertEqual(b"", self.git("status", "--porcelain"))
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-c", "user.name=Tester", "-c", "user.email=test@example.org",
+             "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks", *args],
+            cwd=self.root, capture_output=True, check=True,
+        ).stdout

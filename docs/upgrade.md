@@ -13,6 +13,8 @@ python scripts/aios.py upgrade --target ../notes --apply
 
 省略操作参数也只预演，预演不创建文件。工具只升级 `AGENTS.md` 和 `.agents/skills/project-memory/SKILL.md`，保留项目事实、路由、记忆、日志、已安装能力、锁和忽略规则。新路由需另行比对。完成后检查差异，按所属仓库流程记录经审查的协议变更。涉及 Git 的操作仅限保存备份前的本地只读忽略检查。
 
+从 3.1.0 升级时，保留 `docs/ai/project.json` 中的 `record_language` 和全部历史日志。只想检查现有接入状态时，运行 `python scripts/aios.py doctor --target ../notes` 即可，无需重新初始化。
+
 [在检查前识别风险，保留首次结果](./checks.md) · 从 2.0 升级沿用 Relay v1、已有观测和本地规则。新日志放在 Git 忽略的本机目录。
 
 [按改动规划验收，在新会话复验](./feedback.md) · 从 2.3 升级保留历史数据和本地规则。复验只读取当前检出中的检查记录。
@@ -40,8 +42,8 @@ python scripts/aios.py upgrade --target ../notes --native --apply
 
 工具按文件识别版本。先用上面的预演命令核对每份协议的 `change` 或 `preserve` 状态。请勿手动改版本标记来跳过合并，也不要用 `init --force` 覆盖定制指令。
 
-- 单个 `<!-- AI Project OS 2.0.0 -->`、`<!-- AI Project OS 2.3.0 -->`、`<!-- AI Project OS 3.0.0 -->`、`<!-- AI Project OS 3.0.1 -->`、`<!-- AI Project OS 0.2.0 -->`、`<!-- AI Project OS 0.3.0 -->`、`<!-- AI Project OS 1.0.0 -->`、`<!-- AI Project OS 1.3.0 -->` 或 `<!-- AI Project OS 1.4.0 -->` 标记会选用相应版本的完整模板，与本地文件和 `3.1.0` 模板做三方合并。两个文件可以来自不同版本，无需指定 `--from-version`。
-- 只有一条 `<!-- AI Project OS 3.1.0 -->` 标记时，工具保留该文件及其本地规则。标记只表明版本，无法证明内容完整。任一文件存在重复、残缺、相互冲突或不支持的标记，整次升级都会停止。
+- 单个 `<!-- AI Project OS 0.2.0 -->`、`<!-- AI Project OS 0.3.0 -->`、`<!-- AI Project OS 1.0.0 -->`、`<!-- AI Project OS 1.3.0 -->`、`<!-- AI Project OS 1.4.0 -->`、`<!-- AI Project OS 2.0.0 -->`、`<!-- AI Project OS 2.3.0 -->`、`<!-- AI Project OS 3.0.0 -->`、`<!-- AI Project OS 3.0.1 -->` 或 `<!-- AI Project OS 3.1.0 -->` 标记会选用相应版本的完整模板，与本地文件和 `3.2.0` 模板做三方合并。两个文件可以来自不同版本，无需指定 `--from-version`。
+- 只有一条 `<!-- AI Project OS 3.2.0 -->` 标记时，工具保留该文件及其本地规则。标记只表明版本，无法证明内容完整。任一文件存在重复、残缺、相互冲突或不支持的标记，整次升级都会停止。
 - 如果项目原有的 `AGENTS.md` 没有版本标记，且完整保留了 `bridge --tool codex` 生成的指针，升级会保留整个入口文件，只合并项目记忆技能。指针被改动时，先手工核对。
 - 无标记的旧版仍兼容 `be6078b`。若文件完整保留该版本的原始模板，即使在前后加了本地说明，工具也能识别。若模板内部已有修改，先查 Git 历史。仅在确认基于该版本后，才为预演和应用命令同时加上 `--from-version be6078b`。其他来源需人工比对。
 

@@ -6,6 +6,8 @@
 
 AI Project OS は、プロジェクトのルール、検証コマンド、タスクの引き継ぎ記録を Git リポジトリに残します。担当者が交代しても、Codex から Claude Code や Cursor に切り替えても、前回の検証後にどのファイルが変わったかを確認できます。
 
+[6 つの変更を試す](https://gaogushenling.github.io/ai-project-os/ja/) · [検証事例](./examples/cases/README_ja.md)
+
 ## オフラインで引き継ぎを試す
 
 6 ドルの商品を 3 個買うと合計は 18 ドルです。テストに合格した後、掛け算を足し算に変えてみます。コミットは同じなのに、カートの合計は 9 ドルになりました。
@@ -30,6 +32,8 @@ Git と Python 3.11 以上があれば、クローン後は一時リポジトリ
 
 [不具合発生時のレポート](./examples/reports/cart-ja.png) · [このリポジトリの 4 つのコミットで過剰な再確認を再現](./examples/history/README_ja.md)
 
+[![カートの不具合とファイル照合を 25 秒で再現](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ja/#home)
+
 ## 自分のプロジェクトに導入する
 
 **既存の AGENTS.md はそのまま使えます。** ルールに加えて、個々のタスクで実際に何を検証したかを記録します。AI からこのツールと対象プロジェクトの両方を参照できる状態にして、次の文章を渡してください。
@@ -52,12 +56,26 @@ python scripts/aios.py init --target ../notes --dry-run
 
 ```sh
 python scripts/aios.py init --target ../notes --interactive
+```
+
+対話モードでは書き込みを承認すると自動でチェックし、選択した言語で次の作業を案内します。設定を更新した後に `doctor` を再実行してください。
+
+```sh
 python scripts/aios.py doctor --target ../notes
 ```
 
 `partial` が出たら、コマンド、作業ディレクトリ、読み込み元を確認します。プロジェクトの手順に従って共有ファイルをレビューしてコミットし、再度チェックしてください。`ready` はローカルファイルと Git の確認に合格したことを示します。
 
 </details>
+
+## 既存のルールやメモリとの使い分け
+
+| 仕組み | 確認したいこと | カートの例 |
+| --- | --- | --- |
+| AGENTS.md | どんなルールがあるか | 作業完了前に実行するテストを指定します。 |
+| 会話の記憶 | なぜそうしたか | 議論の背景を残します。共有範囲はクライアントによります。 |
+| Skill | どう進めるか | 合計金額の不具合調査の手順を再利用します。 |
+| AI Project OS | 前回の検証対象は何か | `cart.py` と `test_cart.py` を照合し、再テストが必要な変更を示します。 |
 
 ## 次のセッションを始める
 
@@ -79,7 +97,7 @@ python scripts/aios.py relay --target ../notes --task APP-1 --route verify
 
 [検証計画](./docs/feedback_ja.md) · [検証の記録](./docs/checks_ja.md) · [効果測定](./docs/outcomes_ja.md) · [振り返り](./docs/review_ja.md) · [変更履歴](./CHANGELOG_ja.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.1.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.2.0
 
 ## このプロジェクトの目的
 
@@ -103,7 +121,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues) でお知らせください。非公開情報は含めないでください。
+実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md) でお知らせください。非公開情報は含めないでください。
 
 [貢献とフィードバック](./CONTRIBUTING_ja.md)
 

@@ -40,7 +40,7 @@ class OnboardingTests(unittest.TestCase):
         self.assertIn("independent review", text)
         self.assertIn("acceptance check", text)
         self.assertIn("recheck", text)
-        self.assertIn("AI Project OS 3.1.0", text)
+        self.assertIn("AI Project OS 3.2.0", text)
         self.assertNotIn("bridge", self.command("init").stdout.lower())
         self.command("validate")
         self.cli("../init_project_os", code=2)
@@ -126,7 +126,7 @@ class OnboardingTests(unittest.TestCase):
             en, zh = directory / f"{base}_en.md", directory / f"{base}.md"
             self.assertIn(zh.name, en.read_text(encoding="utf-8"))
             self.assertIn(en.name, zh.read_text(encoding="utf-8"))
-        self.assertIn("3.1.0", self.cli("--version").stdout)
+        self.assertIn("3.2.0", self.cli("--version").stdout)
         self.assertIn("demo", self.cli("check", "--help").stdout)
 
     def test_examples_show_outcomes_without_touching_the_checkout(self):

@@ -169,6 +169,19 @@ class DoctorTests(unittest.TestCase):
         log.write_text("changed", encoding="utf-8")
         self.assertEqual(self.doctor()["records"]["status"], "pending")
 
+    @unittest.skipUnless(shutil.which("git"), "Git required")
+    def test_review_does_not_invoke_git_filters_or_confirm_filtered_records(self):
+        self.git("init", "-q")
+        self.init_facts()
+        self.git("add", ".gitignore", "AGENTS.md", ".agents", "docs/ai")
+        self.git("commit", "-qm", "layer")
+        (self.root / ".gitattributes").write_bytes(b"AGENTS.md filter=example\n")
+        self.git("config", "filter.example.clean", "echo launched > filter-ran && cat")
+        entry = self.root / "AGENTS.md"
+        entry.write_bytes(entry.read_bytes().replace(b"Before", b"BEFORE", 1))
+        self.assertEqual(self.doctor()["records"]["status"], "unconfirmed")
+        self.assertFalse((self.root / "filter-ran").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

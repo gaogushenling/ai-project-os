@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import shlex
 import sys
 from pathlib import Path
 
@@ -199,6 +200,69 @@ def initialize(
     return results
 
 
+def show_setup_review(root: Path, language: str) -> None:
+    """After a confirmed write, show one next step. Keep init's exit status about file creation."""
+    from doctor import inspect_project
+
+    def t(zh, en, ja, ru):
+        return {"zh": zh, "en": en, "ja": ja, "ru": ru}[language]
+
+    report = inspect_project(root)
+    checks = report["checks"]
+    print(f"Adoption: {report['status']}")
+    print("  ".join(f"{name}={item['status']}" for name, item in checks.items()))
+    if report["status"] == "ready":
+        print(t("本地检查通过。请在新会话中核对一项真实任务的测试命令和依据。",
+                "Local checks passed. In a new session, verify the test command and its source for a real task.",
+                "ローカル確認は完了です。新しいセッションで実際のタスクのテストコマンドと根拠を確認してください。",
+                "Локальные проверки пройдены. В новом сеансе проверьте команду тестирования и её источник на реальной задаче."))
+        return
+
+    command = "doctor"
+    if checks["entry"]["status"] != "linked":
+        print(t("保留现有规则。先预览 AGENTS.md 的接入方案，并核实记忆入口。",
+                "Keep existing rules. Preview the AGENTS.md link and check the memory entry point.",
+                "既存のルールを残し、AGENTS.md の連携案とメモリの読み込み先を確認してください。",
+                "Сохраните действующие правила. Проверьте предлагаемую ссылку в AGENTS.md и точку входа в память."))
+        command = "bridge --tool codex --dry-run"
+    elif checks["data"].get("codes") == ["project-placeholder"]:
+        print(t("查看候选测试命令和工作目录，核实后补齐 docs/ai/project.json 的 TODO。",
+                "Review candidate test commands and working directories, then fill in the TODOs in docs/ai/project.json.",
+                "テストコマンド候補と実行場所を確認して、docs/ai/project.json の TODO を埋めてください。",
+                "Сверьте команду тестирования и рабочую папку, затем заполните TODO в docs/ai/project.json."))
+        command = "detect"
+    elif checks["data"]["status"] != "passed":
+        print(t("请先检查项目数据的错误和警告。", "Review project data errors and warnings first.",
+                "まずプロジェクトデータのエラーと警告を確認してください。", "Проверьте ошибки и предупреждения в данных проекта."))
+        command = "validate --strict"
+    elif checks["git"]["status"] != "root":
+        print(t("请核实 Git 和项目根目录，再运行体检。", "Check Git and the project root, then rerun doctor.",
+                "Git とプロジェクトのルートを確認し、再度チェックしてください。",
+                "Проверьте Git и корень проекта, затем повторите проверку."))
+    else:
+        print(t("核实 Git 记录，只提交审阅过的协作文件，再运行体检。",
+                "Check Git history, commit only reviewed collaboration files and rerun doctor.",
+                "Git 履歴を確認し、レビュー済みの共有ファイルだけをコミットして再度チェックしてください。",
+                "Проверьте историю Git, сохраните в коммите только проверенные общие файлы и повторите проверку."))
+
+    # Show a read-only command for the caller's directory. Never interpolate project command text.
+    script = ROOT / "scripts/aios.py"
+    if ROOT == Path.cwd():
+        script = script.relative_to(ROOT)
+    paths = [str(script), str(root)]
+    if not all(path.isprintable() for path in paths):
+        return
+    if sys.platform == "win32":
+        # PowerShell treats typographic quotes as delimiters too.
+        if any(c in path for path in paths for c in "‘’‚‛“”„‟"):
+            return
+        entry, target = ("'" + path.replace("'", "''") + "'" for path in paths)
+        print("PowerShell")
+    else:
+        entry, target = map(shlex.quote, paths)
+    print(f"python {entry} {command} --target {target}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", default=".", help="Target project or workspace root")
@@ -212,7 +276,7 @@ def main() -> int:
     parser.add_argument("--lang", choices=RECORD_LANGUAGES,
                         help="Language of new project records. First terminal setup asks. Unattended default: zh.")
     parser.add_argument("--interactive", action="store_true",
-                        help="Show the plan and require yes before creating any files")
+                        help="Preview, require confirmation and show local setup checks after writing")
     parser.add_argument("--force", action="store_true", help="Refresh protocol templates, preserving project data, routes and logs")
     parser.add_argument(
         "--allow-nested",
@@ -252,7 +316,12 @@ def main() -> int:
             print(f"Preview for {root}")
             for action, relative in preview:
                 print(f"{action:11} {relative}")
-            print("Only the listed files change. No Git operations or software installation.")
+            print({
+                "zh": "只改动列出的文件。写入后只读检查本地文件与 Git，不安装软件。",
+                "en": "Only listed files change. Local file and Git checks are read-only. No software installation.",
+                "ja": "表示したファイルだけを変更します。書き込み後のファイルと Git の確認は読み取り専用です。ソフトは導入しません。",
+                "ru": "Изменятся только указанные файлы. Проверка локальных файлов и Git доступна только для чтения. Установки программ нет.",
+            }[language])
             confirm = {
                 "zh": "按预演创建文件并更新忽略规则？",
                 "en": "Create the planned files and update ignore rules?",
@@ -274,6 +343,9 @@ def main() -> int:
         parser.error(str(error))
     mode = "DRY RUN" if args.dry_run else "INITIALIZED"
     print(f"AI Project OS {mode}: {target.resolve()}")
+    if args.interactive and not args.dry_run:
+        show_setup_review(root, language)
+        return 0
     for action, relative in results:
         print(f"{action:11} {relative}")
     if ("skipped", "AGENTS.md") in results:

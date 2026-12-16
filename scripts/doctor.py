@@ -12,17 +12,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import report_language  # noqa: E402
+from bridge import codex_connected  # noqa: E402
 from validate_project_os import REQUIRED_FILES, validate  # noqa: E402
 
 
-def git(root: Path, *args: str) -> bytes | None:
+def git(root: Path, *args: str, data: bytes | None = None) -> bytes | None:
     """Use the chosen root's Git context, never inherited worktree overrides."""
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
     env.update(GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
     try:
         result = subprocess.run(
             ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", *args],
-            cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            cwd=root, env=env, input=data, stdin=subprocess.DEVNULL if data is None else None,
+            stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, timeout=10,
         )
     except (OSError, subprocess.TimeoutExpired):
@@ -42,6 +44,12 @@ def records_status(root: Path) -> str:
     required.update(p.relative_to(root).as_posix().encode() for p in (root / logs).glob("*.md"))
     if not required.issubset(committed):
         return "pending"
+    # Git status can execute a clean/process filter even when no files are written.
+    # Include staged additions as well as existing files under the records path.
+    tracked = git(root, "ls-files", "-z", "--", *paths)
+    filters = git(root, "check-attr", "-z", "--stdin", "filter", data=tracked) if tracked else None
+    if not filters or any(value not in (b"unspecified", b"unset") for value in filters.split(b"\0")[2::3]):
+        return "unconfirmed"
     changes = git(root, "status", "--porcelain=v1", "-z", "-uno", "--ignore-submodules=all", "--", *paths)
     if changes is None:
         return "unconfirmed"
@@ -52,10 +60,10 @@ def linked(root: Path) -> bool:
     loader = ".agents/skills/project-memory/SKILL.md"
     try:
         return (
-            loader in (root / "AGENTS.md").read_text(encoding="utf-8")
+            codex_connected((root / "AGENTS.md").read_text(encoding="utf-8-sig"))
             and "docs/ai/routes.json" in (root / loader).read_text(encoding="utf-8")
         )
-    except (OSError, UnicodeError):
+    except (OSError, ValueError):
         return False
 
 
