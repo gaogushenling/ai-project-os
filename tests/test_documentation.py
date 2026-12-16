@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import unittest
@@ -48,6 +49,21 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn("DEMO-7", home)
                 self.assertIn("git clone https://github.com/gaogushenling/ai-project-os.git", home)
                 self.assertIn("cd ai-project-os\npython scripts/aios.py demo\n", home)
+
+    def test_command_reference_matches_the_cli_in_every_language(self):
+        # Compare subcommands, not translated headings or descriptions.
+        commands = runpy.run_path(str(ROOT / "scripts/aios.py"))["COMMANDS"]
+        for suffix in LANGUAGES:
+            with self.subTest(language=LANGUAGES[suffix]):
+                text = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+                start = text.index('id="cli-reference"')
+                table = text[start:].split("</details>", 1)[0]
+                entries = [
+                    name
+                    for row in table.splitlines() if row.startswith("|")
+                    for name in re.findall(r"`([a-z][a-z-]*)`", row)
+                ]
+                self.assertCountEqual(entries, commands.keys())
 
     def test_translations_retain_executable_examples(self):
         def commands(path):

@@ -4,34 +4,33 @@
 
 AI Project OS lets Codex, Claude Code and Cursor share project rules and notes through Git.
 
-| When | Feature | What you can do |
-| --- | --- | --- |
-| New chat | Handoff | Find progress and next steps by task ID |
-| New tool | Shared rules | Reuse project rules |
-| Same error | Fix history | Look up the cause and the fix |
-| Many repos | Settings | See where and how to run tests |
-| Before a commit | File check | See which files on the test list changed |
+[Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [Commands](#cli-reference)
 
-Keep your `AGENTS.md`. Have AI record progress. Review it before committing.
+| Capability | What you can do |
+| --- | --- |
+| [Project scan](./docs/adoption_en.md) | Find the stack, local dependencies and test scripts |
+| [Memory][notes] | Spot stale, duplicate or conflicting notes |
+| [Handoff](./docs/protocol_en.md) | Find past attempts and next steps by task ID |
+| [Skills][catalog] | Match skills to a task and stack, with alternatives |
+| [MCP][catalog] | Check local settings, version pins and overlap |
+| [Context][notes] | Find relevant passages and plan batches by token budget |
+| [Review](./docs/workspace_en.md) | Flag repeat errors and suggest tests or rules |
+| [Outcomes](./docs/outcomes_en.md) | Track first-pass results, repeat errors and handoff accuracy |
+
+Keep your existing `AGENTS.md`. Ask the assistant to record progress and review its notes before you commit.
 
 ## Quick start
 
-Open your project in an assistant with GitHub access.
-
-> Use https://github.com/gaogushenling/ai-project-os to list files to keep, add or edit in my project. Make no changes.
-
-[Set up a project](./docs/getting-started_en.md) · [Connect your assistant](./docs/tools_en.md)
-
 <details>
-<summary>Try it in a temporary repository</summary>
-
-You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
+<summary>Offline demo · Git + Python 3.11+</summary>
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
 python scripts/aios.py demo
 ```
+
+You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
 
 You can also [download ai-project-os-3.4.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
 
@@ -42,6 +41,12 @@ Run `python scripts/aios.py benchmark` to rerun a shopping cart test in a tempor
 With a full clone, use `python scripts/aios.py case-study` to repeat the comparison on [commits from this repository](./examples/history/README_en.md).
 
 </details>
+
+Open your project in an assistant with GitHub access.
+
+> Use https://github.com/gaogushenling/ai-project-os to list files to keep, add or edit in my project. Make no changes.
+
+[Set up a project](./docs/getting-started_en.md) · [Connect your assistant](./docs/tools_en.md)
 
 <details>
 <summary>Set up and check a project manually</summary>
@@ -68,6 +73,91 @@ If you see `partial`, verify the commands, working directories and entry points.
 
 </details>
 
+<a id="setup"></a>
+
+## Setup and maintenance
+
+| Task | What you can do |
+| --- | --- |
+| [First setup](./docs/getting-started_en.md) | Preview file changes before writing anything |
+| [Language](./docs/getting-started_en.md) | Choose Chinese, English, Japanese or Russian for notes and handoffs |
+| [Setup check](./docs/adoption_en.md) | Find missing instructions, settings and Git commits |
+| [Switch assistants](./docs/tools_en.md) | Share rules across Codex, Claude Code, Cursor and GitHub Copilot |
+| [Multiple repos](./docs/workspace_en.md) | Check which repo owns a file and where to run each test |
+| [Install tools](./references/recommended-integrations_en.md) | Install only the selected integration and record its source and version |
+| [Portable locks](./docs/workspace_en.md) | Check Skill content across Windows and Linux line endings |
+| [Manage notes](./docs/maintenance_en.md) | Archive or restore notes by ID with the original evidence |
+| [Upgrade or roll back](./docs/upgrade_en.md) | Preview template changes, keep project records and restore from backup |
+
+For multiple repositories, open the [parent workspace](./docs/workspace_en.md). If you open a child repository alone, [some assistants miss the parent rules](./examples/cases/README_en.md).
+
+<a id="workflow"></a>
+
+## Working with an assistant
+
+| Project rule | How the assistant should work |
+| --- | --- |
+| [Define the goal](./SKILL_en.md) | Use the requested outcome to decide scope, failure cases and acceptance checks |
+| [Divide tasks](./docs/feedback_en.md) | Use one owner for small changes. Split independent work and review the combined result. |
+| [Select context](./docs/maintenance_en.md) | Match docs to development, review, testing or operations while keeping required rules |
+| [Resolve conflicts](./SKILL_en.md) | Compare dates across docs, code and corrections and keep constraints that still apply |
+| [Confirm permissions](./docs/getting-started_en.md) | Recheck approval for releases and database changes. Old logs grant no permission. |
+| [Report results](./SKILL_en.md) | Distinguish code changes, test results and what users could actually do |
+
+<a id="testing"></a>
+
+## Development and testing
+
+| Task | What you can do |
+| --- | --- |
+| [File comparison](./docs/getting-started_en.md#snapshot) | Compare selected files before setup, including uncommitted changes |
+| [Test plan](./docs/feedback_en.md) | Use the diff to identify features, APIs and edge cases to test |
+| [Preflight](./docs/checks_en.md) | Check timeouts and environment requirements before running a command |
+| [Test history](./docs/checks_en.md) | Save command results, including the first failure even if a retry passes |
+| [Verify a handoff](./docs/feedback_en.md) | Check recorded files and dependencies to see what needs retesting |
+| [Cross-repo checks](./docs/review_en.md) | Combine the first result from each repo without counting a retry as a first pass |
+| [Paired trials](./examples/README_en.md) | Compare time, tokens and manual corrections from two sets of measured runs |
+| [Replay history](./examples/history/README_en.md) | Use public commits to check when a test needs to run again |
+| [Local reports](./docs/maintenance_en.md) | Generate offline HTML reports for setup, verification and trends |
+
+<a id="cli-reference"></a>
+
+<details>
+<summary>Command reference · Find a command by task</summary>
+
+Run `python scripts/aios.py --help` in the kit directory. For options on a specific command, try `python scripts/aios.py memory --help`.
+
+| Task | Subcommands |
+| --- | --- |
+| Inspect a project | `detect` `profile` `workspace` |
+| Set up tools | `init` `bridge` |
+| Check and upgrade | `doctor` `validate` `upgrade` |
+| Find context | `context` `focus` |
+| Review memory | `memory` |
+| Hand off work | `handoff` `resume` `relay` |
+| Select integrations | `catalog` `recommend` `install` |
+| Check portable locks | `portable-locks` |
+| Plan and verify | `snapshot` `plan` `preflight` `feedback` |
+| Record results | `capture` `observe` |
+| Check handoffs and repos | `first-attempts` `recovery-check` |
+| Measure outcomes | `metrics` `insights` |
+| Run examples | `demo` `benchmark` `case-study` |
+| Check the kit | `check` |
+
+</details>
+
+<details>
+<summary>What still needs review</summary>
+
+| Area | Limits |
+| --- | --- |
+| Discovery | The scan stops two levels below the root. Test suggested commands yourself. |
+| Memory and rules | You decide which notes to merge and which fixes to turn into rules. |
+| Skills and MCP | Checks use local data. Confirm upstream versions and live service status separately. |
+| Handoffs and metrics | Only recorded files are compared. Measuring time and token savings requires your own data. |
+
+</details>
+
 ## Day-to-day use
 
 | What you need | Where to look in `docs/ai/` |
@@ -75,8 +165,6 @@ If you see `partial`, verify the commands, working directories and entry points.
 | Repositories and commands | [project.json](./assets/project-os/docs/ai/project.json) |
 | Past errors and fixes | [memory.json](./assets/project-os/docs/ai/memory.json) |
 | Task progress and test results | [logs/](./assets/project-os/docs/ai/logs/) |
-
-For multiple repositories, open the [parent workspace](./docs/workspace_en.md). If you open a child repository alone, [some assistants miss the parent rules](./examples/cases/README_en.md).
 
 <details>
 <summary>Leave a note for the next session</summary>
@@ -164,3 +252,5 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[notes]: ./docs/maintenance_en.md
+[catalog]: ./references/recommended-integrations_en.md

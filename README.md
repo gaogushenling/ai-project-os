@@ -4,34 +4,33 @@
 
 AI Project OS 让 Codex、Claude Code 和 Cursor 共用 Git 仓库里的规则和工作记录。
 
-| 使用场景 | 功能 | 能帮你做什么 |
-| --- | --- | --- |
-| 新开对话 | 任务交接 | 按编号找回进度和待办 |
-| 更换助手 | 共享规则 | 沿用项目约定，不用重新交代 |
-| 重复报错 | 纠错记录 | 查上次的出错原因和修复方法 |
-| 多个仓库 | 项目配置 | 查每个仓库的测试目录和命令 |
-| 准备提交 | 文件比对 | 检查测试时记录的文件有没有变 |
+[接入](#setup) · [协作](#workflow) · [开发与验收](#testing) · [命令速查](#cli-reference)
+
+| 核心能力 | 现在能做什么 |
+| --- | --- |
+| [项目理解](./docs/adoption.md) | 识别技术栈、本地依赖和可能用到的测试命令 |
+| [项目记忆][notes] | 找出过期、重复或可能冲突的记录 |
+| [跨会话交接](./docs/protocol.md) | 按任务编号找回进度、试过的办法和下一步 |
+| [Skill 推荐][catalog] | 按任务和项目依赖筛选技能，列出替代办法 |
+| [MCP 管理][catalog] | 核对配置和锁定版本，找出功能重叠的工具 |
+| [上下文管理][notes] | 从长文档中找出相关段落，按 Token 预算分批读取 |
+| [自我改进](./docs/workspace.md) | 找出反复出现的错误，建议补测试或改规则 |
+| [效果评估](./docs/outcomes.md) | 看首次验收通过率、错误复发次数和交接判断准确率 |
 
 已有的 `AGENTS.md` 可以保留。收工前让 AI 记下进度，你看过再提交。
 
 ## 快速开始
 
-用能访问 GitHub 的编程助手打开项目，发给它这段话。
-
-> 请读 https://github.com/gaogushenling/ai-project-os 的接入说明，看看我的项目哪些文件可以沿用，哪些要新增或修改。只列清单，先别改文件。
-
-[接入项目](./docs/getting-started.md) · [配置编程助手](./docs/tools.md)
-
 <details>
-<summary>在临时仓库里跑示例</summary>
-
-需要 Git 和 Python 3.11 或更高版本。下载后可以离线运行，无需模型或密钥。
+<summary>本地试用 · Git + Python 3.11+</summary>
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
 python scripts/aios.py demo
 ```
+
+需要 Git 和 Python 3.11 或更高版本。下载后可以离线运行，无需模型或密钥。
 
 也可以[下载 ai-project-os-3.4.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行上面的最后一行。
 
@@ -42,6 +41,12 @@ python scripts/aios.py demo
 运行 `python scripts/aios.py case-study` 可以用[本仓库的真实提交](./examples/history/README.md)重做比较，需要完整克隆。
 
 </details>
+
+用能访问 GitHub 的编程助手打开项目，发给它这段话。
+
+> 请读 https://github.com/gaogushenling/ai-project-os 的接入说明，看看我的项目哪些文件可以沿用，哪些要新增或修改。只列清单，先别改文件。
+
+[接入项目](./docs/getting-started.md) · [配置编程助手](./docs/tools.md)
 
 <details>
 <summary>手动设置项目和检查配置</summary>
@@ -68,6 +73,91 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
+<a id="setup"></a>
+
+## 接入与维护
+
+| 操作 | 你可以做什么 |
+| --- | --- |
+| [首次接入](./docs/getting-started.md) | 先看会改哪些文件，再决定是否写入 |
+| [记录语言](./docs/getting-started.md) | 为日志、记忆和交接选择中文、英语、日语或俄语 |
+| [接入体检](./docs/adoption.md) | 检查入口、配置和 Git 提交，列出缺项 |
+| [更换助手](./docs/tools.md) | 让 Codex、Claude Code、Cursor 和 GitHub Copilot 读取同一套约定 |
+| [多个仓库](./docs/workspace.md) | 查清文件属于哪个仓库、测试该在哪个目录跑 |
+| [工具安装](./references/recommended-integrations.md) | 只安装选中的技能或配置，记录来源与锁定版本 |
+| [跨平台校验](./docs/workspace.md) | 核对 Skill 内容，处理 Windows 和 Linux 的换行差异 |
+| [记录管理](./docs/maintenance.md) | 按编号归档或恢复旧记录，保留原始依据 |
+| [升级与回退](./docs/upgrade.md) | 预览模板差异，保留项目记录，必要时从备份恢复 |
+
+多仓项目从[上级工作区](./docs/workspace.md)打开。只打开子仓时，[有些助手读不到上级规则](./examples/cases/README.md)。
+
+<a id="workflow"></a>
+
+## 任务协作
+
+| 项目约定 | AI 接到任务后该怎么做 |
+| --- | --- |
+| [明确目标](./SKILL.md) | 根据你要的结果确定改动范围、失败情形和验收办法 |
+| [任务分工](./docs/feedback.md) | 小改动由一个助手完成，大任务拆开并行做，最后统一复核 |
+| [按需读文档](./docs/maintenance.md) | 按开发、审查、验证或运维任务查资料，保留必读规则 |
+| [处理冲突](./SKILL.md) | 核对文档、代码和纠错记录的更新时间，保留仍有效的约束 |
+| [权限确认](./docs/getting-started.md) | 对发布、数据库变更等操作重新确认权限，旧日志不能代替授权 |
+| [交付说明](./SKILL.md) | 分别说明改了什么、测试了什么、用户实际能否使用 |
+
+<a id="testing"></a>
+
+## 开发与验收
+
+| 操作 | 你可以做什么 |
+| --- | --- |
+| [文件比对](./docs/getting-started.md#snapshot) | 不用初始化就能对比选定文件，未提交的修改也能查到 |
+| [验收计划](./docs/feedback.md) | 根据代码改动列出要测的功能、接口和边界情况 |
+| [执行前检查](./docs/checks.md) | 提前发现超时设置、运行环境等条件不符合要求 |
+| [测试留档](./docs/checks.md) | 记录指定命令的结果，重试通过也保留第一次失败 |
+| [交接复验](./docs/feedback.md) | 核对上次登记的文件和依赖，确认哪些检查需要重跑 |
+| [跨仓验收](./docs/review.md) | 汇总各仓库的首次结果，避免把返修通过算成一次通过 |
+| [对照实验](./examples/README.md) | 用两组实测记录比较耗时、Token 用量和人工纠正次数 |
+| [历史回放](./examples/history/README.md) | 用公开提交重现代码变化，检查是否需要重新测试 |
+| [离线报告](./docs/maintenance.md) | 在本地生成体检、验收和效果对比的 HTML 报告 |
+
+<a id="cli-reference"></a>
+
+<details>
+<summary>命令速查 · 按用途分组</summary>
+
+在工具包目录运行 `python scripts/aios.py --help`。查看某条命令的参数，例如 `python scripts/aios.py memory --help`。
+
+| 用途 | 子命令 |
+| --- | --- |
+| 了解项目 | `detect` `profile` `workspace` |
+| 接入与适配 | `init` `bridge` |
+| 检查与升级 | `doctor` `validate` `upgrade` |
+| 定位资料 | `context` `focus` |
+| 整理记忆 | `memory` |
+| 交接任务 | `handoff` `resume` `relay` |
+| 选择和安装工具 | `catalog` `recommend` `install` |
+| 跨平台校验 | `portable-locks` |
+| 比对与验收 | `snapshot` `plan` `preflight` `feedback` |
+| 记录实际结果 | `capture` `observe` |
+| 跨仓与交接复核 | `first-attempts` `recovery-check` |
+| 效果统计 | `metrics` `insights` |
+| 离线示例 | `demo` `benchmark` `case-study` |
+| 工具包自检 | `check` |
+
+</details>
+
+<details>
+<summary>还需要人工确认的事</summary>
+
+| 范围 | 目前的限制 |
+| --- | --- |
+| 项目识别 | 本地扫描只到两层子目录，推测的命令仍要试跑 |
+| 记忆和规则 | 合并记录、把纠正意见写成规则，都由你决定 |
+| Skill 和 MCP | 只核对本地资料。上游最新版本和服务在线状态需另查 |
+| 交接和效果 | 只比对登记的文件。节省了多少时间和 Token，要用自己的实测记录计算 |
+
+</details>
+
 ## 日常使用
 
 | 要查什么 | `docs/ai/` 下的文件 |
@@ -75,8 +165,6 @@ python scripts/aios.py doctor --target ../notes
 | 仓库分工、常用命令 | [project.json](./assets/project-os/docs/ai/project.json) |
 | 出错原因、修复方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
 | 任务进度、测试结果 | [logs/](./assets/project-os/docs/ai/logs/) |
-
-多仓项目从[上级工作区](./docs/workspace.md)打开。只打开子仓时，[有些助手读不到上级规则](./examples/cases/README.md)。
 
 <details>
 <summary>给下一次对话留一条记录</summary>
@@ -164,3 +252,5 @@ python scripts/aios.py validate --target ../notes --strict
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[notes]: ./docs/maintenance.md
+[catalog]: ./references/recommended-integrations.md

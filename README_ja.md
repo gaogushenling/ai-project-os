@@ -4,34 +4,33 @@
 
 AI Project OS はプロジェクトのルールと作業記録を Git に保存し、Codex、Claude Code、Cursor で共有できるようにします。
 
-| 利用場面 | 機能 | できること |
-| --- | --- | --- |
-| 新規チャット | 引き継ぎ | タスク番号で進捗と残りの作業を確認 |
-| ツールの変更 | ルール共有 | 同じ開発ルールを引き続き使う |
-| エラーの再発 | 修正履歴 | 前回の原因と直し方を調べる |
-| 複数リポジトリ | 設定 | テストの実行場所とコマンドを確認 |
-| コミット前 | ファイル比較 | テスト時に記録したファイルの変更を確認 |
+[導入と保守](#setup) · [AI との作業](#workflow) · [開発とテスト](#testing) · [コマンド一覧](#cli-reference)
+
+| 主な機能 | できること |
+| --- | --- |
+| [プロジェクト把握](./docs/adoption_ja.md) | 技術構成、ローカル依存関係、テストコマンドの候補を調べる |
+| [プロジェクト記憶][notes] | 期限切れ、重複、矛盾の疑いがある記録を見つける |
+| [引き継ぎ](./docs/protocol_ja.md) | タスク番号から進捗、試した方法、次の作業を探す |
+| [Skill 推薦][catalog] | 作業と依存関係に合うスキルや代替手段を選ぶ |
+| [MCP 管理][catalog] | 設定と固定バージョンを照合し、機能の重複を確認する |
+| [コンテキスト管理][notes] | 必要な箇所を探し、トークン数に合わせて読む範囲を分ける |
+| [継続的な改善](./docs/workspace_ja.md) | 繰り返すミスを見つけ、テストやルールの追加を提案する |
+| [効果測定](./docs/outcomes_ja.md) | 初回の合格率、ミスの再発、引き継ぎの判定精度を集計する |
 
 既存の `AGENTS.md` はそのまま使えます。作業を終える前に AI に進捗を記録してもらい、内容を確認してからコミットします。
 
 ## はじめに
 
-GitHub にアクセスできるツールでプロジェクトを開き、次のように依頼します。
-
-> https://github.com/gaogushenling/ai-project-os を参考に、このプロジェクトでそのまま使えるファイルと、追加や変更が必要なファイルを教えてください。まだ変更しないでください。
-
-[導入ガイド](./docs/getting-started_ja.md) · [ツール別の設定](./docs/tools_ja.md)
-
 <details>
-<summary>一時リポジトリで試す</summary>
-
-Git と Python 3.11 以上が必要です。ダウンロード後はオフラインで動きます。モデルや API キーは不要です。
+<summary>ローカルで試す · Git + Python 3.11+</summary>
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
 python scripts/aios.py demo
 ```
+
+Git と Python 3.11 以上が必要です。ダウンロード後はオフラインで動きます。モデルや API キーは不要です。
 
 [ai-project-os-3.4.0.zip をダウンロード][kit-zip]しても構いません。展開して `scripts/aios.py` のあるディレクトリに移動し、上の最後の 1 行を実行します。
 
@@ -42,6 +41,12 @@ python scripts/aios.py demo
 履歴をすべて取得したクローンでは、`python scripts/aios.py case-study` で[このリポジトリのコミット](./examples/history/README_ja.md)を使った比較もできます。
 
 </details>
+
+GitHub にアクセスできるツールでプロジェクトを開き、次のように依頼します。
+
+> https://github.com/gaogushenling/ai-project-os を参考に、このプロジェクトでそのまま使えるファイルと、追加や変更が必要なファイルを教えてください。まだ変更しないでください。
+
+[導入ガイド](./docs/getting-started_ja.md) · [ツール別の設定](./docs/tools_ja.md)
 
 <details>
 <summary>手動で導入し、設定を確認する</summary>
@@ -68,6 +73,91 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
+<a id="setup"></a>
+
+## 導入と保守
+
+| 作業 | できること |
+| --- | --- |
+| [初期設定](./docs/getting-started_ja.md) | 書き込む前に変更対象のファイルを確認する |
+| [記録言語](./docs/getting-started_ja.md) | ログや引き継ぎの言語を中国語、英語、日本語、ロシア語から選ぶ |
+| [導入の点検](./docs/adoption_ja.md) | 指示ファイル、設定、Git のコミットに不足がないか調べる |
+| [ツールの切り替え](./docs/tools_ja.md) | Codex、Claude Code、Cursor、GitHub Copilot で同じルールを共有する |
+| [複数リポジトリ](./docs/workspace_ja.md) | ファイルの所属先とテストの実行場所を確認する |
+| [ツールの導入](./references/recommended-integrations_ja.md) | 選んだツールだけを導入し、入手元とバージョンを記録する |
+| [環境間の照合](./docs/workspace_ja.md) | Windows と Linux の改行の違いを考慮して Skill の内容を照合する |
+| [記録の整理](./docs/maintenance_ja.md) | 根拠を残したまま、番号を指定して記録を保管・復元する |
+| [更新と復元](./docs/upgrade_ja.md) | テンプレートの差分を確認し、記録を残したまま更新する。必要ならバックアップから戻す |
+
+複数のリポジトリを使う場合は[親ワークスペース](./docs/workspace_ja.md)を開きます。子リポジトリだけを開くと、[親のルールを読み込めない場合があります](./examples/cases/README_ja.md)。
+
+<a id="workflow"></a>
+
+## AI との作業
+
+| プロジェクトの方針 | AI に求めること |
+| --- | --- |
+| [目標の確認](./SKILL_ja.md) | 利用者が求める結果から変更範囲、失敗時の挙動、確認方法を決める |
+| [作業の分担](./docs/feedback_ja.md) | 小さな変更は一人で担当し、独立した作業だけを並行して進め、最後にまとめて確認する |
+| [資料の選択](./docs/maintenance_ja.md) | 開発、レビュー、テスト、運用ごとに資料を選び、必読のルールも確認する |
+| [矛盾の解消](./SKILL_ja.md) | 資料、コード、修正記録の更新時期を照合し、有効な制約を残す |
+| [権限の確認](./docs/getting-started_ja.md) | リリースやデータベースの変更には改めて承認を確認する。過去のログは承認の代わりにはならない |
+| [結果の報告](./SKILL_ja.md) | 変更点、検証結果、利用者が実際にできたことを分けて伝える |
+
+<a id="testing"></a>
+
+## 開発とテスト
+
+| 作業 | できること |
+| --- | --- |
+| [ファイル比較](./docs/getting-started_ja.md#snapshot) | 導入前でも未コミットの変更を含め、指定ファイルを比較する |
+| [テスト計画](./docs/feedback_ja.md) | 差分から確認が必要な機能、API、境界条件を洗い出す |
+| [実行前の確認](./docs/checks_ja.md) | タイムアウトや実行環境が条件を満たすか調べる |
+| [テスト記録](./docs/checks_ja.md) | 指定したコマンドの結果を残す。再試行が成功しても最初の失敗を残す |
+| [引き継ぎの確認](./docs/feedback_ja.md) | 記録したファイルと依存関係を照合し、再テストの対象を確認する |
+| [初回結果の集計](./docs/review_ja.md) | 再試行と区別し、各リポジトリの初回結果をタスクごとにまとめる |
+| [比較実験](./examples/README_ja.md) | 同じタスクの実測記録を使い、所要時間、トークン数、手動修正の回数を比較する |
+| [履歴の再現](./examples/history/README_ja.md) | 公開コミットで変更をたどり、再テストが必要な場合を調べる |
+| [ローカルレポート](./docs/maintenance_ja.md) | 導入状況、検証結果、期間比較をオフラインで読める HTML にまとめる |
+
+<a id="cli-reference"></a>
+
+<details>
+<summary>コマンド早見表 · 目的からコマンドを探す</summary>
+
+キットのルートで `python scripts/aios.py --help` を実行します。個別のオプションは `python scripts/aios.py memory --help` のように確認できます。
+
+| 目的 | サブコマンド |
+| --- | --- |
+| プロジェクト調査 | `detect` `profile` `workspace` |
+| 導入と設定 | `init` `bridge` |
+| 点検と更新 | `doctor` `validate` `upgrade` |
+| 資料の検索 | `context` `focus` |
+| 記憶の整理 | `memory` |
+| 作業の引き継ぎ | `handoff` `resume` `relay` |
+| ツールの選定と導入 | `catalog` `recommend` `install` |
+| ロックの互換性 | `portable-locks` |
+| テスト計画と検証 | `snapshot` `plan` `preflight` `feedback` |
+| 結果の記録 | `capture` `observe` |
+| 初回結果と引き継ぎの検証 | `first-attempts` `recovery-check` |
+| 効果測定 | `metrics` `insights` |
+| サンプルの実行 | `demo` `benchmark` `case-study` |
+| キットの自己診断 | `check` |
+
+</details>
+
+<details>
+<summary>利用時に確認が必要な点</summary>
+
+| 対象 | 制限 |
+| --- | --- |
+| 自動検出 | ルートから 2 階層下までが対象です。候補のコマンドは実際に試してください。 |
+| 記憶とルール | 記録を統合するか、修正内容をルールにするかは利用者が決めます。 |
+| Skill と MCP | 確認するのはローカルの情報です。最新版やサービスの稼働状況は別途確認してください。 |
+| 引き継ぎと測定 | 比較対象は記録したファイルだけです。時間やトークンの削減量を知るには実測値が必要です。 |
+
+</details>
+
 ## 普段の使い方
 
 | 調べたいこと | `docs/ai/` 内の参照先 |
@@ -75,8 +165,6 @@ python scripts/aios.py doctor --target ../notes
 | リポジトリの役割とコマンド | [project.json](./assets/project-os/docs/ai/project.json) |
 | エラーの原因と修正方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
 | タスクの進捗とテスト結果 | [logs/](./assets/project-os/docs/ai/logs/) |
-
-複数のリポジトリを使う場合は[親ワークスペース](./docs/workspace_ja.md)を開きます。子リポジトリだけを開くと、[親のルールを読み込めない場合があります](./examples/cases/README_ja.md)。
 
 <details>
 <summary>次のセッションに作業を引き継ぐ</summary>
@@ -164,3 +252,5 @@ python scripts/aios.py validate --target ../notes --strict
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[notes]: ./docs/maintenance_ja.md
+[catalog]: ./references/recommended-integrations_ja.md
