@@ -8,6 +8,24 @@ AI Project OS は、既存のプロジェクトや製品のワークスペース
 
 キットのルートで `python scripts/aios.py demo` を実行すると、[一時的に作成される 3 つのプロジェクト](../examples/README_ja.md)を試せます。書き込む前に `python scripts/aios.py detect --target ../notes` で[対象を調査](./adoption_ja.md)します。`../notes` は共同作業レイヤーのルートに置き換えてください。設定後に `python scripts/aios.py doctor --target ../notes` を実行します。既存の指示ファイルからレイヤーを参照できない場合は、[共通の指示への参照を追加する方法](./tools_ja.md)をプレビューしてください。最後に、実際のタスクを 1 件使ってクライアントの動作を確かめます。
 
+<a name="project-skill"></a>
+
+## プロジェクト内のスキルから始める
+
+キットが `.agents/skills/ai-project-os/` にある場合は、**対象プロジェクトのルート**で次のコマンドを実行します。`.` はそのプロジェクトを指します。スキルをインストールした後、プロジェクトの初期設定を別途行います。
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py detect --target .
+```
+
+まず検出結果を確認します。対象をカバーする既存のレイヤーがあれば再利用してください。初めて設定する場合は次のコマンドで記録言語を選び、プレビューでパスと変更内容を確認します。承認するとファイルが書き込まれます。`partial` と表示されたら、案内に従ってプロジェクト情報と Git の履歴を確認してください。
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
+```
+
+インストール先が異なる場合はスクリプトのパスを変更してください。スクリプトや `assets/project-os/` 内の隠しファイルが欠けている場合は、リポジトリ全体をクローンして使います。他の例はキットのディレクトリで実行します。
+
 ## 必要なもの
 
 - Python 3.11 以降

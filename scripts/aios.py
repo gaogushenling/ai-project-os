@@ -6,12 +6,6 @@ from pathlib import Path
 import runpy
 import sys
 
-if __package__:
-    from ._common import VERSION
-else:
-    from _common import VERSION
-
-
 COMMANDS = {
     "plan": ("plan", "Select change-specific acceptance checks and review effort"),
     "feedback": ("feedback", "Reconcile a fresh handoff with actual checks and recommend the next action"),
@@ -48,6 +42,13 @@ COMMANDS = {
 
 
 def main():
+    # The kit can live inside the target. Even the first import must leave it untouched.
+    sys.dont_write_bytecode = True
+    if __package__:
+        from ._common import VERSION
+    else:
+        from _common import VERSION
+
     # Redirected Windows streams can inherit a legacy code page. Keep JSON and
     # paths round-trippable even when the terminal encoding cannot represent them.
     if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
@@ -65,7 +66,6 @@ def main():
     args = parser.parse_args(sys.argv[1:2])
     path = Path(__file__).with_name(COMMANDS[args.command][0] + ".py")
     sys.argv = [str(path), *sys.argv[2:]]
-    sys.dont_write_bytecode = True
     runpy.run_path(str(path), run_name="__main__")
 
 

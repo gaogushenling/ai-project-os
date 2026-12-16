@@ -16,6 +16,16 @@ from pathlib import Path
 
 VERSION = "3.2.0"
 
+REQUIRED_FILES = (
+    "AGENTS.md",
+    ".agents/skills/project-memory/SKILL.md",
+    "docs/ai/capabilities.json",
+    "docs/ai/capabilities.lock.json",
+    "docs/ai/project.json",
+    "docs/ai/routes.json",
+    "docs/ai/memory.json",
+)
+
 REQUIRED_ROUTE_GATES = {
     "develop": {
         "define_user_outcome",

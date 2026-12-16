@@ -11,9 +11,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import report_language  # noqa: E402
+from _common import REQUIRED_FILES, report_language  # noqa: E402
 from bridge import codex_connected  # noqa: E402
-from validate_project_os import REQUIRED_FILES, validate  # noqa: E402
+from validate_project_os import validate  # noqa: E402
 
 
 def git(root: Path, *args: str, data: bytes | None = None) -> bytes | None:

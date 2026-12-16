@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## Unreleased
+
+Discovery and preview from an installed skill no longer create Python cache files in the project. Setup lists missing templates before writing anything.
+
 ## 3.2.0
 
 Interactive setup now checks the project after a confirmed write and suggests one next step in the record language. Existing rules, language and history stay intact. Git content filters trigger a manual review. Explore the four-language demo, a 25-second captioned replay, cross-client case studies and a short feedback form. [Case studies](./examples/cases/README_en.md)

@@ -40,7 +40,7 @@ Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md)
 
 > Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.
 
-[Setup guide](./docs/getting-started_en.md) · [Connect different clients to the same records](./docs/tools_en.md)
+[Setup guide](./docs/getting-started_en.md) · [Already installed the skill?](./docs/getting-started_en.md#project-skill) · [Connect different clients to the same records](./docs/tools_en.md)
 
 <details>
 <summary>Manual setup with a preview</summary>

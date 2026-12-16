@@ -8,6 +8,24 @@ AI Project OS adds a small, portable collaboration layer to an existing project 
 
 Run `python scripts/aios.py demo` from the kit to see [three temporary projects](../examples/README_en.md). [Discover the target](./adoption_en.md) with `python scripts/aios.py detect --target ../notes` before writing. Replace `../notes` with the collaboration root. Use `python scripts/aios.py doctor --target ../notes` after setup. If an existing entry is disconnected, preview a [shared instruction pointer](./tools_en.md). Check the client with one real task.
 
+<a name="project-skill"></a>
+
+## Start from a project-local skill
+
+If the kit is in `.agents/skills/ai-project-os/`, run these commands from the **project root**. The dot targets that project. Installing the skill leaves project setup for a separate step.
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py detect --target .
+```
+
+Review the detected scope first. Reuse any existing layer that covers the project. For a new setup, run the next command, choose the record language and check the paths in the preview. Files change only after confirmation. If you see `partial`, follow the prompts to check project facts and Git history.
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
+```
+
+Adjust the script path if your client installed the kit elsewhere. If scripts or hidden files in `assets/project-os/` are missing, use a full clone. The other examples assume you are in the kit directory.
+
 ## What you need
 
 - Python 3.11 or later

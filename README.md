@@ -40,7 +40,7 @@ python scripts/aios.py benchmark
 
 > 帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。
 
-[打开接入指南](./docs/getting-started.md) · [查看各客户端如何读取同一份记录](./docs/tools.md)
+[打开接入指南](./docs/getting-started.md) · [已安装项目级 Skill？](./docs/getting-started.md#project-skill) · [查看各客户端如何读取同一份记录](./docs/tools.md)
 
 <details>
 <summary>手动接入，先看会改哪些文件</summary>

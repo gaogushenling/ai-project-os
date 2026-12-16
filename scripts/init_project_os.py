@@ -38,7 +38,7 @@ STATE_FILES = {
 }
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import RECORD_LANGUAGES, SECRET_PATTERNS, plain_target, saved_language  # noqa: E402
+from _common import RECORD_LANGUAGES, REQUIRED_FILES, SECRET_PATTERNS, plain_target, saved_language  # noqa: E402
 from record_templates import log_text, project_text  # noqa: E402
 from bridge import codex_connected  # noqa: E402
 
@@ -76,6 +76,14 @@ def date_argument(value: str) -> str:
 
 
 def asset_files() -> list[Path]:
+    # Some installers omit hidden directories. Check before even updating .gitignore.
+    required = (*REQUIRED_FILES, "docs/ai/logs/{{date}}.md", GITIGNORE_ASSET.name)
+    missing = [name for name in required if not (ASSET_ROOT / name).is_file()]
+    if missing:
+        raise ValueError(
+            f"Incomplete AI Project OS kit. Missing from assets/project-os: {', '.join(missing)}. "
+            "Use a complete checkout including hidden files."
+        )
     files = [path for path in ASSET_ROOT.rglob("*") if path.is_file() and path != GITIGNORE_ASSET]
     for path in files:
         assert_safe_asset(path)

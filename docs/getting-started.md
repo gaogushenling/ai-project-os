@@ -18,6 +18,24 @@ AI Project OS 为现有项目或产品工作区增加一层轻量、可移植的
 
 在工具包根目录运行 `python scripts/aios.py demo` 体验[三个临时项目](../examples/README.md)。写入前先用 `python scripts/aios.py detect --target ../notes` [探测项目](./adoption.md)，将 `../notes` 换成实际协作层根目录。完成后运行 `python scripts/aios.py doctor --target ../notes`。原入口未接通时先预览[共享指令](./tools.md)，再在实际客户端验收一项任务。
 
+<a name="project-skill"></a>
+
+## 从已安装的 Skill 开始
+
+如果工具包已经在目标项目的 `.agents/skills/ai-project-os/` 下，在**目标项目根目录**运行下列命令。`.` 指当前项目。安装 Skill 后，项目规则和交接记录仍需单独初始化。
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py detect --target .
+```
+
+先检查探测结果。如果已有覆盖这个项目的协作层，请沿用它。首次接入时运行下一条命令，选择记录语言、核对路径和预演清单，确认后才写入。看到 `partial` 时，按提示补齐项目事实并核对 Git 记录。
+
+```sh
+python -B .agents/skills/ai-project-os/scripts/aios.py init --target . --interactive
+```
+
+如果安装目录不同，请替换脚本路径。缺少脚本或 `assets/project-os/` 中的隐藏文件时，改用完整的仓库副本。其余示例都从工具包目录运行。
+
 ## 把这个仓库交给 AI
 
 这是推荐方式。将本仓库与需要接入的项目一起交给 AI，然后告诉它：

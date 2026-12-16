@@ -20,20 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import (RECORD_LANGUAGES, REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash,  # noqa: E402
-                     plain_target, project_document, skill_selection)
+from _common import (RECORD_LANGUAGES, REQUIRED_FILES, REQUIRED_ROUTE_GATES, SECRET_PATTERNS,  # noqa: E402
+                     matches_tree_hash, plain_target, project_document, skill_selection)
 from install_project_integration import combined_skill_hash  # noqa: E402
 
-
-REQUIRED_FILES = (
-    "AGENTS.md",
-    ".agents/skills/project-memory/SKILL.md",
-    "docs/ai/capabilities.json",
-    "docs/ai/capabilities.lock.json",
-    "docs/ai/project.json",
-    "docs/ai/routes.json",
-    "docs/ai/memory.json",
-)
 
 JSON_CONTRACTS = {
     "docs/ai/capabilities.json": (

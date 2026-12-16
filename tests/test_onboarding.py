@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,46 @@ class OnboardingTests(unittest.TestCase):
 
     def command(self, name, *args, **kwargs):
         return self.cli(name, "--target", str(self.project), *args, **kwargs)
+
+    def install_in_project(self):
+        kit = self.project / ".agents/skills/ai-project-os"
+        shutil.copytree(ROOT / "scripts", kit / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "assets/project-os", kit / "assets/project-os")
+        return kit
+
+    def snapshot(self):
+        return {p.relative_to(self.project): p.read_bytes() if p.is_file() else None
+                for p in self.project.rglob("*")}
+
+    def test_project_skill_preview_leaves_no_cache(self):
+        kit = self.install_in_project()
+        before = self.snapshot()
+        for args in (["detect"], ["init", "--dry-run", "--lang", "zh"]):
+            with self.subTest(args=args):
+                # Match a first run without -B, even in CI with PYTHONDONTWRITEBYTECODE.
+                result = subprocess.run(
+                    [sys.executable, "-E", str(kit / "scripts/aios.py"), *args, "--target", "."],
+                    cwd=self.project, capture_output=True,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(before, self.snapshot())
+
+    def test_incomplete_skill_fails_before_writing_any_project_files(self):
+        kit = self.install_in_project()
+        missing = ".agents/skills/project-memory/SKILL.md"
+        (kit / "assets/project-os" / missing).unlink()
+        (self.project / "AGENTS.md").write_bytes(b"Keep these rules.\n")
+        before = self.snapshot()
+        for flags in (["--dry-run"], []):
+            with self.subTest(flags=flags):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(kit / "scripts/aios.py"), "init", "--target", ".",
+                     "--lang", "en", *flags], cwd=self.project, capture_output=True,
+                )
+                self.assertEqual(2, result.returncode, result.stdout)
+                self.assertIn(missing.encode(), result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+                self.assertEqual(before, self.snapshot())
 
     def test_shared_entry_and_guidance(self):
         self.assertIn("doctor", self.cli("--help").stdout)
