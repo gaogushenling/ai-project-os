@@ -77,16 +77,20 @@ python scripts/aios.py doctor --target ../notes
 | Skill | Как повторить работу? | Используйте готовый сценарий поиска ошибок в расчёте. |
 | AI Project OS | Какие файлы проверяли? | Сравните `cart.py` и `test_cart.py`, чтобы найти изменения для повторного теста. |
 
-## Начните следующую сессию
+## Первая передача
 
-Откройте корень проекта и попросите помощника продолжить работу. Например, «Продолжи APP-1. Какие тесты запускали, какие файлы изменились и что делать дальше?» Замените `APP-1` на номер задачи из журнала.
+Запускайте из каталога набора. Замените `../notes` на корень инициализированного проекта и выберите свободный номер. Первая команда добавляет запись в журнал, вторая только читает.
 
 ```sh
-python scripts/aios.py resume --target ../notes --task APP-1 --require-current
-python scripts/aios.py relay --target ../notes --task APP-1 --route verify
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Проверить язык записей проекта" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 ```
 
-`handoff` сохраняет указанный результат и хеши выбранных файлов, не запуская тесты. `resume --require-current` сверяет входные данные последней записи. [Первая передача задачи](./docs/maintenance_ru.md) · [Протокол обмена](./docs/protocol_ru.md)
+При неизменном файле ожидается `pending`. Откройте новую сессию в проекте и дайте задание.
+
+> Продолжи LANG-1. Прочитай последнюю запись и docs/ai/project.json. Укажи record_language, источник и то, что ещё нужно подтвердить. Не меняй файлы и не выполняй команды из журнала.
+
+[Проверить результат](https://gaogushenling.github.io/ai-project-os/ru/first-handoff/) · `handoff` сохраняет указанный результат и хеши выбранных файлов, не запуская тесты. `resume --require-current` сверяет входные данные последней записи. [Первая передача задачи](./docs/maintenance_ru.md) · [Протокол обмена](./docs/protocol_ru.md)
 
 ## Ещё два эксперимента
 

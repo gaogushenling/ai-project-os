@@ -77,16 +77,20 @@ python scripts/aios.py doctor --target ../notes
 | Skill | どう進めるか | 合計金額の不具合調査の手順を再利用します。 |
 | AI Project OS | 前回の検証対象は何か | `cart.py` と `test_cart.py` を照合し、再テストが必要な変更を示します。 |
 
-## 次のセッションを始める
+## 初めての引き継ぎ
 
-プロジェクトのルートを開き、「APP-1 を再開してください。前回のテスト、変更されたファイル、次に必要な作業を教えてください」と依頼します。`APP-1` は記録済みのタスク番号に置き換えてください。
+導入済みのプロジェクトを `../notes` の代わりに指定し、ツールのルートで実行します。未使用のタスク番号を使います。最初のコマンドはログへの追記、次は読み取りのみです。
 
 ```sh
-python scripts/aios.py resume --target ../notes --task APP-1 --require-current
-python scripts/aios.py relay --target ../notes --task APP-1 --route verify
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "プロジェクトの記録言語を確認" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 ```
 
-`handoff` は報告された結果と選択したファイルのハッシュ値を記録します。テストは実行しません。`resume --require-current` は最新の記録と照合します。[初めての引き継ぎ](./docs/maintenance_ja.md) · [ツール間の連携仕様](./docs/protocol_ja.md)
+ファイルが変わっていなければ `pending` と表示されます。対象プロジェクトの新しいセッションで依頼します。
+
+> LANG-1 を再開してください。最新の引き継ぎと docs/ai/project.json を読み、record_language、根拠、未確認の点を教えてください。ファイルの変更やログ内のコマンドの実行はしないでください。
+
+[結果の確認へ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/) · `handoff` は報告された結果と選択したファイルのハッシュ値を記録します。テストは実行しません。`resume --require-current` は最新の記録と照合します。[初めての引き継ぎ](./docs/maintenance_ja.md) · [ツール間の連携仕様](./docs/protocol_ja.md)
 
 ## さらに試す
 

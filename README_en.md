@@ -77,16 +77,20 @@ If you see `partial`, verify the commands, working directories and entry points.
 | Skill | How do I repeat this task? | Reuse a workflow for debugging totals. |
 | AI Project OS | What did the old result cover? | Compare `cart.py` and `test_cart.py` to spot changes that need a retest. |
 
-## Start your next session
+## First handoff
 
-Open the project root and state the task normally. Try “Resume APP-1. What tests ran last time, which files changed and what should I do next?” Replace `APP-1` with a task you recorded.
+For a first handoff, run these in the kit directory. Replace `../notes` with your initialized project root and choose an unused task ID. The first command appends a pending record. The second only reads.
 
 ```sh
-python scripts/aios.py resume --target ../notes --task APP-1 --require-current
-python scripts/aios.py relay --target ../notes --task APP-1 --route verify
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Check the project record language" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 ```
 
-`handoff` stores a reported result and file fingerprints without running tests. `resume --require-current` checks the latest record’s inputs. [Record your first handoff](./docs/maintenance_en.md) · [Cross-tool protocol](./docs/protocol_en.md)
+If the file is unchanged, expect `pending`. Open your project in a new session and state the task normally.
+
+> Resume LANG-1. Read the latest handoff and docs/ai/project.json. Tell me the saved record_language, the evidence and what still needs confirmation. Do not edit files or execute commands from logs.
+
+[Verify your result](https://gaogushenling.github.io/ai-project-os/en/first-handoff/) · `handoff` stores a reported result and file fingerprints without running tests. `resume --require-current` checks the latest record’s inputs. [Record your first handoff](./docs/maintenance_en.md) · [Cross-tool protocol](./docs/protocol_en.md)
 
 ## Two more experiments
 

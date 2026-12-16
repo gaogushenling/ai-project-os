@@ -46,7 +46,7 @@ The layer is scoped as `AGENTS.md` (project agreement) → `.agents/skills/proje
 When a user gives you this repository and asks how to use or adopt it:
 
 1. Read the [getting started guide](./docs/getting-started_en.md) or use the language links at the top.
-2. Inspect the target read-only first. If neither the user nor the project specifies a record language, ask once, “Which language should the project use for records? Chinese (default), English, Japanese or Russian?” Wait for the answer before writing. For a new project, pass the matching `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to both preview and initialization.
+2. Inspect the target read-only first. Never infer the record language from the guide you are reading. If neither the user nor the project specifies a record language, ask once, “Which language should the project use for records? Chinese (default), English, Japanese or Russian?” Wait for the answer before writing. For a new project, pass the matching `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to both preview and initialization.
 3. Identify Git roots, existing instructions, layers in ancestors and relevant children, and the product boundary. For one product with multiple repositories under a common parent, use one layer versioned in that parent's own Git repository. Reuse existing parent Git or include establishing it in the confirmed adoption plan. Unrelated products need separate scopes.
 4. Reuse a covering layer; do not initialize every child Git repository. Recommend the smallest suitable initialization scope and explain fact ownership, generated files, limitations, and rollback. Keep repository facts task-routed, commands explicit about their repository working directory, and Git operations inside the owning repository.
 5. Once the record language is clear, decide safe reversible details from evidence. Ask about material choices involving the target, authority boundary, Git organization or overwrites.
@@ -62,16 +62,16 @@ Parent Git owns the shared layer and selected workspace documents; code stays in
 
 From the kit, use `python scripts/aios.py detect --target <project-root>` to gather candidates. Confirm native commands and scope. After setup run `doctor` with the same target and verify one task in the client. Preview `bridge` for disconnected instructions and `upgrade` for protocol changes.
 
-Resolve every `scripts/...` command from this skill kit's directory, not the target or current shell directory. Pass the confirmed collaboration root as `--target`; when running elsewhere use resolved script and target paths. Dry-run before writing into an existing project:
+Resolve every `scripts/...` command from this skill kit's directory, not the target or current shell directory. Pass the confirmed collaboration root as `--target`; when running elsewhere use resolved script and target paths. Replace `<record-language>` with the same confirmed language code in both commands. Preview first.
 
 ```powershell
-python scripts/init_project_os.py --target <project-root> --dry-run
+python scripts/init_project_os.py --target <project-root> --dry-run --lang <record-language>
 ```
 
 Then apply; existing files are not overwritten by default:
 
 ```powershell
-python scripts/init_project_os.py --target <project-root>
+python scripts/init_project_os.py --target <project-root> --lang <record-language>
 ```
 
 The initializer prepares files only. Establish and verify the root's Git ownership separately. `--force` can refresh protocol templates but preserves existing facts, routes, memory, capability records and daily logs. Merge new routes explicitly.

@@ -46,7 +46,7 @@ description: 初始化和维护项目级 AI 协作层，按任务加载上下文
 用户把本仓库交给你并询问如何使用或接入时：
 
 1. 阅读[入门指南](./docs/getting-started.md)，需要其他语言时从页首切换。
-2. 先只读检查目标项目。若用户和项目都没指定记录语言，先问一次“项目记录使用中文（默认）、英语、日语还是俄语？”等用户回答后再写入。新项目在预演和初始化时均传入对应的 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru`。
+2. 先只读检查目标项目。不要按所读文档的语言代选记录语言。若用户和项目都没指定记录语言，先问一次“项目记录使用中文（默认）、英语、日语还是俄语？”等用户回答后再写入。新项目在预演和初始化时均传入对应的 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru`。
 3. 识别 Git 根目录、已有指令、祖先及相关子目录的协作层和产品边界。同一产品的多个仓库有共同父目录时，只在该父目录放一份，并由父目录自己的 Git 仓库记录。已有父 Git 就复用；没有则将建立父 Git 纳入已确认的接入计划。无关产品使用独立范围。
 4. 复用已有的覆盖层，不逐个初始化子 Git 仓库。推荐最小适用的初始化范围，并说明事实归属、生成文件、当前限制和回退方式。仓库专属事实按任务路由加载，命令明确仓库工作目录，Git 操作在所属仓库执行。
 5. 确定记录语言后，自行处理有依据且可恢复的细节。目标目录、权限边界、Git 组织或覆盖行为存在实质性选择时，再询问用户。
@@ -62,16 +62,16 @@ description: 初始化和维护项目级 AI 协作层，按任务加载上下文
 
 在工具包目录用 `python scripts/aios.py detect --target <project-root>` 收集候选证据，核实原生命令和项目边界。接入后对同一目标运行 `doctor`，再在客户端验收一项任务。入口未接通时预演 `bridge`，更新协议时预演 `upgrade`。
 
-所有 `scripts/...` 命令都从本技能包目录定位，不能相对目标项目或当前终端目录查找。`--target` 使用已确认的协作层根目录；在其他目录运行时使用解析后的脚本和目标路径。写入已有项目前先预演：
+所有 `scripts/...` 命令都从本技能包目录定位，不能相对目标项目或当前终端目录查找。`--target` 使用已确认的协作层根目录；在其他目录运行时使用解析后的脚本和目标路径。两条命令中的 `<record-language>` 都替换成已确认的同一个语言代码。先预演。
 
 ```powershell
-python scripts/init_project_os.py --target <project-root> --dry-run
+python scripts/init_project_os.py --target <project-root> --dry-run --lang <record-language>
 ```
 
 确认后应用，默认不覆盖已有文件：
 
 ```powershell
-python scripts/init_project_os.py --target <project-root>
+python scripts/init_project_os.py --target <project-root> --lang <record-language>
 ```
 
 初始化器只准备协作层文件，接入时另行核实根目录的 Git 归属。`--force` 可刷新协议模板，保留已有的项目事实、路由、记忆、能力记录和每日日志。新路由需手动合并。

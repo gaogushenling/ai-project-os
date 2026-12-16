@@ -32,17 +32,29 @@ for (const button of document.querySelectorAll('button[data-clip]')) {
   });
 }
 
+const outcomes = document.querySelectorAll('[data-outcome]');
+for (const button of outcomes) {
+  button.addEventListener('click', () => {
+    for (const option of outcomes) {
+      get(option.dataset.outcome).hidden = option !== button;
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+  });
+}
+
 const film = get('film');
-const video = film.querySelector('video');
-get('play').addEventListener('click', event => {
-  if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  film.showModal();
-  video.currentTime = 0;
-  video.play().catch(() => { film.querySelector('details').open = true; });
-});
-film.addEventListener('close', () => video.pause());
-film.addEventListener('click', event => { if (event.target === film) film.close(); });
+if (film) {
+  const video = film.querySelector('video');
+  get('play').addEventListener('click', event => {
+    if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    film.showModal();
+    video.currentTime = 0;
+    video.play().catch(() => { film.querySelector('details').open = true; });
+  });
+  film.addEventListener('close', () => video.pause());
+  film.addEventListener('click', event => { if (event.target === film) film.close(); });
+}
 const menu = get('languages');
 document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
 document.addEventListener('keydown', event => {

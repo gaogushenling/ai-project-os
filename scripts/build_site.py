@@ -1,9 +1,10 @@
-"""Build the four dependency-free GitHub Pages entry points. Run with --check in CI."""
+"""Build localized GitHub Pages and the sitemap. Run with --check in CI."""
 import argparse
 from html import escape
 import json
 from pathlib import Path
 from string import Template
+from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -51,38 +52,87 @@ def buttons(t):
         yield f'<button type="button" data-scene="{attr}" aria-pressed="{selected}">{t[f"option{i}"]}</button>'
 
 
-def render(lang):
+def handoff_command(summary, result):
+    return ('python scripts/aios.py handoff --target ../notes --task LANG-1 '
+            f'--summary "{summary}" --file docs/ai/project.json --check record_language --result {result}')
+
+
+RELAY = "python scripts/aios.py relay --target ../notes --task LANG-1 --route verify"
+
+
+def step_commands(t, summary):
+    def snippet(name, command):
+        return (f'<div class="terminal"><div class="bar"><span>LANG-1</span><button type="button" '
+                f'data-clip="{name}" data-done="{t["copied"]}" data-error="{t["copyError"]}">{t["copy"]}</button>'
+                f'</div><pre><code id="{name}">{escape(command)}</code></pre></div>')
+
+    t["pending"] = snippet("start-task", handoff_command(summary, "pending"))
+    t["relay"] = snippet("read-task", RELAY)
+    t["writeFailed"] = snippet("report-failed", handoff_command(summary, "failed"))
+    t["writePassed"] = snippet("report-passed", handoff_command(summary, "passed"))
+
+
+def sitemap():
+    root = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for section in ("", "first-handoff/"):
+        for lang in LANGS:
+            SubElement(SubElement(root, "url"), "loc").text = ORIGIN + path(lang) + section
+    indent(root, space="  ")
+    return tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+
+
+def render(lang, guide=False):
     suffix = "" if lang == "zh" else "_" + lang
     prefix = "." if lang == "zh" else ".."
+    section = "first-handoff/" if guide else ""
+    if guide:
+        prefix = "../.." if lang != "zh" else ".."
     strings = json.loads((SITE / (lang + ".json")).read_bytes())
     t = {key: escape(val) for key, val in strings.items()}
     t.update({k: f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="{v}"/></svg>' for k, v in ICONS.items()})
     t.update(lang=lang, language=LANGS[lang], locale="zh-CN" if lang == "zh" else lang,
-             prefix=prefix, suffix=suffix, canonical=ORIGIN + path(lang), repo=REPO, blob=REPO + "/blob/main")
-    t["alternates"] = "\n  ".join(f'<link rel="alternate" hreflang="{k}" href="{ORIGIN}{path(k)}">' for k in LANGS)
+             prefix=prefix, suffix=suffix, repo=REPO, blob=REPO + "/blob/main")
+    t.update(origin=ORIGIN, defaultUrl=ORIGIN + section, canonical=ORIGIN + path(lang) + section,
+             backlink=f"{prefix}/{path(lang)}index.html", walklink=f"{prefix}/{path(lang)}first-handoff/index.html")
+    t["alternates"] = "\n  ".join(f'<link rel="alternate" hreflang="{k}" href="{ORIGIN}{path(k)}{section}">' for k in LANGS)
     menu = []
     for k, name in LANGS.items():
         current = ' aria-current="page"' if k == lang else ""
-        menu.append(f'<a lang="{k}"{current} href="{prefix}/{path(k)}index.html">{name}</a>')
+        menu.append(f'<a lang="{k}"{current} href="{prefix}/{path(k)}{section}index.html">{name}</a>')
     t["switcher"] = "".join(menu)
-    t["buttons"] = "\n".join(buttons(t))
-    t["comparison"] = "".join(f'<article><h3>{t[f"what{i}"]}</h3><p>{t[f"desc{i}"]}</p></article>' for i in range(4))
-    labels = ["Git × 4", "Python → Node.js", "Codex Desktop → CLI"]
-    t["stories"] = "".join(f'<article><span>{label}</span><h3>{t[f"case{i}"]}</h3><p>{t[f"story{i}"]}</p></article>' for i, label in enumerate(labels))
-    readme = (ROOT / ("README" + suffix + ".md")).read_text(encoding="utf-8")
-    t["prompt"] = escape(next(l[2:] for l in readme.splitlines() if l.startswith("> ")))
-    vtt = (DOCS / "site" / f"demo.{lang}.vtt").read_text(encoding="utf-8")
-    t["transcriptBody"] = "<br>".join(escape(line) for line in vtt.splitlines()[1:] if line and "-->" not in line)
-    return Template((SITE / "page.html").read_text(encoding="utf-8")).substitute(t)
+    t["homeAnchor"] = t["backlink"] if guide else ""
+    if guide:
+        t.update(title=t["guideTitle"] + " · AI Project OS", description=t["guideDesc"])
+        step_commands(t, strings["summary"])
+    else:
+        t["buttons"] = "\n".join(buttons(t))
+        t["comparison"] = "".join(f'<article><h3>{t[f"what{i}"]}</h3><p>{t[f"desc{i}"]}</p></article>' for i in range(4))
+        labels = ["Git × 4", "Python → Node.js", "Codex Desktop → CLI"]
+        t["stories"] = "".join(f'<article><span>{label}</span><h3>{t[f"case{i}"]}</h3><p>{t[f"story{i}"]}</p></article>' for i, label in enumerate(labels))
+        readme = (ROOT / ("README" + suffix + ".md")).read_text(encoding="utf-8")
+        t["prompt"] = escape(next(l[2:] for l in readme.splitlines() if l.startswith("> ")))
+        vtt = (DOCS / "site" / f"demo.{lang}.vtt").read_text(encoding="utf-8")
+        t["transcriptBody"] = "<br>".join(escape(line) for line in vtt.splitlines()[1:] if line and "-->" not in line)
+
+    def part(filename):
+        return Template((SITE / filename).read_text(encoding="utf-8")).substitute(t)
+
+    t["body"] = part("guide.html" if guide else "home.html")
+    t["dialog"] = "" if guide else part("dialog.html")
+    if guide:
+        t["walklink"] = "#leave"
+    return part("page.html")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    outputs = {DOCS / "sitemap.xml": sitemap()}
     for lang in LANGS:
-        output = DOCS / path(lang) / "index.html"
-        html = render(lang)
+        outputs[DOCS / path(lang) / "index.html"] = render(lang)
+        outputs[DOCS / path(lang) / "first-handoff" / "index.html"] = render(lang, guide=True)
+    for output, html in outputs.items():
         if args.check:
             if output.read_text(encoding="utf-8") != html:
                 raise SystemExit(f"Rebuild {output.relative_to(ROOT)} with python scripts/build_site.py")

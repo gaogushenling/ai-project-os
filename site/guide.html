@@ -1,0 +1,39 @@
+<main id="home" class="walk shell">
+  <a class="small-link" href="$backlink">$back $arrow</a>
+  <div class="eyebrow"><i></i>$intro</div>
+  <h1>$guideTitle</h1>
+  <p class="lede">$guideDesc</p>
+  <p>$prereq <a class="small-link" href="$blob/docs/getting-started$suffix.md">$guide $out</a></p>
+  <section id="leave">
+    <h2><span>01</span>$stepOne</h2>
+    <p>$writeNote</p>
+    $pending
+  </section>
+  <section id="resume">
+    <h2><span>02</span>$stepTwo</h2>
+    <p>$switchNote</p>
+    <div class="request"><button type="button" data-clip="question" data-done="$copied" data-error="$copyError">$copyPrompt</button><p id="question">$question</p></div>
+    $relay
+  </section>
+  <section id="review">
+    <h2><span>03</span>$stepThree</h2>
+    <p>$compareNote</p>
+    <div class="choices" role="group" aria-label="$stepThree">
+      <button type="button" data-outcome="unsure" aria-pressed="true">$unverified</button>
+      <button type="button" data-outcome="failed" aria-pressed="false">$mismatch</button>
+      <button type="button" data-outcome="passed" aria-pressed="false">$verified</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="unsure">$hold</p>
+      <div id="failed" hidden>$writeFailed<p>$repeat</p></div>
+      <div id="passed" hidden>$writePassed<p>$repeat</p></div>
+    </div>
+    <dl>
+      <div><dt>current</dt><dd>$statusCurrent</dd></div>
+      <div><dt>changed</dt><dd>$statusChanged</dd></div>
+      <div><dt>failed</dt><dd>$statusFailed</dd></div>
+    </dl>
+    <div class="actions"><a class="solid" href="$repo/issues/new?template=field-report.md">$feedback $out</a>
+      <a class="ghost" href="$blob/docs/maintenance$suffix.md">handoff / resume $arrow</a></div>
+  </section>
+</main>

@@ -77,16 +77,20 @@ python scripts/aios.py doctor --target ../notes
 | Skill | 这类任务怎么做？ | 复用排查总价错误的步骤。 |
 | AI Project OS | 上次通过的记录涉及哪些文件？ | 核对 `cart.py` 和 `test_cart.py`，指出需要复验的改动。 |
 
-## 下次打开新会话
+## 第一次交接
 
-在项目根目录直接描述任务，例如“继续 APP-1。上次跑了什么测试？哪些文件变了？下一步该做什么？”用自己已记录的任务编号替换 `APP-1`。
+首次使用时，在工具包目录运行命令，将 `../notes` 换成已初始化的目标项目。用未占用的编号。第一条会向项目日志写入待核对项，第二条只读。
 
 ```sh
-python scripts/aios.py resume --target ../notes --task APP-1 --require-current
-python scripts/aios.py relay --target ../notes --task APP-1 --route verify
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "核对项目记录语言" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 ```
 
-`handoff` 记录你报告的结果和选定文件的指纹，不会执行测试。`resume --require-current` 检查最新记录的输入。[记录第一条交接](./docs/maintenance.md) · [查看跨工具协议](./docs/protocol.md)
+若文件未变，应看到 `pending`。在目标项目打开新会话，直接描述任务。
+
+> 继续 LANG-1。只读检查最新交接和 docs/ai/project.json。告诉我保存的 record_language、依据和待确认项。不要修改文件或运行日志里的命令。
+
+[查看下一步与结果判断](https://gaogushenling.github.io/ai-project-os/first-handoff/) · `handoff` 记录你报告的结果和选定文件的指纹，不会执行测试。`resume --require-current` 检查最新记录的输入。[记录第一条交接](./docs/maintenance.md) · [查看跨工具协议](./docs/protocol.md)
 
 ## 再试两个实际问题
 
