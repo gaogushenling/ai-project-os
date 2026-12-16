@@ -121,9 +121,9 @@ def render(lang, page="home"):
         if installed:
             t.update(guideTitle=t["skillTitle"], guideDesc=t["skillDesc"], prereq=t["skillPrereq"])
             t["kitHelp"] = (
-                f'\n  <p>{t["skillMissing"]} '
-                f'<a class="small-link" href="{REPO}/releases/latest">{t["ziplink"]} {t["out"]}</a> · '
-                f'<a class="small-link" href="../index.html">{t["kitLabel"]} {t["arrow"]}</a></p>'
+                f'\n  <p>{t["skillMissing"]}<span class="viz-links">'
+                f'<a class="small-link" href="{REPO}/releases/latest">{t["ziplink"]} {t["out"]}</a>'
+                f'<a class="small-link" href="../index.html">{t["kitLabel"]} {t["arrow"]}</a></span></p>'
             )
         t["setupLink"] = f'{t["blob"]}/docs/getting-started{suffix}.md' + ("#project-skill" if installed else "")
         current = '<span class="location" aria-current="page">{}</span>'
