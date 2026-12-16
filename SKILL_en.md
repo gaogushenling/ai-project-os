@@ -35,6 +35,7 @@ For every task performed inside an initialized project, apply this protocol auto
 3. Match the request against `docs/ai/routes.json`.
 4. Load only the files listed by the matching route.
 5. Current user instructions, code, tests, and project-native rules take precedence over memory entries.
+6. Check the top-level `record_language` in `docs/ai/project.json` and explicit project rules. Honor the user’s current language choice. Write logs, project memory, decisions and handoffs in that language. Preserve protocol fields, commands and the user’s original text.
 
 Do not load all project memory files by default; progressive loading is the primary context control.
 
@@ -45,10 +46,10 @@ The layer is scoped as `AGENTS.md` (project agreement) → `.agents/skills/proje
 When a user gives you this repository and asks how to use or adopt it:
 
 1. Read the [getting started guide](./docs/getting-started_en.md) or use the language links at the top.
-2. Inspect the target read-only before recommending or writing anything.
+2. Inspect the target read-only first. If neither the user nor the project specifies a record language, ask once, “Which language should the project use for records? Chinese (default), English, Japanese or Russian?” Wait for the answer before writing. For a new project, pass the matching `--lang zh`, `--lang en`, `--lang ja` or `--lang ru` to both preview and initialization.
 3. Identify Git roots, existing instructions, layers in ancestors and relevant children, and the product boundary. For one product with multiple repositories under a common parent, use one layer versioned in that parent's own Git repository. Reuse existing parent Git or include establishing it in the confirmed adoption plan. Unrelated products need separate scopes.
 4. Reuse a covering layer; do not initialize every child Git repository. Recommend the smallest suitable initialization scope and explain fact ownership, generated files, limitations, and rollback. Keep repository facts task-routed, commands explicit about their repository working directory, and Git operations inside the owning repository.
-5. Decide safe reversible details from evidence; ask the user only about choices that materially change the target, authority boundary, Git organization, or overwrite behavior.
+5. Once the record language is clear, decide safe reversible details from evidence. Ask about material choices involving the target, authority boundary, Git organization or overwrites.
 6. Run `--dry-run` before initialization, then validate the applied result, its own Git root, and version history. File generation or an empty Git repository is only preparation. Record the reviewed layer as a local commit according to the project workflow; report uncommitted records as pending. An existing user request to establish parent Git is sufficient authorization within its confirmed scope.
 
 Never restructure repositories, overwrite existing instructions, enable optional capabilities, or commit secrets and absolute local paths as an implicit part of adoption. Existing child layers need backup, fact/path/command reconciliation, and parent validation before any removal; see the getting-started guide.

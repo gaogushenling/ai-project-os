@@ -1,6 +1,6 @@
 # AI collaboration
 
-<!-- AI Project OS 3.0.1 -->
+<!-- AI Project OS 3.1.0 -->
 
 Use `insights` for outcome reviews. Separate live observations, replays and demos. Require independent recovery verdicts, leave gaps unknown and keep raw sessions private. Reviews grant no approvals.
 
@@ -15,7 +15,7 @@ When this entry is loaded, this protocol applies automatically to every task in 
 1. Read `.agents/skills/project-memory/SKILL.md`.
 2. Match the request in `docs/ai/routes.json`.
 3. Load only relevant files once. If resuming work, also apply the gates of the requested action.
-4. Use `docs/ai/project.json` for verified project facts and commands.
+4. Read `docs/ai/project.json` for facts, commands and `record_language`. Write logs, memory, decisions and handoffs in that language. If neither the user nor the project has selected one, ask once before the first record (中文 zh by default, English en, 日本語 ja, Русский ru) and save the choice there. Keep protocol keys, commands, quotes and history intact.
 5. Use `docs/ai/memory.json` only for relevant failures, corrections, and regressions.
 6. Before using an optional Skill or MCP Server, check `docs/ai/capabilities.json` and use only project-enabled capabilities.
 

@@ -37,7 +37,8 @@ STATE_FILES = {
 }
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import SECRET_PATTERNS, plain_target  # noqa: E402
+from _common import RECORD_LANGUAGES, SECRET_PATTERNS, plain_target, saved_language  # noqa: E402
+from record_templates import log_text, project_text  # noqa: E402
 from bridge import codex_connected  # noqa: E402
 
 
@@ -111,15 +112,7 @@ def update_gitignore(target: Path, *, dry_run: bool) -> str:
     return "appended"
 
 
-def initialize(
-    target: Path,
-    *,
-    date: str,
-    force: bool = False,
-    dry_run: bool = False,
-    allow_nested: bool = False,
-) -> list[tuple[str, str]]:
-    date = normalize_date(date)
+def check_root(target: Path, allow_nested: bool) -> Path:
     resolved = target.resolve()
     ancestor = find_ancestor_layer(resolved)
     if ancestor is not None and not allow_nested:
@@ -129,6 +122,51 @@ def initialize(
             "Use --allow-nested only when an independent child layer has been "
             "explicitly chosen; --force does not bypass this check."
         )
+    return resolved
+
+
+def language_choice(saved: str | None, requested: str | None) -> str:
+    if requested is not None and requested not in RECORD_LANGUAGES:
+        raise ValueError("Choose zh, en, ja or ru")
+    if saved and requested and saved != requested:
+        raise ValueError(f"Project records use {saved}. To change future records, edit record_language in "
+                         "docs/ai/project.json. Initialization preserves that file even with --force.")
+    return saved or requested or "zh"
+
+
+def ask_language() -> str | None:
+    labels = []
+    choices = {"": "zh"}
+    for n, (code, label) in enumerate(RECORD_LANGUAGES.items(), 1):
+        labels.append(f"{n}. {label} ({code})")
+        for key in (str(n), code, label.casefold()):
+            choices[key] = code
+    print("项目日志、记忆和交接记录使用哪种语言？ / Project record language?")
+    print("  ".join(labels))
+    while True:
+        try:
+            answer = input("选择 / Choose [1] · q 取消 / cancel: ").strip().casefold()
+        except EOFError:
+            return None
+        if answer in {"q", "quit", "cancel", "取消", "キャンセル", "отмена"}:
+            return None
+        if answer in choices:
+            return choices[answer]
+        print("请输入 1–4 或语言代码 / Enter 1–4 or zh, en, ja, ru.")
+
+
+def initialize(
+    target: Path,
+    *,
+    date: str,
+    force: bool = False,
+    dry_run: bool = False,
+    allow_nested: bool = False,
+    lang: str | None = None,
+) -> list[tuple[str, str]]:
+    date = normalize_date(date)
+    resolved = check_root(target, allow_nested)
+    language = language_choice(saved_language(resolved), lang)
     results: list[tuple[str, str]] = []
     sources = [(source, render_path(source.relative_to(ASSET_ROOT), date)) for source in asset_files()]
     # Reject redirected destinations before creating any part of the layer.
@@ -148,11 +186,12 @@ def initialize(
             action = "overwritten" if exists else "created"
             if not dry_run:
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                rendered = render_text(
-                    source.read_text(encoding="utf-8"),
-                    date=date,
-                    project_name=resolved.name,
-                )
+                text = source.read_text(encoding="utf-8")
+                if relative == Path("docs/ai/project.json"):
+                    text = project_text(text, language)
+                elif relative.is_relative_to("docs/ai/logs"):
+                    text = log_text(date, language)
+                rendered = render_text(text, date=date, project_name=resolved.name)
                 destination.write_text(rendered, encoding="utf-8", newline="\n")
         results.append((action, relative.as_posix()))
 
@@ -170,6 +209,8 @@ def main() -> int:
         help="Date for the initial log (YYYY-MM-DD)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing")
+    parser.add_argument("--lang", choices=RECORD_LANGUAGES,
+                        help="Language of new project records. First terminal setup asks. Unattended default: zh.")
     parser.add_argument("--interactive", action="store_true",
                         help="Show the plan and require yes before creating any files")
     parser.add_argument("--force", action="store_true", help="Refresh protocol templates, preserving project data, routes and logs")
@@ -181,35 +222,56 @@ def main() -> int:
     args = parser.parse_args()
 
     target = Path(args.target)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     if args.interactive and args.force:
         parser.error("Interactive setup preserves existing instructions. Use upgrade to review replacements.")
     try:
+        root = check_root(target, args.allow_nested)
+        saved = saved_language(root)
+        language = language_choice(saved, args.lang)
+        terminal = sys.stdin is not None and sys.stdin.isatty() and sys.stdout.isatty()
+        if args.interactive and not args.dry_run and sys.stdin is None:
+            print("Cancelled. No files changed.")
+            return 0
+        if args.interactive and not terminal:
+            for stream in (sys.stdin, sys.stdout):
+                if hasattr(stream, "reconfigure") and not stream.isatty():
+                    stream.reconfigure(encoding="utf-8")
+        if not args.dry_run and not saved and not args.lang and (terminal or args.interactive):
+            language = ask_language()
+            if language is None:
+                print("已取消 / Cancelled. No files changed.")
+                return 0
+        print(f"record_language = {language}")
+        if not saved and (root / "docs/ai/project.json").exists():
+            print("Existing project.json is protected. Set record_language there to persist this preference.")
+        options = dict(date=args.date, allow_nested=args.allow_nested, lang=language)
         if args.interactive and not args.dry_run:
-            preview = initialize(target, date=args.date, dry_run=True, allow_nested=args.allow_nested)
-            print(f"Preview for {target.resolve()}")
+            preview = initialize(root, **options, dry_run=True)
+            print(f"Preview for {root}")
             for action, relative in preview:
                 print(f"{action:11} {relative}")
-            print("No Git changes, package installation or command execution.")
+            print("Only the listed files change. No Git operations or software installation.")
+            confirm = {
+                "zh": "按预演创建文件并更新忽略规则？",
+                "en": "Create the planned files and update ignore rules?",
+                "ja": "表示したファイルを作成し、除外設定を更新しますか？",
+                "ru": "Создать указанные файлы и обновить правила игнорирования?",
+            }
             try:
-                answer = input("Create the planned files and update ignore rules? [yes/N] ")
+                answer = input(f"{confirm[language]} [yes/N] ")
             except EOFError:
                 answer = ""
             if answer.strip().casefold() not in {"yes", "y", "是", "はい", "да"}:
                 print("Cancelled. No files changed.")
                 return 0
-            if preview != initialize(target, date=args.date, dry_run=True, allow_nested=args.allow_nested):
+            if (root != target.resolve() or saved != saved_language(root)
+                    or preview != initialize(root, **options, dry_run=True)):
                 raise ValueError("The plan changed during preview. Inspect the target again.")
-        results = initialize(
-            target,
-            date=args.date,
-            force=args.force,
-            dry_run=args.dry_run,
-            allow_nested=args.allow_nested,
-        )
+        results = initialize(root, **options, force=args.force, dry_run=args.dry_run)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="backslashreplace")
     mode = "DRY RUN" if args.dry_run else "INITIALIZED"
     print(f"AI Project OS {mode}: {target.resolve()}")
     for action, relative in results:

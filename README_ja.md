@@ -8,7 +8,7 @@
 
 [導入ガイド](./docs/getting-started_ja.md) · [3 つの実例](./examples/README_ja.md) · [クライアントの設定](./docs/tools_ja.md) · [リリースノート](./CHANGELOG_ja.md) · [引き継ぎ仕様 v1](./docs/protocol_ja.md) · [実際のプロジェクトでの検証](./examples/history/README_ja.md)
 
-[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · [実際の作業結果を測定する](./docs/outcomes_ja.md) · [2 期間の結果を比較する](./docs/review_ja.md) · v3.0.1
+[長文の検索、ファイルの所属確認、既存ロックの移行](./docs/workspace_ja.md) · [実際の作業結果を測定する](./docs/outcomes_ja.md) · [2 期間の結果を比較する](./docs/review_ja.md) · v3.1.0
 
 ## オフラインで引き継ぎを試す
 
@@ -63,7 +63,7 @@ python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html
 
 このリポジトリと対象プロジェクトを AI に渡し、次の依頼文をコピーしてください。
 
-> このプロジェクトに AI Project OS を導入してください。まず読み取り専用で既存の指示と Git の管理範囲を確認し、変更予定を見せてください。元のルールを残し、許可された範囲で作業を進めてください。最後に診断と実際のタスク一件で結果を確認してください。結果に大きく影響する判断だけ私に確認してください。
+> このプロジェクトに AI Project OS を導入してください。まず既存のルールと Git の管理範囲を読み取り専用で調べてください。私もプロジェクトも記録言語を指定していない場合は、最初に「ログ、メモリ、引き継ぎにはどの言語を使いますか？ 中国語（既定）、英語、日本語、ロシア語から選べます」と聞き、回答を待ってから書き込んでください。変更予定を示し、元のルールを保ったまま、許可された範囲で作業してください。最後に診断と実際のタスク一件で結果を確認してください。
 
 手動で設定する場合はキットのルートで実行します。`../notes` は対象プロジェクトのルートに置き換えてください。最初の 2 コマンドは読み取り専用です。
 
@@ -78,6 +78,8 @@ python scripts/aios.py init --target ../notes --dry-run
 python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
+
+新規プロジェクトで `init --interactive` を実行すると、記録言語を選んでから変更予定を確認し、書き込みを承認できます。選択は `docs/ai/project.json` の `record_language` に保存され、次回からも使われます。スクリプトでは `--lang zh`、`--lang en`、`--lang ja`、`--lang ru` で指定できます。
 
 初回は `partial` と表示されることがあります。`docs/ai/project.json` のコマンド、作業ディレクトリ、受け入れ条件と、指示ファイルからの参照を確認します。プロジェクトの手順に従って確認済みの共有ファイルをコミットし、再診断してください。`ready` はローカルファイルと Git の検査に合格した状態です。クライアントでも新しいセッションを開始し、テストコマンドとその根拠を答えられるか確かめてください。
 

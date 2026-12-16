@@ -20,12 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import VERSION  # noqa: E402
+from _common import VERSION, saved_language  # noqa: E402
 from bridge import CODEX_BLOCK, has_managed_block  # noqa: E402
 from validate_project_os import validate  # noqa: E402
 
 BASE = "be6078b"
-PREVIOUS = ("0.2.0", "0.3.0", "1.0.0", "1.3.0", "1.4.0", "2.0.0", "2.3.0", "3.0.0")
+PREVIOUS = ("0.2.0", "0.3.0", "1.0.0", "1.3.0", "1.4.0", "2.0.0", "2.3.0", "3.0.0", "3.0.1")
 PROTOCOLS = ("AGENTS.md", ".agents/skills/project-memory/SKILL.md")
 HISTORY = ".agents/local/upgrades"
 
@@ -162,6 +162,8 @@ def plan(root: Path, from_version: str | None, native: bool = False,
     if native or any(NATIVE_PREFIX.encode() in data for data in files.values()):
         if from_version:
             raise ValueError("Native entries have no template baseline")
+        if not lang and not any(NATIVE_PREFIX.encode() in data for data in files.values()):
+            lang = saved_language(root)
         return native_plan(files, lang)
     changes = {}
     conflicts = []
@@ -363,7 +365,7 @@ def main() -> int:
     parser.add_argument("--from-version", choices=[BASE], help="Confirmed origin for customized protocol files")
     parser.add_argument("--native", action="store_true",
                         help="Append managed links to two unversioned, project-owned entries")
-    parser.add_argument("--lang", choices=NATIVE_NOTES, help="Language for new --native links (default: zh)")
+    parser.add_argument("--lang", choices=NATIVE_NOTES, help="Language for new --native links (default: project preference or zh)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")

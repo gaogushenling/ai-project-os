@@ -36,7 +36,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual([], list(self.root.iterdir()))
         entry = self.root / "AGENTS.md"
         entry.write_bytes(b"native rules\n")
-        text = self.target("init", "--interactive", stdin="yes\n")
+        text = self.target("init", "--interactive", stdin="zh\nyes\n")
         self.assertIn("AGENTS.md", text)
         self.assertIn("bridge", text)
         self.assertEqual(b"native rules\n", entry.read_bytes())

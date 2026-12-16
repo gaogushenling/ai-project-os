@@ -20,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash, plain_target, skill_selection  # noqa: E402
+from _common import (RECORD_LANGUAGES, REQUIRED_ROUTE_GATES, SECRET_PATTERNS, matches_tree_hash,  # noqa: E402
+                     plain_target, project_document, skill_selection)
 from install_project_integration import combined_skill_hash  # noqa: E402
 
 
@@ -126,8 +127,10 @@ def mcp_managed_block(text: str, integration_id: str) -> str | None:
 
 def load_json(path: Path, relative: str, findings: list[Finding]) -> object | None:
     try:
+        if relative == "docs/ai/project.json":
+            return project_document(path)
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         findings.append(Finding("ERROR", "json-invalid", str(error), relative))
         return None
 
@@ -256,6 +259,11 @@ def validate(target: Path) -> list[Finding]:
             findings.append(Finding("ERROR", "schema-version", "Expected schema_version 1", relative))
 
     project = parsed.get("docs/ai/project.json")
+    if isinstance(project, dict) and "record_language" in project:
+        lang = project["record_language"]
+        if not isinstance(lang, str) or lang not in RECORD_LANGUAGES:
+            findings.append(Finding("ERROR", "record-language-invalid", "Expected record_language to be zh, en, ja or ru",
+                                    "docs/ai/project.json"))
     if isinstance(project, dict) and contains_placeholder(project):
         findings.append(Finding("WARNING", "project-placeholder", "Project facts still contain TODO placeholders", "docs/ai/project.json"))
 

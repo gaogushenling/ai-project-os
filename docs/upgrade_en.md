@@ -32,7 +32,7 @@ python scripts/aios.py upgrade --target ../notes --native --apply
 
 The tool appends one `ai-project-os:native:v1` block to each file. They point to project memory and task routes respectively. Original bytes and existing Codex pointers remain intact. Maintain local rules and version references outside the blocks. The tool assigns no template version to your text.
 
-New blocks default to Chinese. For English, Japanese or Russian, add `--lang en`, `--lang ja` or `--lang ru` to both commands. Subsequent runs of plain `upgrade` recognize the pair and append nothing. Missing, duplicate, edited or mismatched blocks stop the operation, as does requesting a different language for existing blocks.
+New blocks use the project's record language, falling back to Chinese. For English, Japanese or Russian, add `--lang en`, `--lang ja` or `--lang ru` to both commands. Subsequent runs of plain `upgrade` recognize the pair and append nothing. Missing, duplicate, edited or mismatched blocks stop the operation, as does requesting a different language for existing blocks.
 
 For a multi-repository workspace, run once at the chosen collaboration root. Nested Git repositories on an entry or backup path block the operation. Use `--native` separately from `--from-version` and `--rollback`. The ordinary rollback commands below restore both originals.
 
@@ -40,8 +40,8 @@ For a multi-repository workspace, run once at the chosen collaboration root. Nes
 
 The tool identifies the version of each file separately. Use the preview above to check which files show `change` or `preserve`. Avoid editing markers to bypass the merge or using `init --force` to overwrite customized instructions.
 
-- A single `<!-- AI Project OS 2.0.0 -->`, `<!-- AI Project OS 2.3.0 -->`, `<!-- AI Project OS 3.0.0 -->`, `<!-- AI Project OS 0.2.0 -->`, `<!-- AI Project OS 0.3.0 -->`, `<!-- AI Project OS 1.0.0 -->`, `<!-- AI Project OS 1.3.0 -->` or `<!-- AI Project OS 1.4.0 -->` marker selects the corresponding bundled template for a three-way merge with the local file and the `3.0.1` template. The files can come from different versions. Omit `--from-version`.
-- A single `<!-- AI Project OS 3.0.1 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, incomplete, conflicting or unsupported markers in either file stop the entire upgrade.
+- A single `<!-- AI Project OS 2.0.0 -->`, `<!-- AI Project OS 2.3.0 -->`, `<!-- AI Project OS 3.0.0 -->`, `<!-- AI Project OS 3.0.1 -->`, `<!-- AI Project OS 0.2.0 -->`, `<!-- AI Project OS 0.3.0 -->`, `<!-- AI Project OS 1.0.0 -->`, `<!-- AI Project OS 1.3.0 -->` or `<!-- AI Project OS 1.4.0 -->` marker selects the corresponding bundled template for a three-way merge with the local file and the `3.1.0` template. The files can come from different versions. Omit `--from-version`.
+- A single `<!-- AI Project OS 3.1.0 -->` marker preserves the file and its local rules. A marker identifies the version without certifying the contents. Duplicate, incomplete, conflicting or unsupported markers in either file stop the entire upgrade.
 - If a project-owned `AGENTS.md` has no version marker and retains the exact pointer added by `bridge --tool codex`, the upgrade preserves the entire file and merges only the project memory skill. Review edited pointers manually.
 - Unmarked files from `be6078b` are still supported. The tool recognizes the full original template even with a local header or footer. For edits inside that template, check Git history first. Only after confirming that origin, add `--from-version be6078b` to both preview and apply commands. Compare other origins manually.
 

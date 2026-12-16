@@ -9,8 +9,10 @@ from pathlib import Path
 import sys
 
 if __package__:
+    from ._common import report_language
     from . import capture, observations, plan, preflight, relay, workspace
 else:
+    from _common import report_language
     import capture
     import observations
     import plan
@@ -246,7 +248,8 @@ def main(argv=None):
                 from .feedback_report import render
             else:
                 from feedback_report import render
-            content = render(report, args.lang or "zh")
+            root = None if args.demo else args.target or Path(".")
+            content = render(report, report_language(root, args.lang))
             with args.html.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(content)
     except (OSError, TypeError, KeyError, ValueError, RuntimeError):

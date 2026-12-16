@@ -10,12 +10,14 @@ from pathlib import Path
 import re
 
 if __package__:
-    from ._common import require_owned
+    from ._common import require_owned, saved_language
+    from .record_templates import log_text
     from .doctor import git
     from .find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
                                 portable_path, scan_log, validate_claim)
 else:
-    from _common import require_owned
+    from _common import require_owned, saved_language
+    from record_templates import log_text
     from doctor import git
     from find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
                                portable_path, scan_log, validate_claim)
@@ -66,11 +68,17 @@ def record_handoff(root: Path, task: str, summary: str, files: list[str], check:
     if len(line.encode("utf-8")) > MAX_RECORD:
         raise ValueError("Handoff exceeds the 8192-byte limit")
     number, newline, separator = 1, "\n", ""
-    if path.exists():
+    exists = path.exists()
+    if exists:
         _, number, newline, separator, fenced = scan_log(path)
         if fenced:
             raise ValueError("Close the Markdown fence in today's log before recording evidence")
-    with path.open("ab") as stream:
+    else:
+        language = saved_language(root)
+        if language:
+            separator = log_text(path.stem, language)
+            number += separator.count("\n")
+    with path.open("ab" if exists else "xb") as stream:
         stream.write((separator + line + newline).encode("utf-8"))
     return entry(root, path, number, task, body)
 

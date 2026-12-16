@@ -9,11 +9,12 @@ performs side effects on import.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import stat
 from pathlib import Path
 
-VERSION = "3.0.1"
+VERSION = "3.1.0"
 
 REQUIRED_ROUTE_GATES = {
     "develop": {
@@ -88,6 +89,53 @@ def require_owned(root: Path, path: Path) -> Path:
             continue
         raise ValueError(f"Cannot write into a nested repository: {relative}")
     return path
+
+
+RECORD_LANGUAGES = {"zh": "中文", "en": "English", "ja": "日本語", "ru": "Русский"}
+
+
+def project_document(path: Path) -> object:
+    """Read old UTF-8 BOMs without silently choosing between duplicate settings."""
+    if __package__:
+        from .context import unique_keys
+    else:
+        from context import unique_keys
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+
+
+def saved_language(root: Path) -> str | None:
+    """Return only a supported language code. Never infer one from free text or a log."""
+    root = root.resolve()
+    project = require_owned(root, root / "docs/ai/project.json")
+    if not project.exists():
+        return None
+    try:
+        data = project_document(project)
+    except (ValueError, RecursionError) as error:
+        raise ValueError("Cannot read the recording preference in docs/ai/project.json") from error
+    if not isinstance(data, dict):
+        raise ValueError("Expected an object in docs/ai/project.json")
+    if "record_language" in data:
+        lang = data["record_language"]
+        if not isinstance(lang, str) or lang not in RECORD_LANGUAGES:
+            raise ValueError("Expected record_language to be zh, en, ja or ru in docs/ai/project.json")
+        return lang
+    # Older workspaces sometimes carry an explicit locale, such as zh-CN.
+    info = data.get("project")
+    locale = info.get("language") if isinstance(info, dict) else None
+    if isinstance(locale, str) and re.fullmatch(r"(zh|en|ja|ru)(?:[-_][A-Za-z]{2,4})?", locale, re.I):
+        return locale[:2].lower()
+    return None
+
+
+def report_language(root: Path | None, override: str | None) -> str:
+    """Keep offline previews independent of the current directory and diagnostics usable on bad input."""
+    if override or root is None:
+        return override or "zh"
+    try:
+        return saved_language(root) or "zh"
+    except (OSError, ValueError, RuntimeError):
+        return "zh"
 
 
 def skill_selection(entry: dict) -> dict[str, str]:

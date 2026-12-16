@@ -8,7 +8,7 @@
 
 [接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
 
-[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v3.0.1
+[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v3.1.0
 
 ## 先试一次离线交接
 
@@ -63,7 +63,7 @@ python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html
 
 把本仓库和目标项目交给 AI，复制下面这段话。
 
-> 帮我接入 AI Project OS。先只读识别项目、现有指令和 Git 边界，给我看预演。保留已有规则，完成已授权的操作，最后用体检和一次真实任务证明接入效果。只在有实质性决策时问我。
+> 帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。
 
 也可以在工具包目录手动操作。把 `../notes` 换成目标项目根目录，前两条命令只读。
 
@@ -78,6 +78,8 @@ python scripts/aios.py init --target ../notes --dry-run
 python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
+
+首次运行 `init --interactive` 时，先选记录语言，再检查预演并确认写入。新项目把选择保存在 `docs/ai/project.json` 的 `record_language` 字段，后续会话直接沿用。脚本也可以用 `--lang zh`、`--lang en`、`--lang ja` 或 `--lang ru` 指定。
 
 首次看到 `partial` 很正常。请核实 `docs/ai/project.json` 中的命令、工作目录和验收标准，检查入口，按项目流程提交经审阅的协作文件，再跑一次体检。`ready` 表示本地文件与 Git 检查通过。还需在实际客户端新建会话，确认它能指出测试命令和依据。
 

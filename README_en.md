@@ -8,7 +8,7 @@
 
 [Getting started](./docs/getting-started_en.md) · [Three examples](./examples/README_en.md) · [Client setup](./docs/tools_en.md) · [Release notes](./CHANGELOG_en.md) · [Protocol v1](./docs/protocol_en.md) · [Public project case study](./examples/history/README_en.md)
 
-[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v3.0.1
+[Locate a passage, check file ownership and migrate existing locks](./docs/workspace_en.md) · [Measure real task outcomes](./docs/outcomes_en.md) · [Review two periods of evidence](./docs/review_en.md) · v3.1.0
 
 ## Try a handoff offline
 
@@ -63,7 +63,7 @@ python scripts/aios.py insights --demo --days 2 --minimum 1 --html outcomes.html
 
 Give your coding agent this repository and the target project, then paste this request.
 
-> Set up AI Project OS here. Inspect the project, existing instructions and Git boundaries read-only. Show the preview, preserve local rules and carry out authorized changes. Run Doctor and check one real task. Ask only about decisions that materially affect the result.
+> Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.
 
 For manual setup, run the next two read-only commands from the kit checkout. Replace `../notes` with your project root.
 
@@ -78,6 +78,8 @@ After reviewing the scope, create the layer and check what is left to do.
 python scripts/aios.py init --target ../notes --interactive
 python scripts/aios.py doctor --target ../notes
 ```
+
+On a new project, `init --interactive` asks for the record language before showing the preview and requesting confirmation. It saves the choice as `record_language` in `docs/ai/project.json` for future sessions. Scripts can specify `--lang zh`, `--lang en`, `--lang ja` or `--lang ru`.
 
 Expect `partial` on first setup. Verify commands, working directories and acceptance criteria in `docs/ai/project.json`, review the entry point and commit the approved layer files under the project's own workflow. Run Doctor again. A `ready` result covers local files and Git. Start a new client session and ask it to identify the test command and its source.
 

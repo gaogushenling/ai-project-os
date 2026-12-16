@@ -10,6 +10,10 @@ These instructions apply when an AI receives this repository to explain, recomme
 
 ## Adoption workflow
 
+At the start of setup, check the user’s request, explicit project rules and the top-level `docs/ai/project.json` field `record_language`. If no record language is specified, ask once in the user’s language and wait for the answer before writing anything. Offer Chinese (`zh`, default), English (`en`), Japanese (`ja`) and Russian (`ru`). Use the selected `--lang` for both preview and initialization of a new project, including when running without a terminal.
+
+Use the chosen language for new logs, memory, decisions and handoffs. Keep protocol fields, commands, quoted user text and historical records intact. In an existing project, add or change only `record_language` when the user requests a language setting. Never reinitialize to change it.
+
 1. First inspect the target read-only: existing Git roots, submodules, ignored nested repositories, project instructions, `docs/ai/` in the target, ancestors and relevant children, working-tree state, and relevant commands.
    Run `python scripts/aios.py detect --target <project-root>` from the kit for candidate evidence. Verify the actual commands, product boundaries and native rules separately.
 2. Distinguish the product/workspace boundary from code repository boundaries. For repositories belonging to one product under a common parent, prefer one collaboration layer versioned in that parent's own Git repository. Reuse an existing parent repository; if none exists, include establishing it in the adoption plan. Do not select a broad folder containing unrelated products.

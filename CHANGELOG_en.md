@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.1.0
+
+Choose the language of project records once at setup. New logs, memory and handoffs follow that choice. Chinese is the default. Existing settings and records are preserved. [English](./docs/getting-started_en.md)
+
 ## 3.0.1
 
 See each run separately from reusable evidence. Feedback probes only the repositories on the ownership paths of handoff inputs. Full workspace checks remain available. [Verification report](./docs/feedback_en.md)

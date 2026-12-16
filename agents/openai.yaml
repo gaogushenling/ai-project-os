@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Project OS"
   short_description: "Lightweight project memory and task routing."
-  default_prompt: "Use $ai-project-os to start from the user-visible outcome and the smallest complete scope, load the necessary context through project routes, and complete the matching acceptance checks before delivery."
+  default_prompt: "Use $ai-project-os to load relevant facts and verify the requested outcome. At setup, if neither the user nor the project has specified a record language, ask once and wait for the answer before writing files."

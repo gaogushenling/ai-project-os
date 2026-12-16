@@ -11,8 +11,10 @@ from pathlib import Path
 import re
 
 if __package__:
+    from ._common import report_language
     from . import metrics, observations
 else:
+    from _common import report_language
     import metrics
     import observations
 
@@ -153,7 +155,7 @@ def main() -> int:
     parser.add_argument("--review-ids", action="store_true",
                         help="Include local event IDs, evidence hashes and recurring error keys in JSON only")
     parser.add_argument("--html", type=Path, help="Write a new offline HTML report, never overwrite")
-    parser.add_argument("--lang", choices=("zh", "en", "ja", "ru"), default="zh")
+    parser.add_argument("--lang", choices=("zh", "en", "ja", "ru"))
     args = parser.parse_args()
     bounds = {name: getattr(args, name) for name in POLICY if getattr(args, name) is not None}
     try:
@@ -169,7 +171,8 @@ def main() -> int:
         else:
             from outcome_report import render
         try:
-            content = render(report, args.lang)
+            root = None if args.stdin or args.demo else args.target
+            content = render(report, report_language(root, args.lang))
             with args.html.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(content)
         except (OSError, ValueError):

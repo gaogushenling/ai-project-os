@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import report_language  # noqa: E402
 from validate_project_os import REQUIRED_FILES, validate  # noqa: E402
 
 
@@ -100,7 +101,7 @@ def main() -> int:
     parser.add_argument("--task", help="Check the latest handoff for this exact task ID")
     parser.add_argument("--budget", type=int, help="Estimated context tokens per reading batch")
     parser.add_argument("--html", type=Path, help="Create a new standalone local .html report")
-    parser.add_argument("--lang", choices=("zh", "en", "ja", "ru"), default="zh", help="HTML language")
+    parser.add_argument("--lang", choices=("zh", "en", "ja", "ru"), help="HTML language (default: project preference or zh)")
     args = parser.parse_args()
     if args.budget is not None and args.budget < 1:
         parser.error("--budget must be positive")
@@ -126,7 +127,7 @@ def main() -> int:
             if args.html.suffix.lower() != ".html":
                 parser.error("Choose a new .html file")
             try:
-                html = render(report, args.lang)
+                html = render(report, report_language(root, args.lang))
                 with args.html.open("x", encoding="utf-8", newline="\n") as stream:
                     stream.write(html)
             except OSError:

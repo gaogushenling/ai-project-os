@@ -22,20 +22,28 @@ The initializer only prepares files. It does not run `git init`, reorganize repo
 
 This is the recommended path. Share this repository together with the project you want to adopt, then say:
 
-> Help me adopt AI Project OS in this project. Inspect it read-only first, recommend the right scope, show the dry-run result, and ask me only about decisions that materially change the result.
+> Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.
 
 The AI should:
 
 1. Read this guide and the repository-level `AGENTS.md`.
-2. Inspect the target without changing it.
+2. Inspect existing rules and `record_language` in `docs/ai/project.json` without making changes. If neither the user nor the project specifies a record language, ask once and wait for the answer before writing.
 3. Identify existing Git roots, tracked or ignored nested repositories, project instructions, `docs/ai/` in ancestors and relevant children, submodules, working-tree changes, and the actual product boundary.
 4. Reuse a covering layer or recommend one initialization root for the product, and explain where shared and repository-specific facts should live. Do not initialize each child simply because it has its own Git root.
 5. Explain the generated files, current limitations, and rollback path, along with the owning Git repository and tracking scope. Reuse the root's existing Git repository; if absent, include its creation explicitly in the adoption plan.
-6. Run a dry-run.
-7. Ask the user only when the target, authority boundary, overwrite behavior, or Git organization requires a real choice. A user's explicit request for a parent Git repository authorizes that part of the confirmed plan; do not ask for the same authorization again.
+6. For a new project, pass the selected language with `--lang` in both the dry run and initialization.
+7. Once the record language is clear, ask about material choices involving the target, authority boundary, overwrites or Git organization. An explicit request for a parent Git repository already covers that step within the agreed scope.
 8. Establish the authorized owning Git repository if needed, initialize after the scope is clear, validate the files and tracking boundary, and explain daily use. Report any pending commit separately; creating files or running `git init` alone does not produce a recorded version.
 
 The AI may decide safe and reversible details from inspected evidence. It must not silently restructure Git repositories, overwrite existing instructions, write machine-specific paths into committed files, or enable optional capabilities.
+
+## Choose the record language once
+
+When you first run `init` for a new project in a terminal, choose Chinese (`zh`, default), English (`en`), Japanese (`ja`) or Russian (`ru`). With `--interactive`, you choose a language, review the preview and enter `yes` to write files. `--dry-run` skips questions and writes nothing. In scripts, pass a language such as `--lang en`. A new non-interactive setup defaults to Chinese when no language is specified.
+
+The choice is saved in the top-level `record_language` field of `docs/ai/project.json`. Future sessions use it for logs, project memory, decisions and handoffs. Protocol fields, commands and original user text stay intact. To set or switch languages in an existing project at the user’s request, add or edit only that field, for example `"record_language": "en"`. Keep historical records intact. Even `init --force` preserves an existing `project.json`.
+
+Offline reports from `doctor`, `feedback` and `insights` follow the project's record language. Pass `--lang` to a report command to change only that output.
 
 ## Manual setup
 
@@ -293,6 +301,7 @@ Check the project capability manifest, local command availability, and required 
 ## Adoption checklist
 
 - The initialization root and fact owner are explicit.
+- A fresh session uses the selected language for records without asking again.
 - The collaboration root owns a Git repository; intended shared records have recorded versions, or the pending first commit is clearly reported.
 - The parent tracking scope is verified. In the default independent-child layout, child directories are ignored and its index contains neither child code nor `160000` gitlinks.
 - Existing instructions were preserved or intentionally reconciled.

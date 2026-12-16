@@ -240,6 +240,10 @@ class UpgradeTests(unittest.TestCase):
                 "96f1ec8828774ced4b2b507d0bb5c2d6f407d8ebf1816c1c7db168ffb4481a8c",
                 "033d2780a9416d6ddaaf3dd87656d8319ba70dd85b2369eb71a8b3df1143fc56",
             ),
+            "3.0.1": (  # a4a9c97
+                "461b9a85f8f45374181df511ebfe4cf0fde7d5440280f613d370e37c40a45818",
+                "028dec98f0415e7d9d0b28f04bfe3a90f1e2a371652ddc3a831d7857cc522b3d",
+            ),
         }
         self.assertEqual({upgrade.BASE, *upgrade.PREVIOUS}, set(digests))
         for version, pair in digests.items():
@@ -398,6 +402,19 @@ class UpgradeTests(unittest.TestCase):
                 other = "zh" if lang != "zh" else "en"
                 with self.assertRaisesRegex(ValueError, "mismatched"):
                     upgrade.plan(self.root, None, native=True, lang=other)
+
+    def test_new_native_links_use_saved_language_only_when_creating_blocks(self):
+        self.native_pair()
+        project = self.root / "docs/ai/project.json"
+        facts = json.loads(project.read_bytes())
+        facts["record_language"] = "ru"
+        project.write_text(json.dumps(facts), encoding="utf-8")
+        self.cli("--native", "--apply")
+        for name, note in zip((ENTRY, MEMORY), upgrade.NATIVE_NOTES["ru"], strict=True):
+            self.assertIn(note.encode(), (self.root / name).read_bytes())
+        facts["record_language"] = "ja"
+        project.write_text(json.dumps(facts), encoding="utf-8")
+        self.assertEqual({}, upgrade.plan(self.root, None, native=True))
 
     def test_native_explicit_language_and_missing_content(self):
         before = self.native_pair()
