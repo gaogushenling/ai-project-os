@@ -2,19 +2,25 @@
 
 **中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-AI Project OS 让 Codex、Claude Code 和 Cursor 共用一份项目规则和工作记录。你可以用它提供的模板和命令行工具，把这些资料和代码一起放在 Git 仓库里。
+AI Project OS 让 Codex、Claude Code 和 Cursor 共用 Git 仓库里的规则和工作记录。
 
-几条固定的约定，写进 `AGENTS.md` 就够了。麻烦的是有些事只在聊天里说过。上次排查到哪儿、哪些办法试过没用，隔几天就得回去翻。
+| 使用场景 | 功能 | 能帮你做什么 |
+| --- | --- | --- |
+| 新开对话 | 任务交接 | 按编号找回进度和待办 |
+| 更换助手 | 共享规则 | 沿用项目约定，不用重新交代 |
+| 重复报错 | 纠错记录 | 查上次的出错原因和修复方法 |
+| 多个仓库 | 项目配置 | 查每个仓库的测试目录和命令 |
+| 准备提交 | 文件比对 | 检查测试时记录的文件有没有变 |
 
-收工前，可以让 AI 把进展记到仓库里，你看过再提交。下次就算换了编程助手，也能按任务编号接着做。
+已有的 `AGENTS.md` 可以保留。收工前让 AI 记下进度，你看过再提交。
 
-## 在自己的项目里试试
+## 快速开始
 
-在项目里打开能访问 GitHub 的编程助手，把这段话发给它。
+用能访问 GitHub 的编程助手打开项目，发给它这段话。
 
-> 请先读 https://github.com/gaogushenling/ai-project-os 的接入说明。用在我的项目里，哪些文档可以沿用，哪些文件需要新增或修改？先别改文件。
+> 请读 https://github.com/gaogushenling/ai-project-os 的接入说明，看看我的项目哪些文件可以沿用，哪些要新增或修改。只列清单，先别改文件。
 
-决定使用后，按[入门指南](./docs/getting-started.md)选好记录语言，核对项目命令，再[配置你常用的编程助手](./docs/tools.md)。之后直接描述任务就行。
+[接入项目](./docs/getting-started.md) · [配置编程助手](./docs/tools.md)
 
 <details>
 <summary>在临时仓库里跑示例</summary>
@@ -64,13 +70,13 @@ python scripts/aios.py doctor --target ../notes
 
 ## 日常使用
 
-原来的 `AGENTS.md` 可以保留。接入后，AI 会按任务去 `docs/ai/` 查相关资料。下面是仓库里的几份模板。
+| 要查什么 | `docs/ai/` 下的文件 |
+| --- | --- |
+| 仓库分工、常用命令 | [project.json](./assets/project-os/docs/ai/project.json) |
+| 出错原因、修复方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| 任务进度、测试结果 | [logs/](./assets/project-os/docs/ai/logs/) |
 
-- [项目说明](./assets/project-os/docs/ai/project.json)里写清各个仓库负责什么，在哪个目录跑测试。
-- [纠错记录](./assets/project-os/docs/ai/memory.json)里写清哪里出了错、怎么修好的。下次碰到类似问题，AI 可以先查这里。
-- [工作日志](./assets/project-os/docs/ai/logs/)里能按任务编号查进度。工具还可以核对上次测试时列出的文件，告诉你哪些后来又改过。
-
-如果前端和后端各有一个 Git 仓库，可以把共同的规则放在[上级工作区](./docs/workspace.md)，各自照常提交代码。只打开子仓时，[有些工具看不到上级规则](./examples/cases/README.md)。
+多仓项目从[上级工作区](./docs/workspace.md)打开。只打开子仓时，[有些助手读不到上级规则](./examples/cases/README.md)。
 
 <details>
 <summary>给下一次对话留一条记录</summary>

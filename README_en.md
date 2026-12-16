@@ -2,19 +2,25 @@
 
 [中文](./README.md) | **English** | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-AI Project OS gives Codex, Claude Code and Cursor a shared set of project instructions and work notes. It comes with templates and a CLI. The files live alongside your code in Git.
+AI Project OS lets Codex, Claude Code and Cursor share project rules and notes through Git.
 
-For a few rules, a short `AGENTS.md` will do. Old chats are harder to search. Why did you keep that bit of code? Which fixes have you tried?
+| When | Feature | What you can do |
+| --- | --- | --- |
+| New chat | Handoff | Find progress and next steps by task ID |
+| New tool | Shared rules | Reuse project rules |
+| Same error | Fix history | Look up the cause and the fix |
+| Many repos | Settings | See where and how to run tests |
+| Before a commit | File check | See which files on the test list changed |
 
-Ask your assistant to save a note before you stop. Review it before committing. Next time, pick up the task by ID, even in a different tool.
+Keep your `AGENTS.md`. Have AI record progress. Review it before committing.
 
-## Try it in your project
+## Quick start
 
-Open your project in a coding assistant that can reach GitHub.
+Open your project in an assistant with GitHub access.
 
-> Read the setup guide at https://github.com/gaogushenling/ai-project-os and look through my project. Which docs can we reuse? Which files would we add or edit? Show me the plan without changing any files.
+> Use https://github.com/gaogushenling/ai-project-os to list files to keep, add or edit in my project. Make no changes.
 
-To go ahead, [choose a language for notes and check the project commands](./docs/getting-started_en.md). Once you [connect your assistant](./docs/tools_en.md), just state the task normally.
+[Set up a project](./docs/getting-started_en.md) · [Connect your assistant](./docs/tools_en.md)
 
 <details>
 <summary>Try it in a temporary repository</summary>
@@ -64,13 +70,13 @@ If you see `partial`, verify the commands, working directories and entry points.
 
 ## Day-to-day use
 
-Keep your existing `AGENTS.md`. Once configured, the assistant looks up the files it needs for a task in `docs/ai/`. Here are the templates.
+| What you need | Where to look in `docs/ai/` |
+| --- | --- |
+| Repositories and commands | [project.json](./assets/project-os/docs/ai/project.json) |
+| Past errors and fixes | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| Task progress and test results | [logs/](./assets/project-os/docs/ai/logs/) |
 
-- [Project settings](./assets/project-os/docs/ai/project.json) tell your assistant which repository owns what and where to run tests.
-- [Corrections](./assets/project-os/docs/ai/memory.json) explain what went wrong and how you verified the fix.
-- [Work logs](./assets/project-os/docs/ai/logs/) track each task. When you come back, the tool can check which files listed in the last test record have changed.
-
-If your frontend and backend live in separate Git repositories, put shared instructions in the [parent workspace](./docs/workspace_en.md). Each repository keeps its own history. When you open a child repository on its own, [some clients miss the parent instructions](./examples/cases/README_en.md).
+For multiple repositories, open the [parent workspace](./docs/workspace_en.md). If you open a child repository alone, [some assistants miss the parent rules](./examples/cases/README_en.md).
 
 <details>
 <summary>Leave a note for the next session</summary>
