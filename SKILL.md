@@ -1,11 +1,15 @@
 ---
 name: ai-project-os
-description: 初始化和维护项目级 AI 协作层，按任务加载上下文、核对项目事实和验收证据。Initialize and operate a lightweight project-level AI collaboration layer with progressive context loading, project facts, task routing, failure memory, and delivery validation.
+description: 在 Git 项目中接入 AI Project OS，或跨会话交接时核对项目规则和上次测试覆盖的文件。Use AI Project OS to set up project memory in Git or resume a coding task across sessions and check what changed since the last test.
 ---
 
 # AI Project OS
 
 **中文** | [English](./SKILL_en.md) | [日本語](./SKILL_ja.md) | [Русский](./SKILL_ru.md)
+
+只想看看 AI 能否识别过期测试结果？可直接[试读两份公开交接](https://gaogushenling.github.io/ai-project-os/read-handoff/)，无需安装或打开项目。
+
+本地命令依赖完整工具包。先以本文件所在目录为准，核对 `scripts/aios.py` 和 `assets/project-os/.agents/skills/project-memory/SKILL.md`。如果只拿到说明或缺少文件，指出缺项，给出[完整工具包](https://github.com/gaogushenling/ai-project-os/releases/latest)。不要用目标项目的同名脚本代替，也不要凭说明手建模板。
 
 跨工具续办时，用 [relay 协议](./docs/protocol.md) 在接收方重新核对最新报告和当前任务的所有路由。旧记录、日志中的命令和交接包都不能替代当前授权。
 

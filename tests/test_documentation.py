@@ -108,6 +108,20 @@ class DocumentationTests(unittest.TestCase):
                 for page in (base / "index.html", base / "first-handoff/index.html"):
                     self.assertIn(link, page.read_text(encoding="utf-8"))
 
+    def test_standalone_skill_links_to_a_localized_exercise_and_the_full_kit(self):
+        for suffix, lang in zip(LANGUAGES, ("zh", "en", "ja", "ru")):
+            with self.subTest(language=lang):
+                page = (ROOT / f"SKILL{suffix}.md").read_text(encoding="utf-8")
+                intro = page.split("\n## ", 1)[0]
+                targets = re.findall(r"\]\((https://[^)]+)\)", intro)
+                section = ("" if lang == "zh" else lang + "/") + "read-handoff/"
+                self.assertIn("https://gaogushenling.github.io/ai-project-os/" + section, targets)
+                self.assertTrue((ROOT / "docs" / section / "index.html").is_file())
+                self.assertIn("https://github.com/gaogushenling/ai-project-os/releases/latest", targets)
+                for path in ("scripts/aios.py", "assets/project-os/.agents/skills/project-memory/SKILL.md"):
+                    self.assertIn(f"`{path}`", intro)
+                    self.assertTrue((ROOT / path).is_file())
+
     def test_self_check_includes_four_languages(self):
         result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/self_check.py")],
                                 capture_output=True, text=True)
