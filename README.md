@@ -8,7 +8,7 @@
 
 [接入指南](./docs/getting-started.md) · [三个示例](./examples/README.md) · [多工具适配](./docs/tools.md) · [更新说明](./CHANGELOG.md) · [跨工具协议 v1](./docs/protocol.md) · [真实项目案例](./examples/history/README.md)
 
-[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v2.0.0
+[按需定位长文档、核对文件归属、迁移旧锁](./docs/workspace.md) · [用真实任务衡量效果](./docs/outcomes.md) · [用两期证据复盘](./docs/review.md) · v2.3.0
 
 ## 先试一次离线交接
 
@@ -44,6 +44,8 @@ python scripts/aios.py benchmark --html cart.html
 </details>
 
 在临时项目中生成一份可直接解析的交接包，运行 `python scripts/aios.py demo --packet`。接手时用 `relay` 同时查看上次检查、决策依据、失败尝试、下一步和当前项目的检查要求。
+
+[在检查前识别风险，保留首次结果](./docs/checks.md) · 先用演示查看哪些条件会让检查停下，再给你已批准的测试留下可复核的记录。
 
 ## 用两期证据复盘
 

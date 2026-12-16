@@ -31,6 +31,20 @@ class FirstAttemptTests(unittest.TestCase):
             self.assertNotIn(value, process.stdout + process.stderr)
         return process
 
+    def test_coverage_is_not_pass_rate_and_does_not_hide_unassigned_rows(self):
+        payload = [check(result="failed"), check("private-old", at=None, repo=None),
+                   check("private-old", attempt=None), check(task=None)]
+        result = self.invoke(json.dumps(payload).encode(), "--coverage")
+        report = json.loads(result.stdout)
+        self.assertNotIn("observations", report)
+        coverage = report["coverage"]
+        self.assertEqual(0.5, coverage["rate"])
+        self.assertEqual(1, coverage["unassigned_rows"])
+        self.assertEqual({"task": 1, "at": 1, "repo": 1, "attempt": 1, "evidence": 0, "result": 0},
+                         coverage["missing_by_field"])
+        self.assertIsNone(first_attempts.convert([])["coverage"]["rate"])
+        self.invoke(b"[]", "--coverage", "--jsonl", code=2)
+
     def test_later_restarts_do_not_change_the_original_verdict_or_fingerprint(self):
         first = check(result="failed")
         data = [check(at="2026-02-01T18:00:00Z", evidence="e" * 64),

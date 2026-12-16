@@ -2,6 +2,10 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 2.3.0
+
+2.1 checks preconditions. 2.2 records command outcomes and missing acceptance fields. 2.3 distinguishes retries, recurrence and sustained recovery. [Check conditions and preserve first attempts](./docs/checks_en.md)
+
 ## 2.0.0
 
 - Aggregate first verdicts across repositories, verify handoff decisions and compare adjacent periods. Handles restarted counters, duplicate aliases and UTC boundaries. [Review two periods of evidence](./docs/review_en.md)

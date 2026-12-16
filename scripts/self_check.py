@@ -17,7 +17,7 @@ SCRIPTS = ROOT / "scripts"
 DOCUMENTS = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -67,6 +67,7 @@ def main() -> int:
     parser.add_argument("--demo", action="store_true", help="Also run all three offline Git examples")
     args = parser.parse_args()
     documents = check_documentation()
+    run(str(SCRIPTS / "aios.py"), "preflight", "--demo")
     run(str(SCRIPTS / "aios.py"), "relay", "--schema")
     run(str(SCRIPTS / "aios.py"), "metrics", "--demo")
     run(str(SCRIPTS / "aios.py"), "insights", "--demo", "--days", "2", "--minimum", "1")

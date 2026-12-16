@@ -88,8 +88,11 @@ def convert(rows: list[dict], kind: str = "observed") -> dict:
         "missing_fields_tasks": 0, "conflicting_time_tasks": 0, "missing_first_tasks": 0,
     }
     groups = defaultdict(list)
+    missing = {field: 0 for field in sorted(FIELDS)}
     for raw in rows:
         row = normalize(raw)
+        for field in FIELDS - row.keys():
+            missing[field] += 1
         if "task" in row:
             row["task"] = observations.task_key(row["task"])
             groups[row["task"]].append(row)
@@ -136,12 +139,19 @@ def convert(rows: list[dict], kind: str = "observed") -> dict:
         accepted.append(observation(task, kind, selected))
     accepted.sort(key=lambda row: (row["date"], row["task"]))
     counts["included_tasks"] = len(accepted)
-    return {"counts": counts, "observations": observations.validate_rows(accepted)}
+    # This is coverage among identifiable tasks, not an acceptance rate. A row
+    # may be missing several fields. Preserve unassigned rows as a separate gap.
+    coverage = {"numerator": len(accepted), "denominator": len(groups),
+                "rate": round(len(accepted) / len(groups), 6) if groups else None,
+                "missing_by_field": missing, "unassigned_rows": counts["unassigned_rows"]}
+    return {"counts": counts, "coverage": coverage, "observations": observations.validate_rows(accepted)}
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--jsonl", action="store_true", help="Emit observations for metrics --stdin")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--coverage", action="store_true", help="Print only coverage and exclusion counts")
+    output.add_argument("--jsonl", action="store_true", help="Emit observations for metrics --stdin")
     parser.add_argument("--kind", choices=KINDS, default="observed")
     args = parser.parse_args(argv)
     try:
@@ -152,7 +162,9 @@ def main(argv=None) -> int:
         report = convert(rows, args.kind)
     except (ValueError, RecursionError, TypeError, OSError):
         parser.error("Check UTF-8 JSON array, fields, identifiers, timestamps with offsets, attempts and hashes")
-    if args.jsonl:
+    if args.coverage:
+        print(json.dumps({key: report[key] for key in ("coverage", "counts")}, indent=2))
+    elif args.jsonl:
         payload = b"".join(json.dumps(item, separators=(",", ":")).encode("ascii") + b"\n"
                            for item in report["observations"])
         if len(payload) > observations.MAX_BYTES:

@@ -1,0 +1,38 @@
+{
+  "as_of": "2026-02-07",
+  "repo": "store",
+  "platform": "linux",
+  "action": "test",
+  "facts": {
+    "timeout_seconds": 45,
+    "isolated": true,
+    "suite": "checkout"
+  },
+  "rules": [
+    {
+      "id": "checkout-time",
+      "repo": "store",
+      "platform": "linux",
+      "action": "test",
+      "require": {"timeout_seconds": 120, "suite": "checkout"},
+      "advice": "Allow at least 120 seconds for checkout tests and check the final exit code.",
+      "history": [
+        {"date": "2026-01-19", "run": "build-17", "result": "failed", "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        {"date": "2026-01-19", "run": "build-17", "result": "failed", "evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        {"date": "2026-01-20", "run": "build-18", "result": "passed", "evidence": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
+        {"date": "2026-02-04", "run": "build-34", "result": "failed", "evidence": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+      ]
+    },
+    {
+      "id": "test-isolation",
+      "repo": "store",
+      "platform": "*",
+      "action": "test",
+      "require": {"isolated": true},
+      "advice": "Use a disposable test workspace.",
+      "history": [
+        {"date": "2026-02-05", "run": "build-35", "result": "passed", "evidence": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}
+      ]
+    }
+  ]
+}
