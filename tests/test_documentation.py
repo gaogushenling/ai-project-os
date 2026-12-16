@@ -46,7 +46,8 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn(f"](./CONTRIBUTING{suffix}.md)", home)
                 self.assertIn(f"](./CHANGELOG{suffix}.md)", home)
                 self.assertIn("DEMO-7", home)
-        self.assertIn("先试一次离线交接", (ROOT / "README.md").read_text(encoding="utf-8"))
+                self.assertIn("git clone https://github.com/gaogushenling/ai-project-os.git", home)
+                self.assertIn("cd ai-project-os\npython scripts/aios.py demo\n", home)
 
     def test_translations_retain_executable_examples(self):
         def commands(path):

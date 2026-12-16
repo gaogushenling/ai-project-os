@@ -2,63 +2,43 @@
 
 [中文](./README.md) | [English](./README_en.md) | **日本語** | [Русский](./README_ru.md)
 
-**前のセッションではテストに合格。その後、コードを変更してまだコミットしていません。次のセッションで、再テストが必要だと気づけますか？**
+AI Project OS を使うと、Codex、Claude Code、Cursor でプロジェクトのルールと作業記録を共有できます。ファイルのひな形とコマンドラインツールを使って、コードと一緒に Git で管理します。
 
-AI Project OS は、プロジェクトのルール、検証コマンド、タスクの引き継ぎ記録を Git リポジトリに残します。担当者が交代しても、Codex から Claude Code や Cursor に切り替えても、前回の検証後にどのファイルが変わったかを確認できます。
+決まりごとが少しあるだけなら、`AGENTS.md` で十分です。開発が長引くと、古い処理をあえて残した理由や、前の調査でどこまで試したかを、過去のチャットから探すのに時間がかかります。
 
-[6 つの変更を試す](https://gaogushenling.github.io/ai-project-os/ja/) · [AI に引き継ぎを読んでもらう](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/) · [子リポジトリから Codex と Copilot に何が見えるか](./examples/cases/README_ja.md)
+作業を終える前に AI に進捗を記録してもらい、内容を確認してからコミットします。次回は別のツールでも、タスク番号を伝えて作業を再開できます。
 
-## オフラインで引き継ぎを試す
+## 自分のプロジェクトで試す
 
-6 ドルの商品を 3 個買うと合計は 18 ドルです。テストに合格した後、掛け算を足し算に変えてみます。コミットは同じなのに、カートの合計は 9 ドルになりました。
+GitHub にアクセスできるコーディング支援ツールでプロジェクトを開き、次のように依頼します。
+
+> https://github.com/gaogushenling/ai-project-os の導入ガイドを読んで、このプロジェクトを調べてください。今ある資料で使えるものと、追加や変更が必要なファイルを教えてください。ファイルはまだ変更しないでください。
+
+導入する場合は[記録の言語を選び、コマンドを確認します](./docs/getting-started_ja.md)。[ツールごとの設定](./docs/tools_ja.md)が済んだら、あとは普段どおりに作業を依頼できます。
+
+<details>
+<summary>一時リポジトリで試す</summary>
+
+Git と Python 3.11 以上が必要です。ダウンロード後はオフラインで動きます。モデルや API キーは不要です。
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py benchmark
+python scripts/aios.py demo
 ```
 
-Git と Python 3.11 以上が必要です。一時リポジトリでオフライン実行でき、モデルもキーも不要です。
+[ai-project-os-3.4.0.zip をダウンロード][kit-zip]しても構いません。展開して `scripts/aios.py` のあるディレクトリに移動し、上の最後の 1 行を実行します。
 
-[ai-project-os-3.4.0.zip][kit-zip] を展開し、展開先のフォルダーで `python scripts/aios.py benchmark` を実行します。
+[3 つのサンプルプロジェクト](./examples/README_ja.md)に作業記録を残し、別のプロセスで `DEMO-7` を取り出します。どの例でも `partial` から `ready` に変わります。[問題を報告する](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md)
 
-| 変更内容 | 再テスト結果 | 記録したファイルの照合 |
-| --- | --- | --- |
-| 説明文だけを編集 | 成功 | 変更なし |
-| 計算式を変更し、未コミットのままにする | 失敗 | `cart.py` に変更あり。再テストが必要 |
-| 計算式を元に戻し、期待値だけを 19 に変更 | 失敗 | `test_cart.py` に変更あり。再テストが必要 |
+`python scripts/aios.py benchmark` で一時リポジトリの買い物かごのテストを再実行できます。テスト後にファイルを変更した例は[オンラインデモ](https://gaogushenling.github.io/ai-project-os/ja/)と[レポートの見本](./examples/reports/cart-ja.png)で確認できます。保存するには、未使用のファイル名で `python scripts/aios.py benchmark --html cart.html --lang ja` を実行します。
 
-**6 通りの状態で、前回の合格記録をそのまま使うと誤判定は 3 件、ファイルを照合すると 0 件でした。** この例では毎回テストを実行しています。実際の引き継ぎで照合するのは登録したファイルだけです。依存関係や実行環境の変化は別途確認してください。
-
-`python scripts/aios.py demo` で、[3 つの導入例](./examples/README_ja.md) が `partial` から `ready` に変わり、別のプロセスが `DEMO-7` を取得することを確認できます。 [動かなかった場合の報告](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md)
-
-[不具合発生時のレポート](./examples/reports/cart-ja.png) · [このリポジトリの 4 つのコミットで過剰な再確認を再現](./examples/history/README_ja.md)
-
-[![カートの不具合とファイル照合を 25 秒で再現](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/ja/#home)
-
-<details>
-<summary>初期化せずに自分のファイルで試す</summary>
-
-キットのルートで実行し、Enter を押すと unchanged と表示されます。自分のファイルで試すには、. をプロジェクトのルートに、README.md を相対パスに置き換えます。編集を保存してから Enter を押すと changed_files で差分を確認できます。
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
-```
-
-指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。 [セッションをまたいでファイルを比較する](./docs/getting-started_ja.md#snapshot)
+履歴をすべて取得したクローンでは、`python scripts/aios.py case-study` で[このリポジトリのコミット](./examples/history/README_ja.md)を使った比較もできます。
 
 </details>
 
-## 自分のプロジェクトに導入する
-
-**既存の AGENTS.md はそのまま使えます。** ルールに加えて、個々のタスクで実際に何を検証したかを記録します。AI からこのツールと対象プロジェクトの両方を参照できる状態にして、次の文章を渡してください。
-
-> このプロジェクトに AI Project OS を導入してください。まず既存のルールと Git の管理範囲を読み取り専用で調べてください。私もプロジェクトも記録言語を指定していない場合は、最初に「ログ、メモリ、引き継ぎにはどの言語を使いますか？ 中国語（既定）、英語、日本語、ロシア語から選べます」と聞き、回答を待ってから書き込んでください。変更予定を示し、元のルールを保ったまま、許可された範囲で作業してください。最後に診断と実際のタスク一件で結果を確認してください。
-
-[導入ガイド](./docs/getting-started_ja.md) · [スキルを導入済みの方へ](./docs/getting-started_ja.md#project-skill) · [複数のクライアントで記録を共有する](./docs/tools_ja.md)
-
 <details>
-<summary>変更内容を確認してから手動で導入する</summary>
+<summary>手動で導入し、設定を確認する</summary>
 
 単体キットのルートで読み取り専用の確認を行います。各コマンドの `../notes` を確認済みのプロジェクトのルートに置き換えてください。
 
@@ -82,16 +62,18 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
-## 既存のルールやメモリとの使い分け
+## 普段の使い方
 
-| 仕組み | 確認したいこと | カートの例 |
-| --- | --- | --- |
-| AGENTS.md | どんなルールがあるか | 作業完了前に実行するテストを指定します。 |
-| 会話の記憶 | なぜそうしたか | 議論の背景を残します。共有範囲はクライアントによります。 |
-| Skill | どう進めるか | 合計金額の不具合調査の手順を再利用します。 |
-| AI Project OS | 前回の検証対象は何か | `cart.py` と `test_cart.py` を照合し、再テストが必要な変更を示します。 |
+既存の `AGENTS.md` はそのまま使えます。設定後は作業に応じて、AI が `docs/ai/` 内の資料を参照します。以下のリンクからひな形を確認できます。
 
-## 初めての引き継ぎ
+- [プロジェクト設定](./assets/project-os/docs/ai/project.json)には、各リポジトリの役割とテストを実行するディレクトリを書きます。
+- [修正の記録](./assets/project-os/docs/ai/memory.json)には、何が原因で、どう直したか、その根拠を残します。
+- [作業ログ](./assets/project-os/docs/ai/logs/)ではタスクごとに進捗を追えます。再開時には、前回のテストで記録したファイルのうち、どれが変更されたかを確認できます。
+
+フロントエンドとバックエンドで Git リポジトリが分かれていても、[親ワークスペース](./docs/workspace_ja.md)に共通のルールを置けます。コミットはこれまでどおり各リポジトリで行います。子リポジトリだけを開くと、[親のルールを読み込めない場合があります](./examples/cases/README_ja.md)。
+
+<details>
+<summary>次のセッションに作業を引き継ぐ</summary>
 
 [プロジェクト内のスキルを使う場合はプロジェクトのルートから引き継ぐ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
 
@@ -116,25 +98,27 @@ python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
 
 [結果の確認へ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/) · `handoff` は報告された結果と選択したファイルのハッシュ値を記録します。テストは実行しません。`resume --require-current` は最新の記録と照合します。[初めての引き継ぎ](./docs/maintenance_ja.md) · [ツール間の連携仕様](./docs/protocol_ja.md)
 
-## さらに試す
+[受け入れの計画](./docs/feedback_ja.md) · [テスト結果の記録](./docs/checks_ja.md) · [効果の測定](./docs/outcomes_ja.md) · [期間ごとの比較](./docs/review_ja.md)
 
-- **コミットが変わるたびに全項目の再確認が必要ですか？** `python scripts/aios.py case-study` で本リポジトリの履歴を再現できます。9 件の判定で、コミットだけを見ると不要な再確認が 6 件、ファイルを照合すると 1 件でした。2 項目が同じファイルに含まれていたためです。 Git の完全なクローンが必要です。
-- **レポートを共有したい場合** は `python scripts/aios.py benchmark --html cart.html --lang ja` を実行し、生成したファイルをブラウザーで開きます。保存先には未使用のファイル名を指定してください。
-
-[導入時の問題](./docs/adoption_ja.md) · [複数リポジトリ](./docs/workspace_ja.md) · [更新と切り戻し](./docs/upgrade_ja.md) · [スキルと MCP サーバー](./references/recommended-integrations_ja.md)
-
-[検証計画](./docs/feedback_ja.md) · [検証の記録](./docs/checks_ja.md) · [効果測定](./docs/outcomes_ja.md) · [振り返り](./docs/review_ja.md) · [変更履歴](./CHANGELOG_ja.md)
-
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.4.0
-
-## このプロジェクトの目的
-
-利用する AI や IDE は開発者ごとに異なります。AI Project OS は、どの環境でも同じプロジェクト情報、過去の訂正、導入済みツールの権限と制約、検証結果を確認できるようにします。
-
-同じ製品に属する複数のリポジトリで、親ディレクトリの設定を共有できます。各リポジトリのルールと Git 履歴は独立したままです。初期化では 8 個の基本ファイルを生成し、除外設定を補います。`--force` を付けてもプロジェクトのデータ、ルート、ログは保持されます。独自に編集したプロトコルを更新する際は、先に `upgrade` でプレビューしてください。
+</details>
 
 <details>
-<summary>任意の連携機能と検証範囲</summary>
+<summary>テスト後に変更されたファイルを確認する</summary>
+
+キットのルートで次のコマンドを実行します。そのまま Enter を押すと `unchanged` と表示されます。ファイルを編集して保存してから Enter を押すと、`changed_files` で変更を確認できます。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
+```
+
+指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。 [セッションをまたいでファイルを比較する](./docs/getting-started_ja.md#snapshot)
+
+</details>
+
+<details>
+<summary>プロジェクトで使う Skill と MCP Server を選ぶ</summary>
+
+[ツール一覧](./references/recommended-integrations_ja.md)
 
 `references/recommended-integrations.json` ではソースリポジトリごとに 1 件を掲載しています。推奨ツールが自動でインストールされたり有効化されたりすることはありません。ソース、ライセンス、対象パスを確認してください。プロジェクト内の既定の保存先は Skill が `.agents/skills`、MCP 設定が `.codex/config.toml` です。
 
@@ -149,13 +133,13 @@ python scripts/aios.py validate --target ../notes --strict
 
 </details>
 
-Claude Code または Cursor で試しましたか？ A と B で勧められた手順を [#1](https://github.com/gaogushenling/ai-project-os/issues/1) にお寄せください。コメントは公開されます。会話の原文は載せないでください。
+[導入時のトラブル](./docs/adoption_ja.md) · [更新と復元](./docs/upgrade_ja.md) · [変更履歴](./CHANGELOG_ja.md) · [開発に参加する](./CONTRIBUTING_ja.md)
 
-実際に引き継ぎを試したら、使用したツールと次のセッションで見落とした点を [Issues](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md) でお知らせください。非公開情報は含めないでください。
-
-[貢献とフィードバック](./CONTRIBUTING_ja.md)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## コミュニティ
+
+新しいセッションで AI が見落としたことがあれば[お知らせください](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md)。[公開サンプル 2 件](https://gaogushenling.github.io/ai-project-os/ja/read-handoff/)を AI に読ませて、どんな作業を提案されたかを [#1](https://github.com/gaogushenling/ai-project-os/issues/1) に書き込むこともできます。非公開の会話は貼らないでください。
 
 [LINUX DO](https://linux.do) でプロジェクトを紹介しています。
 

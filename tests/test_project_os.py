@@ -667,33 +667,21 @@ class ProjectOsTests(unittest.TestCase):
         ]:
             self.assertIn(expected, guide_zh)
 
-    def test_readmes_explain_the_personal_workbench_motivation(self) -> None:
-        readme = (ROOT / "README_en.md").read_text(encoding="utf-8")
-        readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
-
-        for expected in [
-            "## Motivation and purpose",
-            "personal workbench",
-            "naturally diverse",
-            "project-level foundation",
-            "takes the form of a project-level collaboration layer",
-            "minimal common foundation",
-            "manages adopted capabilities and their risk boundaries",
-            "collaboration seamless across tools and sessions",
-        ]:
-            self.assertIn(expected, readme)
-
-        for expected in [
-            "## 初衷与目标",
-            "个人 AI 开发工作台",
-            "千人千面",
-            "项目级底座",
-            "以项目级协作层的形式存在",
-            "最小共同基础",
-            "管理已引入的能力及其风险边界",
-            "AI 工具、IDE 和开发环境",
-        ]:
-            self.assertIn(expected, readme_zh)
+    def test_readmes_show_where_assistants_share_project_knowledge(self) -> None:
+        for suffix in ("", "_en", "_ja", "_ru"):
+            with self.subTest(edition=suffix):
+                text = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+                intro = text.split("\n## ", 1)[0]
+                for tool in ("Codex", "Claude Code"):
+                    self.assertIn(tool, intro)
+                self.assertIn("`AGENTS.md`", intro)
+                self.assertIn("Git", intro)
+                self.assertIn(f"](./docs/tools{suffix}.md)", text)
+                self.assertIn(f"](./references/recommended-integrations{suffix}.md)", text)
+                for path in ("project.json", "memory.json", "logs/"):
+                    location = "assets/project-os/docs/ai/" + path
+                    self.assertIn(f"](./{location})", text)
+                    self.assertTrue((ROOT / location).exists(), location)
 
     def test_readmes_embed_the_same_realtime_star_history_chart(self) -> None:
         editions = {

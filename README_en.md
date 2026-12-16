@@ -2,65 +2,43 @@
 
 [中文](./README.md) | **English** | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-**Tests passed. You edited the code without committing. Will the next session know to retest?**
+AI Project OS gives Codex, Claude Code and Cursor a shared set of project instructions and work notes. It comes with templates and a CLI. The files live alongside your code in Git.
 
-AI Project OS keeps rules, test commands and handoffs in Git. Switch developers or AI tools and see which files changed since the last test.
+For a few rules, a short `AGENTS.md` will do. Old chats are harder to search. Why did you keep that bit of code? Which fixes have you tried?
 
-[Try in your AI chat][read-handoff]
+Ask your assistant to save a note before you stop. Review it before committing. Next time, pick up the task by ID, even in a different tool.
 
-## Try a handoff offline
+## Try it in your project
 
-Three items at 6 each should cost 18. Change multiplication to addition after testing. Same commit, new total of 9.
+Open your project in a coding assistant that can reach GitHub.
+
+> Read the setup guide at https://github.com/gaogushenling/ai-project-os and look through my project. Which docs can we reuse? Which files would we add or edit? Show me the plan without changing any files.
+
+To go ahead, [choose a language for notes and check the project commands](./docs/getting-started_en.md). Once you [connect your assistant](./docs/tools_en.md), just state the task normally.
+
+<details>
+<summary>Try it in a temporary repository</summary>
+
+You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
 
 ```sh
 git clone https://github.com/gaogushenling/ai-project-os.git
 cd ai-project-os
-python scripts/aios.py benchmark
+python scripts/aios.py demo
 ```
 
-Git and Python 3.11+. Runs offline in a temporary repo, no model or key.
+You can also [download ai-project-os-3.4.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
 
-[ai-project-os-3.4.0.zip][kit-zip] → Extract, then run `python scripts/aios.py benchmark` in the extracted folder.
+The demo saves a task in [three sample projects](./examples/README_en.md) and retrieves `DEMO-7` in a fresh process. Each project should go from `partial` to `ready`. [Report a problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
-| Change | Actual rerun | Recorded inputs |
-| --- | --- | --- |
-| Edit only the docs | Pass | Unchanged |
-| Edit the calculation without committing | Fail | `cart.py` changed. Retest. |
-| Restore the code and expect 19 instead of 18 | Fail | `test_cart.py` changed. Retest. |
+Run `python scripts/aios.py benchmark` to rerun a shopping cart test in a temporary repository. The [interactive demo](https://gaogushenling.github.io/ai-project-os/en/) and [sample report](./examples/reports/cart-en.png) show what happens when a file changes after a test. To save a report, run `python scripts/aios.py benchmark --html cart.html --lang en` with a new filename.
 
-**Across six fixed states, trusting the old pass gave three false passes. Comparing files caught all three.** The example reruns tests. Handoffs compare selected files only. Dependencies or the environment may change.
-
-Run `python scripts/aios.py demo` to see [three setups](./examples/README_en.md) go from `partial` to `ready` and retrieve `DEMO-7` in a fresh process. [Stuck?](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
-
-[See the report](./examples/reports/cart-en.png) · [Reproduce a false alarm from four commits](./examples/history/README_en.md)
-
-[Try six changes online](https://gaogushenling.github.io/ai-project-os/en/) · [What do Codex and Copilot see in a nested repo?](./examples/cases/README_en.md)
-
-[![25-second replay of the cart regression and file checks](./docs/site/cart.gif)](https://gaogushenling.github.io/ai-project-os/en/#home)
-
-<details>
-<summary>Try your own files before setup</summary>
-
-Run this from the kit and press Enter for unchanged. To try your own files, replace . with your project root and README.md with a relative path. Save an edit in your editor before pressing Enter to see changed_files.
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
-```
-
-Only the selected files are read. No log or test run. Check the environment and dependencies separately. [Compare files across sessions](./docs/getting-started_en.md#snapshot)
+With a full clone, use `python scripts/aios.py case-study` to repeat the comparison on [commits from this repository](./examples/history/README_en.md).
 
 </details>
 
-## Use it in your project
-
-**Already have an AGENTS.md?** Keep your project rules. A handoff adds what you actually checked for a specific task. Give your assistant access to this kit and the target project, then paste this request.
-
-> Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.
-
-[Setup guide](./docs/getting-started_en.md) · [Already installed the skill?](./docs/getting-started_en.md#project-skill) · [Connect different clients to the same records](./docs/tools_en.md)
-
 <details>
-<summary>Manual setup with a preview</summary>
+<summary>Set up and check a project manually</summary>
 
 Run this read-only check from the standalone kit. Replace `../notes` throughout with your confirmed project root.
 
@@ -84,16 +62,18 @@ If you see `partial`, verify the commands, working directories and entry points.
 
 </details>
 
-## How do instructions, memory and skills fit together?
+## Day-to-day use
 
-| Tool | Question | Cart example |
-| --- | --- | --- |
-| AGENTS.md | What are the rules? | Name the test required before delivery. |
-| Chat memory | Why did we do this? | Keep discussion context. Availability varies across clients. |
-| Skill | How do I repeat this task? | Reuse a workflow for debugging totals. |
-| AI Project OS | What did the old result cover? | Compare `cart.py` and `test_cart.py` to spot changes that need a retest. |
+Keep your existing `AGENTS.md`. Once configured, the assistant looks up the files it needs for a task in `docs/ai/`. Here are the templates.
 
-## First handoff
+- [Project settings](./assets/project-os/docs/ai/project.json) tell your assistant which repository owns what and where to run tests.
+- [Corrections](./assets/project-os/docs/ai/memory.json) explain what went wrong and how you verified the fix.
+- [Work logs](./assets/project-os/docs/ai/logs/) track each task. When you come back, the tool can check which files listed in the last test record have changed.
+
+If your frontend and backend live in separate Git repositories, put shared instructions in the [parent workspace](./docs/workspace_en.md). Each repository keeps its own history. When you open a child repository on its own, [some clients miss the parent instructions](./examples/cases/README_en.md).
+
+<details>
+<summary>Leave a note for the next session</summary>
 
 [Installed a project skill? Run the handoff from your project root](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/)
 
@@ -118,25 +98,27 @@ If the file is unchanged, expect `pending`. Open your project in a new session a
 
 [Verify your result](https://gaogushenling.github.io/ai-project-os/en/first-handoff/) · `handoff` stores a reported result and file fingerprints without running tests. `resume --require-current` checks the latest record’s inputs. [Record your first handoff](./docs/maintenance_en.md) · [Cross-tool protocol](./docs/protocol_en.md)
 
-## Two more experiments
+[Plan acceptance checks](./docs/feedback_en.md) · [Record tests](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Compare periods](./docs/review_en.md)
 
-- **Does every new commit need a full recheck?** Run `python scripts/aios.py case-study` to replay this repo’s history. In nine decisions, checking the commit alone triggered six unnecessary rechecks. File comparison triggered one because two claims shared one file. Requires a full Git clone.
-- **Want a report to share?** Run `python scripts/aios.py benchmark --html cart.html --lang en` and open the new file in your browser. Choose a fresh filename if it exists.
-
-[Troubleshooting](./docs/adoption_en.md) · [Multiple repos](./docs/workspace_en.md) · [Upgrade and rollback](./docs/upgrade_en.md) · [Skills and MCP servers](./references/recommended-integrations_en.md)
-
-[Plan verification](./docs/feedback_en.md) · [Record checks](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Review results](./docs/review_en.md) · [Changelog](./CHANGELOG_en.md)
-
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.4.0
-
-## Motivation and purpose
-
-Every developer builds a personal workbench. The tools and projects are naturally diverse. This project-level foundation takes the form of a project-level collaboration layer. It preserves facts and corrections, manages adopted capabilities and their risk boundaries, and keeps evidence alongside the project. The goal is a minimal common foundation that makes collaboration seamless across tools and sessions.
-
-A single product can share a parent layer while each repository keeps its own rules and history. Initialization creates eight core files and updates ignore rules. Even `--force` preserves project data, routes and logs. Preview `upgrade` first for customized protocol files.
+</details>
 
 <details>
-<summary>Optional capabilities and verification limits</summary>
+<summary>Check which files changed after a test run</summary>
+
+Run the command below in the kit directory. Press Enter for `unchanged`, or edit and save the file before pressing Enter to see `changed_files`.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
+```
+
+Only the selected files are read. No log or test run. Check the environment and dependencies separately. [Compare files across sessions](./docs/getting-started_en.md#snapshot)
+
+</details>
+
+<details>
+<summary>Choose a project-level Skill or MCP Server</summary>
+
+[Browse the catalog](./references/recommended-integrations_en.md)
 
 The catalog in `references/recommended-integrations.json` lists one recommendation per source repository. Skill and MCP Server recommendations are never installed or enabled automatically. Review source, license and path first. Project-level defaults are `.agents/skills` and `.codex/config.toml`.
 
@@ -151,13 +133,13 @@ The validator compares installed skills and managed configuration against the ma
 
 </details>
 
-Tried samples A and B in Claude Code or Cursor? Summarize each recommendation in [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Comments are public. Leave out chat transcripts.
+[Troubleshooting](./docs/adoption_en.md) · [Upgrades and rollback](./docs/upgrade_en.md) · [Changelog](./CHANGELOG_en.md) · [Contributing](./CONTRIBUTING_en.md)
 
-Tried a real handoff? [Tell us](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) which tools you used and what the next session missed. Omit private details.
-
-[Contributing and feedback](./CONTRIBUTING_en.md)
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.4.0
 
 ## Community
+
+[Let us know](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md) what your assistant missed in a new session. You can also [try two public samples](https://gaogushenling.github.io/ai-project-os/en/read-handoff/) and share the next steps it suggested in [#1](https://github.com/gaogushenling/ai-project-os/issues/1). Keep private conversations out of public issues.
 
 AI Project OS is shared with the open-source community on [LINUX DO](https://linux.do).
 
@@ -175,5 +157,4 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 
 Apache-2.0
 
-[read-handoff]: https://gaogushenling.github.io/ai-project-os/en/read-handoff/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest

@@ -137,8 +137,9 @@ def render(lang, page="home"):
         t["comparison"] = "".join(f'<article><h3>{t[f"what{i}"]}</h3><p>{t[f"desc{i}"]}</p></article>' for i in range(4))
         labels = ["Git × 4", "Python → Node.js", "Codex Desktop → CLI"]
         t["stories"] = "".join(f'<article><span>{label}</span><h3>{t[f"case{i}"]}</h3><p>{t[f"story{i}"]}</p></article>' for i, label in enumerate(labels))
-        readme = (ROOT / ("README" + suffix + ".md")).read_text(encoding="utf-8")
-        t["prompt"] = escape(next(l[2:] for l in readme.splitlines() if l.startswith("> ")))
+        guide = (DOCS / f"getting-started{suffix}.md").read_text(encoding="utf-8")
+        t["prompt"] = escape(next(line[2:] for line in guide.splitlines()
+                                  if line.startswith("> ") and "AI Project OS" in line))
         vtt = (DOCS / "site" / f"demo.{lang}.vtt").read_text(encoding="utf-8")
         t["transcriptBody"] = "<br>".join(escape(line) for line in vtt.splitlines()[1:] if line and "-->" not in line)
 
