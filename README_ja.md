@@ -2,22 +2,26 @@
 
 [中文](./README.md) | [English](./README_en.md) | **日本語** | [Русский](./README_ru.md)
 
-AI Project OS はプロジェクトのルールと作業記録を Git に保存し、Codex、Claude Code、Cursor で共有できるようにします。
+**コードには Git、AI には Project OS。**
 
-[導入と保守](#setup) · [AI との作業](#workflow) · [開発とテスト](#testing) · [コマンド一覧](#cli-reference)
+AI Project OS は、開発ルールや設計の背景、不具合の対処法を Git で管理するための仕組みです。モデルやツール、セッションが変わっても、AI は同じ記録を参照して作業を続けられます。
+
+[はじめに](#start) · [導入](#setup) · [共同作業](#workflow) · [テスト](#testing) · [コマンド](#cli-reference)
 
 | 主な機能 | できること |
 | --- | --- |
-| [プロジェクト把握](./docs/adoption_ja.md) | 技術構成、ローカル依存関係、テストコマンドの候補を調べる |
-| [プロジェクト記憶][notes] | 期限切れ、重複、矛盾の疑いがある記録を見つける |
-| [引き継ぎ](./docs/protocol_ja.md) | タスク番号から進捗、試した方法、次の作業を探す |
-| [Skill 推薦][catalog] | 作業と依存関係に合うスキルや代替手段を選ぶ |
+| [知見の管理][notes] | 対処法を記録し、古くなった情報や重複、矛盾を見つける |
+| [引き継ぎ][relay] | タスク番号から進捗、試した方法、次の作業を確認する |
+| [再発防止][improve] | 繰り返すミスを見つけ、ルールやテストの追加を提案する |
+| [構成の把握][profile] | 技術構成、ローカルの依存関係、テストコマンドの候補を調べる |
+| [コンテキスト][notes] | 必要な箇所を探し、トークン数に合わせて読む範囲を分ける |
+| [スキルの選定][catalog] | 作業と依存関係に合うスキルや代替手段を探す |
 | [MCP 管理][catalog] | 設定と固定バージョンを照合し、機能の重複を確認する |
-| [コンテキスト管理][notes] | 必要な箇所を探し、トークン数に合わせて読む範囲を分ける |
-| [継続的な改善](./docs/workspace_ja.md) | 繰り返すミスを見つけ、テストやルールの追加を提案する |
-| [効果測定](./docs/outcomes_ja.md) | 初回の合格率、ミスの再発、引き継ぎの判定精度を集計する |
+| [効果測定][outcomes] | 初回の合格率、ミスの再発件数、引き継ぎの判定精度を集計する |
 
-既存の `AGENTS.md` はそのまま使えます。作業を終える前に AI に進捗を記録してもらい、内容を確認してからコミットします。
+既存の `AGENTS.md` をそのまま使えます。[Codex、Claude Code などの設定例][tools]
+
+<a id="start"></a>
 
 ## はじめに
 
@@ -46,7 +50,9 @@ GitHub にアクセスできるツールでプロジェクトを開き、次の�
 
 > https://github.com/gaogushenling/ai-project-os を参考に、このプロジェクトでそのまま使えるファイルと、追加や変更が必要なファイルを教えてください。まだ変更しないでください。
 
-[導入ガイド](./docs/getting-started_ja.md) · [ツール別の設定](./docs/tools_ja.md)
+[導入ガイド](./docs/getting-started_ja.md)
+
+AI がプロジェクトのファイルを読める環境で使います。ツールを切り替えたら、ルールや記録を参照できるか確認してください。
 
 <details>
 <summary>手動で導入し、設定を確認する</summary>
@@ -70,6 +76,83 @@ python scripts/aios.py doctor --target ../notes
 ```
 
 `partial` が出たら、コマンド、作業ディレクトリ、読み込み元を確認します。プロジェクトの手順に従って共有ファイルをレビューしてコミットし、再度チェックしてください。`ready` はローカルファイルと Git の確認に合格したことを示します。
+
+</details>
+
+## 普段の使い方
+
+コードと同じように、プロジェクトの知見も Git で管理できます。チームで蓄積・共有した知見を、次の開発者に引き継げます。
+
+| 調べたいこと | `docs/ai/` 内の参照先 |
+| --- | --- |
+| リポジトリの役割とコマンド | [project.json](./assets/project-os/docs/ai/project.json) |
+| エラーの原因と修正方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| タスクの進捗とテスト結果 | [logs/](./assets/project-os/docs/ai/logs/) |
+
+たとえば、注文がないときに API が `null` を返すと、旧版のクライアントでエラーが起きるとします。`[]` を返すように修正したら、その理由と対処法を `memory.json` に記録します。内容を確認してコードと一緒にコミットします。
+
+次に別の AI で注文 API を変更するときは、こう聞いてみてください。
+
+> プロジェクトのルールと注文 API の修正記録を読んでください。注文がないときに返すべき値とその理由を、参照した記録とともに教えてください。コードはまだ変更しないでください。
+
+<details>
+<summary>次のセッションに作業を引き継ぐ</summary>
+
+[プロジェクト内のスキルを使う場合はプロジェクトのルートから引き継ぐ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
+
+単体キットのルートで実行し、すべての `../notes` を初期化済みのプロジェクトのルートに置き換えます。要約はそのまま保存されるので、記録言語に合った README を使います。
+
+まず読み取り専用で番号を確認します。最上位の `status` が `missing` の場合のみ進みます。記録があれば、全コマンドと依頼文の番号を統一して変え、再確認します。
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+書き込みが許可されていれば、確認待ちの記録を追加して読み返します。
+
+```sh
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "プロジェクトの記録言語を確認" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+ファイルが変わっていなければ `pending` と表示されます。対象プロジェクトの新しいセッションで依頼します。
+
+> LANG-1 を再開してください。最新の引き継ぎと docs/ai/project.json を読み、record_language、根拠、未確認の点を教えてください。ファイルの変更やログ内のコマンドの実行はしないでください。
+
+[結果の確認へ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/) · `handoff` は報告された結果と選択したファイルのハッシュ値を記録します。テストは実行しません。`resume --require-current` は最新の記録と照合します。[初めての引き継ぎ](./docs/maintenance_ja.md) · [ツール間の連携仕様](./docs/protocol_ja.md)
+
+[受け入れの計画](./docs/feedback_ja.md) · [テスト結果の記録](./docs/checks_ja.md) · [効果の測定](./docs/outcomes_ja.md) · [期間ごとの比較](./docs/review_ja.md)
+
+</details>
+
+<details>
+<summary>テスト後に変更されたファイルを確認する</summary>
+
+キットのルートで次のコマンドを実行します。そのまま Enter を押すと `unchanged` と表示されます。ファイルを編集して保存してから Enter を押すと、`changed_files` で変更を確認できます。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
+```
+
+指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。 [セッションをまたいでファイルを比較する](./docs/getting-started_ja.md#snapshot)
+
+</details>
+
+<details>
+<summary>プロジェクトで使う Skill と MCP Server を選ぶ</summary>
+
+[ツール一覧](./references/recommended-integrations_ja.md)
+
+`references/recommended-integrations.json` ではソースリポジトリごとに 1 件を掲載しています。推奨ツールが自動でインストールされたり有効化されたりすることはありません。ソース、ライセンス、対象パスを確認してください。プロジェクト内の既定の保存先は Skill が `.agents/skills`、MCP 設定が `.codex/config.toml` です。
+
+```sh
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
+python scripts/list_recommended_integrations.py
+python scripts/install_project_integration.py --help
+python scripts/aios.py validate --target ../notes --strict
+```
+
+検証ツールは導入した Skill と管理対象の設定をマニフェスト、ロックファイルと照合します。機密情報の検出にはヒューリスティックを用います。実行権限、クライアントでの読み込み、稼働状況、製品の受け入れ結果は個別に検証してください。
 
 </details>
 
@@ -158,75 +241,6 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
-## 普段の使い方
-
-| 調べたいこと | `docs/ai/` 内の参照先 |
-| --- | --- |
-| リポジトリの役割とコマンド | [project.json](./assets/project-os/docs/ai/project.json) |
-| エラーの原因と修正方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
-| タスクの進捗とテスト結果 | [logs/](./assets/project-os/docs/ai/logs/) |
-
-<details>
-<summary>次のセッションに作業を引き継ぐ</summary>
-
-[プロジェクト内のスキルを使う場合はプロジェクトのルートから引き継ぐ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/skill/)
-
-単体キットのルートで実行し、すべての `../notes` を初期化済みのプロジェクトのルートに置き換えます。要約はそのまま保存されるので、記録言語に合った README を使います。
-
-まず読み取り専用で番号を確認します。最上位の `status` が `missing` の場合のみ進みます。記録があれば、全コマンドと依頼文の番号を統一して変え、再確認します。
-
-```sh
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-書き込みが許可されていれば、確認待ちの記録を追加して読み返します。
-
-```sh
-python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "プロジェクトの記録言語を確認" --file docs/ai/project.json --check record_language --result pending
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-ファイルが変わっていなければ `pending` と表示されます。対象プロジェクトの新しいセッションで依頼します。
-
-> LANG-1 を再開してください。最新の引き継ぎと docs/ai/project.json を読み、record_language、根拠、未確認の点を教えてください。ファイルの変更やログ内のコマンドの実行はしないでください。
-
-[結果の確認へ](https://gaogushenling.github.io/ai-project-os/ja/first-handoff/) · `handoff` は報告された結果と選択したファイルのハッシュ値を記録します。テストは実行しません。`resume --require-current` は最新の記録と照合します。[初めての引き継ぎ](./docs/maintenance_ja.md) · [ツール間の連携仕様](./docs/protocol_ja.md)
-
-[受け入れの計画](./docs/feedback_ja.md) · [テスト結果の記録](./docs/checks_ja.md) · [効果の測定](./docs/outcomes_ja.md) · [期間ごとの比較](./docs/review_ja.md)
-
-</details>
-
-<details>
-<summary>テスト後に変更されたファイルを確認する</summary>
-
-キットのルートで次のコマンドを実行します。そのまま Enter を押すと `unchanged` と表示されます。ファイルを編集して保存してから Enter を押すと、`changed_files` で変更を確認できます。
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang ja
-```
-
-指定したファイルだけを読みます。ログの書き込みやテスト実行はありません。環境と依存関係は別途確認してください。 [セッションをまたいでファイルを比較する](./docs/getting-started_ja.md#snapshot)
-
-</details>
-
-<details>
-<summary>プロジェクトで使う Skill と MCP Server を選ぶ</summary>
-
-[ツール一覧](./references/recommended-integrations_ja.md)
-
-`references/recommended-integrations.json` ではソースリポジトリごとに 1 件を掲載しています。推奨ツールが自動でインストールされたり有効化されたりすることはありません。ソース、ライセンス、対象パスを確認してください。プロジェクト内の既定の保存先は Skill が `.agents/skills`、MCP 設定が `.codex/config.toml` です。
-
-```sh
-python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
-python scripts/list_recommended_integrations.py
-python scripts/install_project_integration.py --help
-python scripts/aios.py validate --target ../notes --strict
-```
-
-検証ツールは導入した Skill と管理対象の設定をマニフェスト、ロックファイルと照合します。機密情報の検出にはヒューリスティックを用います。実行権限、クライアントでの読み込み、稼働状況、製品の受け入れ結果は個別に検証してください。
-
-</details>
-
 [導入時のトラブル](./docs/adoption_ja.md) · [更新と復元](./docs/upgrade_ja.md) · [変更履歴](./CHANGELOG_ja.md) · [開発に参加する](./CONTRIBUTING_ja.md)
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.4.0
@@ -252,5 +266,10 @@ python scripts/aios.py validate --target ../notes --strict
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[profile]: ./docs/adoption_ja.md
 [notes]: ./docs/maintenance_ja.md
+[relay]: ./docs/protocol_ja.md
 [catalog]: ./references/recommended-integrations_ja.md
+[improve]: ./docs/workspace_ja.md
+[outcomes]: ./docs/outcomes_ja.md
+[tools]: ./docs/tools_ja.md

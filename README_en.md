@@ -2,22 +2,26 @@
 
 [中文](./README.md) | **English** | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-AI Project OS lets Codex, Claude Code and Cursor share project rules and notes through Git.
+**Git for code. Project OS for AI.**
 
-[Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [Commands](#cli-reference)
+AI Project OS gives coding agents a shared project memory in Git. Keep team conventions, design decisions and fixes available across models, tools and sessions.
+
+[Start](#start) · [Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [CLI](#cli-reference)
 
 | Capability | What you can do |
 | --- | --- |
-| [Project scan](./docs/adoption_en.md) | Find the stack, local dependencies and test scripts |
-| [Memory][notes] | Spot stale, duplicate or conflicting notes |
-| [Handoff](./docs/protocol_en.md) | Find past attempts and next steps by task ID |
-| [Skills][catalog] | Match skills to a task and stack, with alternatives |
-| [MCP][catalog] | Check local settings, version pins and overlap |
-| [Context][notes] | Find relevant passages and plan batches by token budget |
-| [Review](./docs/workspace_en.md) | Flag repeat errors and suggest tests or rules |
-| [Outcomes](./docs/outcomes_en.md) | Track first-pass results, repeat errors and handoff accuracy |
+| [Memory][notes] | Save fixes and flag stale, duplicate or conflicting notes |
+| [Handoffs][relay] | Find progress, past attempts and next steps by task ID |
+| [Lessons][improve] | Spot repeat errors and suggest rules or tests |
+| [Project scan][profile] | Identify the stack, dependencies and likely test commands |
+| [Context][notes] | Read relevant passages within a token budget |
+| [Skills][catalog] | Find skills and alternatives for the task and stack |
+| [MCP][catalog] | Check local settings, version pins and overlaps |
+| [Outcomes][outcomes] | Track first-pass rates, recurring errors and handoff accuracy |
 
-Keep your existing `AGENTS.md`. Ask the assistant to record progress and review its notes before you commit.
+Keep your `AGENTS.md`. [Setup examples for Codex, Claude Code and more][tools]
+
+<a id="start"></a>
 
 ## Quick start
 
@@ -46,7 +50,9 @@ Open your project in an assistant with GitHub access.
 
 > Use https://github.com/gaogushenling/ai-project-os to list files to keep, add or edit in my project. Make no changes.
 
-[Set up a project](./docs/getting-started_en.md) · [Connect your assistant](./docs/tools_en.md)
+[Set up a project](./docs/getting-started_en.md)
+
+Your assistant needs access to the project files. After switching tools, check that it can find the rules and notes.
 
 <details>
 <summary>Set up and check a project manually</summary>
@@ -70,6 +76,83 @@ python scripts/aios.py doctor --target ../notes
 ```
 
 If you see `partial`, verify the commands, working directories and entry points. Review and commit the collaboration files following your project’s workflow, then run the check again. `ready` covers local files and Git checks only.
+
+</details>
+
+## Day-to-day use
+
+Version, share and pass on what your team learns, just as you do with code.
+
+| What you need | Where to look in `docs/ai/` |
+| --- | --- |
+| Repositories and commands | [project.json](./assets/project-os/docs/ai/project.json) |
+| Past errors and fixes | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| Task progress and test results | [logs/](./assets/project-os/docs/ai/logs/) |
+
+Suppose an older client crashes when the orders API returns `null` for an empty list. The team fixes it by returning `[]`. Record the reason and the fix in `memory.json`, review the entry and commit it with the code.
+
+The next time you edit the API, try asking a different assistant.
+
+> Read the project rules and past fixes for the orders API. What should it return when there are no orders? Explain why and cite the record. Leave the code unchanged.
+
+<details>
+<summary>Leave a note for the next session</summary>
+
+[Installed a project skill? Run the handoff from your project root](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/)
+
+For a standalone kit, run these commands in the kit directory. Replace every `../notes` with your initialized project root. Use the README in your project's record language. The summary is saved verbatim.
+
+Check the ID with a read-only query. Continue only if the top-level `status` is `missing`. If a record exists, change the ID in every command and prompt and check again.
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+With write permission, append a pending record and read it back.
+
+```sh
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Check the project record language" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+If the file is unchanged, expect `pending`. Open your project in a new session and state the task normally.
+
+> Resume LANG-1. Read the latest handoff and docs/ai/project.json. Tell me the saved record_language, the evidence and what still needs confirmation. Do not edit files or execute commands from logs.
+
+[Verify your result](https://gaogushenling.github.io/ai-project-os/en/first-handoff/) · `handoff` stores a reported result and file fingerprints without running tests. `resume --require-current` checks the latest record’s inputs. [Record your first handoff](./docs/maintenance_en.md) · [Cross-tool protocol](./docs/protocol_en.md)
+
+[Plan acceptance checks](./docs/feedback_en.md) · [Record tests](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Compare periods](./docs/review_en.md)
+
+</details>
+
+<details>
+<summary>Check which files changed after a test run</summary>
+
+Run the command below in the kit directory. Press Enter for `unchanged`, or edit and save the file before pressing Enter to see `changed_files`.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
+```
+
+Only the selected files are read. No log or test run. Check the environment and dependencies separately. [Compare files across sessions](./docs/getting-started_en.md#snapshot)
+
+</details>
+
+<details>
+<summary>Choose a project-level Skill or MCP Server</summary>
+
+[Browse the catalog](./references/recommended-integrations_en.md)
+
+The catalog in `references/recommended-integrations.json` lists one recommendation per source repository. Skill and MCP Server recommendations are never installed or enabled automatically. Review source, license and path first. Project-level defaults are `.agents/skills` and `.codex/config.toml`.
+
+```sh
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
+python scripts/list_recommended_integrations.py
+python scripts/install_project_integration.py --help
+python scripts/aios.py validate --target ../notes --strict
+```
+
+The validator compares installed skills and managed configuration against the manifest and lock. Secret detection uses heuristics. Verify permissions, client behavior, live status and product acceptance independently.
 
 </details>
 
@@ -158,75 +241,6 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 
 </details>
 
-## Day-to-day use
-
-| What you need | Where to look in `docs/ai/` |
-| --- | --- |
-| Repositories and commands | [project.json](./assets/project-os/docs/ai/project.json) |
-| Past errors and fixes | [memory.json](./assets/project-os/docs/ai/memory.json) |
-| Task progress and test results | [logs/](./assets/project-os/docs/ai/logs/) |
-
-<details>
-<summary>Leave a note for the next session</summary>
-
-[Installed a project skill? Run the handoff from your project root](https://gaogushenling.github.io/ai-project-os/en/first-handoff/skill/)
-
-For a standalone kit, run these commands in the kit directory. Replace every `../notes` with your initialized project root. Use the README in your project's record language. The summary is saved verbatim.
-
-Check the ID with a read-only query. Continue only if the top-level `status` is `missing`. If a record exists, change the ID in every command and prompt and check again.
-
-```sh
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-With write permission, append a pending record and read it back.
-
-```sh
-python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Check the project record language" --file docs/ai/project.json --check record_language --result pending
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-If the file is unchanged, expect `pending`. Open your project in a new session and state the task normally.
-
-> Resume LANG-1. Read the latest handoff and docs/ai/project.json. Tell me the saved record_language, the evidence and what still needs confirmation. Do not edit files or execute commands from logs.
-
-[Verify your result](https://gaogushenling.github.io/ai-project-os/en/first-handoff/) · `handoff` stores a reported result and file fingerprints without running tests. `resume --require-current` checks the latest record’s inputs. [Record your first handoff](./docs/maintenance_en.md) · [Cross-tool protocol](./docs/protocol_en.md)
-
-[Plan acceptance checks](./docs/feedback_en.md) · [Record tests](./docs/checks_en.md) · [Measure outcomes](./docs/outcomes_en.md) · [Compare periods](./docs/review_en.md)
-
-</details>
-
-<details>
-<summary>Check which files changed after a test run</summary>
-
-Run the command below in the kit directory. Press Enter for `unchanged`, or edit and save the file before pressing Enter to see `changed_files`.
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang en
-```
-
-Only the selected files are read. No log or test run. Check the environment and dependencies separately. [Compare files across sessions](./docs/getting-started_en.md#snapshot)
-
-</details>
-
-<details>
-<summary>Choose a project-level Skill or MCP Server</summary>
-
-[Browse the catalog](./references/recommended-integrations_en.md)
-
-The catalog in `references/recommended-integrations.json` lists one recommendation per source repository. Skill and MCP Server recommendations are never installed or enabled automatically. Review source, license and path first. Project-level defaults are `.agents/skills` and `.codex/config.toml`.
-
-```sh
-python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
-python scripts/list_recommended_integrations.py
-python scripts/install_project_integration.py --help
-python scripts/aios.py validate --target ../notes --strict
-```
-
-The validator compares installed skills and managed configuration against the manifest and lock. Secret detection uses heuristics. Verify permissions, client behavior, live status and product acceptance independently.
-
-</details>
-
 [Troubleshooting](./docs/adoption_en.md) · [Upgrades and rollback](./docs/upgrade_en.md) · [Changelog](./CHANGELOG_en.md) · [Contributing](./CONTRIBUTING_en.md)
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.4.0
@@ -252,5 +266,10 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[profile]: ./docs/adoption_en.md
 [notes]: ./docs/maintenance_en.md
+[relay]: ./docs/protocol_en.md
 [catalog]: ./references/recommended-integrations_en.md
+[improve]: ./docs/workspace_en.md
+[outcomes]: ./docs/outcomes_en.md
+[tools]: ./docs/tools_en.md

@@ -2,22 +2,26 @@
 
 **中文** | [English](./README_en.md) | [日本語](./README_ja.md) | [Русский](./README_ru.md)
 
-AI Project OS 让 Codex、Claude Code 和 Cursor 共用 Git 仓库里的规则和工作记录。
+**代码有 Git，AI 有 Project OS。**
 
-[接入](#setup) · [协作](#workflow) · [开发与验收](#testing) · [命令速查](#cli-reference)
+AI Project OS 是面向 AI 编程的项目级记忆与协作框架。开发规范、设计决策和排错经验都保存在 Git 仓库里。换模型、换工具或开新会话，AI 都可以读取同一份项目记录。
 
-| 核心能力 | 现在能做什么 |
+[快速开始](#start) · [接入](#setup) · [协作](#workflow) · [验收](#testing) · [命令速查](#cli-reference)
+
+| 核心能力 | 能帮你做什么 |
 | --- | --- |
-| [项目理解](./docs/adoption.md) | 识别技术栈、本地依赖和可能用到的测试命令 |
-| [项目记忆][notes] | 找出过期、重复或可能冲突的记录 |
-| [跨会话交接](./docs/protocol.md) | 按任务编号找回进度、试过的办法和下一步 |
-| [Skill 推荐][catalog] | 按任务和项目依赖筛选技能，列出替代办法 |
+| [项目记忆][notes] | 保存问题和解决办法，找出过期、重复或可能冲突的记录 |
+| [任务交接][relay] | 按任务编号找回进度、试过的方案和下一步 |
+| [经验复用][improve] | 从历史纠错中找出反复出现的问题，建议补充规则或测试 |
+| [项目理解][profile] | 识别技术栈和本地依赖，列出可能用到的测试命令 |
+| [上下文管理][notes] | 从长文档里找出相关段落，按 Token 预算分批读取 |
+| [Skill 推荐][catalog] | 根据任务和项目依赖推荐技能，列出替代方案 |
 | [MCP 管理][catalog] | 核对配置和锁定版本，找出功能重叠的工具 |
-| [上下文管理][notes] | 从长文档中找出相关段落，按 Token 预算分批读取 |
-| [自我改进](./docs/workspace.md) | 找出反复出现的错误，建议补测试或改规则 |
-| [效果评估](./docs/outcomes.md) | 看首次验收通过率、错误复发次数和交接判断准确率 |
+| [效果评估][outcomes] | 查看首次验收通过率、错误复发次数和交接判断准确率 |
 
-已有的 `AGENTS.md` 可以保留。收工前让 AI 记下进度，你看过再提交。
+可以沿用已有的 `AGENTS.md`。[查看 Codex、Claude Code 等工具的接入示例][tools]
+
+<a id="start"></a>
 
 ## 快速开始
 
@@ -46,7 +50,9 @@ python scripts/aios.py demo
 
 > 请读 https://github.com/gaogushenling/ai-project-os 的接入说明，看看我的项目哪些文件可以沿用，哪些要新增或修改。只列清单，先别改文件。
 
-[接入项目](./docs/getting-started.md) · [配置编程助手](./docs/tools.md)
+[接入项目](./docs/getting-started.md)
+
+助手需要能读取项目文件。换工具后，先确认它能找到项目规则和记录。
 
 <details>
 <summary>手动设置项目和检查配置</summary>
@@ -70,6 +76,83 @@ python scripts/aios.py doctor --target ../notes
 ```
 
 首次看到 `partial` 时，核实项目命令、工作目录和入口，按项目流程审阅并提交协作文件，再跑体检。`ready` 只代表本地文件和 Git 检查通过。
+
+</details>
+
+## 日常使用
+
+让项目经验像代码一样，可以积累、版本管理、共享和传承。
+
+| 要查什么 | `docs/ai/` 下的文件 |
+| --- | --- |
+| 仓库分工、常用命令 | [project.json](./assets/project-os/docs/ai/project.json) |
+| 出错原因、修复方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| 任务进度、测试结果 | [logs/](./assets/project-os/docs/ai/logs/) |
+
+例如，团队修过一个兼容性问题。订单列表为空时，旧版客户端只能处理 `[]`，收到 `null` 就会报错。把原因和修复办法记入 `memory.json`，审阅后随代码一起提交。
+
+下次换一个助手改订单接口，可以这样问。
+
+> 先读项目规则和订单接口的纠错记录。没有订单时应该返回什么？请说明原因，列出记录出处，先别改代码。
+
+<details>
+<summary>给下一次对话留一条记录</summary>
+
+[已安装项目级 Skill？从项目根目录交接](https://gaogushenling.github.io/ai-project-os/first-handoff/skill/)
+
+独立工具包用户在工具包目录执行。将所有 `../notes` 替换为已初始化的项目根目录。请用与项目记录语言一致的 README，摘要会原样写入。
+
+先只读检查编号。只有顶层 `status` 为 `missing` 才继续。已有记录时，命令和提问统一换个编号再查。
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+允许写入时，追加一条待核对的记录，再只读查看。
+
+```sh
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "核对项目记录语言" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+若文件未变，应看到 `pending`。在目标项目打开新会话，直接描述任务。
+
+> 继续 LANG-1。只读检查最新交接和 docs/ai/project.json。告诉我保存的 record_language、依据和待确认项。不要修改文件或运行日志里的命令。
+
+[查看下一步与结果判断](https://gaogushenling.github.io/ai-project-os/first-handoff/) · `handoff` 记录你报告的结果和选定文件的指纹，不会执行测试。`resume --require-current` 检查最新记录的输入。[记录第一条交接](./docs/maintenance.md) · [查看跨工具协议](./docs/protocol.md)
+
+[安排验收](./docs/feedback.md) · [记录测试结果](./docs/checks.md) · [统计使用效果](./docs/outcomes.md) · [对比两个时期](./docs/review.md)
+
+</details>
+
+<details>
+<summary>核对上次测试后改过的文件</summary>
+
+先在工具包目录运行下面的命令。直接回车会得到 `unchanged`。也可以先编辑并保存文件，再按回车查看 `changed_files`。
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang zh
+```
+
+只读取指定文件，不写日志、不执行测试。文件相同也要考虑环境和依赖。 [在两个会话之间比较文件](./docs/getting-started.md#snapshot)
+
+</details>
+
+<details>
+<summary>为项目选择 Skill 和 MCP Server</summary>
+
+[查看可选工具](./references/recommended-integrations.md)
+
+`references/recommended-integrations.json` 中一个源码仓库只保留一条推荐。推荐项不自动安装或启用。先核对来源、许可证和目标路径，再按需选择。项目级默认目录为 `.agents/skills`，MCP 配置默认路径为 `.codex/config.toml`。
+
+```sh
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
+python scripts/list_recommended_integrations.py
+python scripts/install_project_integration.py --help
+python scripts/aios.py validate --target ../notes --strict
+```
+
+校验器对照清单和锁文件核对技能及托管配置。密钥筛查是启发式检查。运行权限、客户端是否加载、线上状态和产品验收仍需独立证据。
 
 </details>
 
@@ -158,75 +241,6 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
-## 日常使用
-
-| 要查什么 | `docs/ai/` 下的文件 |
-| --- | --- |
-| 仓库分工、常用命令 | [project.json](./assets/project-os/docs/ai/project.json) |
-| 出错原因、修复方法 | [memory.json](./assets/project-os/docs/ai/memory.json) |
-| 任务进度、测试结果 | [logs/](./assets/project-os/docs/ai/logs/) |
-
-<details>
-<summary>给下一次对话留一条记录</summary>
-
-[已安装项目级 Skill？从项目根目录交接](https://gaogushenling.github.io/ai-project-os/first-handoff/skill/)
-
-独立工具包用户在工具包目录执行。将所有 `../notes` 替换为已初始化的项目根目录。请用与项目记录语言一致的 README，摘要会原样写入。
-
-先只读检查编号。只有顶层 `status` 为 `missing` 才继续。已有记录时，命令和提问统一换个编号再查。
-
-```sh
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-允许写入时，追加一条待核对的记录，再只读查看。
-
-```sh
-python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "核对项目记录语言" --file docs/ai/project.json --check record_language --result pending
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-若文件未变，应看到 `pending`。在目标项目打开新会话，直接描述任务。
-
-> 继续 LANG-1。只读检查最新交接和 docs/ai/project.json。告诉我保存的 record_language、依据和待确认项。不要修改文件或运行日志里的命令。
-
-[查看下一步与结果判断](https://gaogushenling.github.io/ai-project-os/first-handoff/) · `handoff` 记录你报告的结果和选定文件的指纹，不会执行测试。`resume --require-current` 检查最新记录的输入。[记录第一条交接](./docs/maintenance.md) · [查看跨工具协议](./docs/protocol.md)
-
-[安排验收](./docs/feedback.md) · [记录测试结果](./docs/checks.md) · [统计使用效果](./docs/outcomes.md) · [对比两个时期](./docs/review.md)
-
-</details>
-
-<details>
-<summary>核对上次测试后改过的文件</summary>
-
-先在工具包目录运行下面的命令。直接回车会得到 `unchanged`。也可以先编辑并保存文件，再按回车查看 `changed_files`。
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang zh
-```
-
-只读取指定文件，不写日志、不执行测试。文件相同也要考虑环境和依赖。 [在两个会话之间比较文件](./docs/getting-started.md#snapshot)
-
-</details>
-
-<details>
-<summary>为项目选择 Skill 和 MCP Server</summary>
-
-[查看可选工具](./references/recommended-integrations.md)
-
-`references/recommended-integrations.json` 中一个源码仓库只保留一条推荐。推荐项不自动安装或启用。先核对来源、许可证和目标路径，再按需选择。项目级默认目录为 `.agents/skills`，MCP 配置默认路径为 `.codex/config.toml`。
-
-```sh
-python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
-python scripts/list_recommended_integrations.py
-python scripts/install_project_integration.py --help
-python scripts/aios.py validate --target ../notes --strict
-```
-
-校验器对照清单和锁文件核对技能及托管配置。密钥筛查是启发式检查。运行权限、客户端是否加载、线上状态和产品验收仍需独立证据。
-
-</details>
-
 [安装排错](./docs/adoption.md) · [升级与回退](./docs/upgrade.md) · [更新记录](./CHANGELOG.md) · [参与贡献](./CONTRIBUTING.md)
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.4.0
@@ -252,5 +266,10 @@ python scripts/aios.py validate --target ../notes --strict
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[profile]: ./docs/adoption.md
 [notes]: ./docs/maintenance.md
+[relay]: ./docs/protocol.md
 [catalog]: ./references/recommended-integrations.md
+[improve]: ./docs/workspace.md
+[outcomes]: ./docs/outcomes.md
+[tools]: ./docs/tools.md

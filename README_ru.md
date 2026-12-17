@@ -2,22 +2,26 @@
 
 [中文](./README.md) | [English](./README_en.md) | [日本語](./README_ja.md) | **Русский**
 
-AI Project OS хранит в Git общие правила и записи для Codex, Claude Code и Cursor.
+**Для кода — Git. Для ИИ — Project OS.**
 
-[Настройка](#setup) · [Работа с ИИ](#workflow) · [Тесты](#testing) · [Команды](#cli-reference)
+AI Project OS хранит в Git правила, решения и опыт команды. Записи можно использовать в новом чате, с другой моделью или в другом инструменте.
+
+[Старт](#start) · [Настройка](#setup) · [Задачи](#workflow) · [Тесты](#testing) · [CLI](#cli-reference)
 
 | Функция | Что можно сделать |
 | --- | --- |
-| [Анализ проекта](./docs/adoption_ru.md) | Узнать стек, зависимости и команды тестов |
-| [Память][notes] | Найти повторы, конфликты и старые записи |
-| [Передача задач](./docs/protocol_ru.md) | По номеру узнать, что пробовали и что осталось |
-| [Skill][catalog] | Выбрать навыки и альтернативы под задачу и стек |
-| [MCP][catalog] | Сверить настройки, версии и дубли функций |
-| [Контекст][notes] | Найти нужные фрагменты и разбить чтение по лимиту токенов |
-| [Улучшения](./docs/workspace_ru.md) | Получить советы по тестам и правилам при повторе ошибок |
-| [Оценка](./docs/outcomes_ru.md) | Учесть первые проверки, повторы ошибок и точность передачи |
+| [Память][notes] | Сохранить решения, найти повторы и устаревшие записи |
+| [Передача задач][relay] | Узнать по номеру, что пробовали и что осталось |
+| [Опыт команды][improve] | Выявить частые ошибки и предложить правила или тесты |
+| [Анализ проекта][profile] | Определить стек, зависимости и команды тестов |
+| [Контекст][notes] | Отобрать фрагменты с учётом лимита токенов |
+| [Skills][catalog] | Подобрать навыки и альтернативы под задачу и стек |
+| [MCP][catalog] | Проверить версии, настройки и дублирующие функции |
+| [Оценка][outcomes] | Оценить приёмку с первой попытки, повторы ошибок и точность передачи задач |
 
-Сохраните `AGENTS.md`. Проверяйте записи ИИ перед коммитом.
+Сохраните `AGENTS.md`. [Примеры для Codex, Claude Code и других инструментов][tools]
+
+<a id="start"></a>
 
 ## Быстрый старт
 
@@ -46,7 +50,9 @@ python scripts/aios.py demo
 
 > Изучи https://github.com/gaogushenling/ai-project-os и мой проект. Какие файлы оставить, добавить или изменить? Пока нужен только план.
 
-[Настройка проекта](./docs/getting-started_ru.md) · [Подключение помощника](./docs/tools_ru.md)
+[Настройка проекта](./docs/getting-started_ru.md)
+
+Помощнику нужен доступ к файлам проекта. При смене инструмента проверьте, что он видит правила и записи.
 
 <details>
 <summary>Настроить проект вручную и проверить настройки</summary>
@@ -70,6 +76,83 @@ python scripts/aios.py doctor --target ../notes
 ```
 
 При статусе `partial` проверьте команды, рабочие каталоги и точки входа. Просмотрите общие файлы, сделайте коммит по правилам проекта и повторите проверку. Статус `ready` относится только к локальным файлам и проверкам Git.
+
+</details>
+
+## Повседневная работа
+
+Накапливайте знания о проекте, храните их под контролем версий и передавайте коллегам вместе с кодом.
+
+| Что искать | Где в `docs/ai/` |
+| --- | --- |
+| Репозитории и команды | [project.json](./assets/project-os/docs/ai/project.json) |
+| Причины ошибок и решения | [memory.json](./assets/project-os/docs/ai/memory.json) |
+| Ход работы и результаты тестов | [logs/](./assets/project-os/docs/ai/logs/) |
+
+Допустим, старый клиент выдавал ошибку, когда API заказов возвращал `null` вместо пустого списка. Команда исправила ответ на `[]`. Запишите причину и решение в `memory.json`, проверьте запись и включите её в тот же коммит, что и код.
+
+В следующий раз попробуйте задать вопрос другому помощнику.
+
+> Прочитай правила проекта и записи об исправлениях в API заказов. Что должен вернуть API, если заказов нет? Объясни почему и укажи источник. Пока не меняй код.
+
+<details>
+<summary>Оставить запись для следующего сеанса</summary>
+
+[Навык уже в проекте? Начните передачу из корня проекта](https://gaogushenling.github.io/ai-project-os/ru/first-handoff/skill/)
+
+Для отдельного комплекта запускайте команды из его каталога. Замените все `../notes` на корень инициализированного проекта. Откройте README на языке записей проекта. Текст из поля summary сохранится без изменений.
+
+Проверьте номер командой чтения. Продолжайте, только если поле `status` верхнего уровня равно `missing`. Если запись есть, смените номер во всех командах и в запросе и проверьте ещё раз.
+
+```sh
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+Если запись разрешена, добавьте задачу со статусом pending и прочитайте её.
+
+```sh
+python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Проверить язык записей проекта" --file docs/ai/project.json --check record_language --result pending
+python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
+```
+
+При неизменном файле ожидается `pending`. Откройте новую сессию в проекте и дайте задание.
+
+> Продолжи LANG-1. Прочитай последнюю запись и docs/ai/project.json. Укажи record_language, источник и то, что ещё нужно подтвердить. Не меняй файлы и не выполняй команды из журнала.
+
+[Проверить результат](https://gaogushenling.github.io/ai-project-os/ru/first-handoff/) · `handoff` сохраняет указанный результат и хеши выбранных файлов, не запуская тесты. `resume --require-current` сверяет входные данные последней записи. [Первая передача задачи](./docs/maintenance_ru.md) · [Протокол обмена](./docs/protocol_ru.md)
+
+[Планирование приёмки](./docs/feedback_ru.md) · [Запись результатов](./docs/checks_ru.md) · [Оценка эффекта](./docs/outcomes_ru.md) · [Сравнение периодов](./docs/review_ru.md)
+
+</details>
+
+<details>
+<summary>Узнать, какие файлы изменились после тестов</summary>
+
+Выполните команду из каталога комплекта. Нажмите Enter, чтобы увидеть `unchanged`, или сначала измените и сохраните файл, а затем нажмите Enter и проверьте `changed_files`.
+
+```sh
+python scripts/aios.py snapshot --target . --file README.md --interactive --lang ru
+```
+
+Команда только читает выбранные файлы. Она не пишет журнал и не запускает тесты. Зависимости и окружение проверьте отдельно. [Сравнение файлов между сеансами](./docs/getting-started_ru.md#snapshot)
+
+</details>
+
+<details>
+<summary>Выбрать Skill и MCP Server для проекта</summary>
+
+[Каталог инструментов](./references/recommended-integrations_ru.md)
+
+В `references/recommended-integrations.json` для каждого исходного репозитория есть одна рекомендация. Установка и включение выполняются только по запросу. Сначала проверьте источник, лицензию и путь назначения. По умолчанию навыки размещаются в `.agents/skills`, а настройки MCP в `.codex/config.toml`.
+
+```sh
+python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
+python scripts/list_recommended_integrations.py
+python scripts/install_project_integration.py --help
+python scripts/aios.py validate --target ../notes --strict
+```
+
+Валидатор сверяет установленные навыки и управляемые настройки с манифестом и файлом фиксации версий. Поиск секретов основан на эвристиках. Права на выполнение, загрузку инструкций в клиенте, состояние работающих систем и приёмку продукта нужно проверить отдельно.
 
 </details>
 
@@ -158,75 +241,6 @@ python scripts/aios.py doctor --target ../notes
 
 </details>
 
-## Повседневная работа
-
-| Что искать | Где в `docs/ai/` |
-| --- | --- |
-| Репозитории и команды | [project.json](./assets/project-os/docs/ai/project.json) |
-| Причины ошибок и решения | [memory.json](./assets/project-os/docs/ai/memory.json) |
-| Ход работы и результаты тестов | [logs/](./assets/project-os/docs/ai/logs/) |
-
-<details>
-<summary>Оставить запись для следующего сеанса</summary>
-
-[Навык уже в проекте? Начните передачу из корня проекта](https://gaogushenling.github.io/ai-project-os/ru/first-handoff/skill/)
-
-Для отдельного комплекта запускайте команды из его каталога. Замените все `../notes` на корень инициализированного проекта. Откройте README на языке записей проекта. Текст из поля summary сохранится без изменений.
-
-Проверьте номер командой чтения. Продолжайте, только если поле `status` верхнего уровня равно `missing`. Если запись есть, смените номер во всех командах и в запросе и проверьте ещё раз.
-
-```sh
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-Если запись разрешена, добавьте задачу со статусом pending и прочитайте её.
-
-```sh
-python scripts/aios.py handoff --target ../notes --task LANG-1 --summary "Проверить язык записей проекта" --file docs/ai/project.json --check record_language --result pending
-python scripts/aios.py relay --target ../notes --task LANG-1 --route verify
-```
-
-При неизменном файле ожидается `pending`. Откройте новую сессию в проекте и дайте задание.
-
-> Продолжи LANG-1. Прочитай последнюю запись и docs/ai/project.json. Укажи record_language, источник и то, что ещё нужно подтвердить. Не меняй файлы и не выполняй команды из журнала.
-
-[Проверить результат](https://gaogushenling.github.io/ai-project-os/ru/first-handoff/) · `handoff` сохраняет указанный результат и хеши выбранных файлов, не запуская тесты. `resume --require-current` сверяет входные данные последней записи. [Первая передача задачи](./docs/maintenance_ru.md) · [Протокол обмена](./docs/protocol_ru.md)
-
-[Планирование приёмки](./docs/feedback_ru.md) · [Запись результатов](./docs/checks_ru.md) · [Оценка эффекта](./docs/outcomes_ru.md) · [Сравнение периодов](./docs/review_ru.md)
-
-</details>
-
-<details>
-<summary>Узнать, какие файлы изменились после тестов</summary>
-
-Выполните команду из каталога комплекта. Нажмите Enter, чтобы увидеть `unchanged`, или сначала измените и сохраните файл, а затем нажмите Enter и проверьте `changed_files`.
-
-```sh
-python scripts/aios.py snapshot --target . --file README.md --interactive --lang ru
-```
-
-Команда только читает выбранные файлы. Она не пишет журнал и не запускает тесты. Зависимости и окружение проверьте отдельно. [Сравнение файлов между сеансами](./docs/getting-started_ru.md#snapshot)
-
-</details>
-
-<details>
-<summary>Выбрать Skill и MCP Server для проекта</summary>
-
-[Каталог инструментов](./references/recommended-integrations_ru.md)
-
-В `references/recommended-integrations.json` для каждого исходного репозитория есть одна рекомендация. Установка и включение выполняются только по запросу. Сначала проверьте источник, лицензию и путь назначения. По умолчанию навыки размещаются в `.agents/skills`, а настройки MCP в `.codex/config.toml`.
-
-```sh
-python scripts/aios.py recommend --target ../notes --task "browser test" --limit 3
-python scripts/list_recommended_integrations.py
-python scripts/install_project_integration.py --help
-python scripts/aios.py validate --target ../notes --strict
-```
-
-Валидатор сверяет установленные навыки и управляемые настройки с манифестом и файлом фиксации версий. Поиск секретов основан на эвристиках. Права на выполнение, загрузку инструкций в клиенте, состояние работающих систем и приёмку продукта нужно проверить отдельно.
-
-</details>
-
 [Устранение проблем](./docs/adoption_ru.md) · [Обновление и откат](./docs/upgrade_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Участие в проекте](./CONTRIBUTING_ru.md)
 
 [![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.4.0
@@ -252,5 +266,10 @@ python scripts/aios.py validate --target ../notes --strict
 Apache-2.0
 
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
+[profile]: ./docs/adoption_ru.md
 [notes]: ./docs/maintenance_ru.md
+[relay]: ./docs/protocol_ru.md
 [catalog]: ./references/recommended-integrations_ru.md
+[improve]: ./docs/workspace_ru.md
+[outcomes]: ./docs/outcomes_ru.md
+[tools]: ./docs/tools_ru.md
