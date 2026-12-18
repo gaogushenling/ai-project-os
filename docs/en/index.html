@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Project OS · Verifiable handoffs for coding agents</title>
-  <meta name="description" content="Keep project rules, test commands and handoffs in Git. When you switch developers or AI tools, check what changed before trusting an old test result.">
+  <title>AI Project OS · Project memory and collaboration for coding agents</title>
+  <meta name="description" content="Keep coding conventions, design decisions and fixes in Git. Switch models, tools or sessions and pick up where you left off.">
   <meta name="theme-color" content="#f7f8f4">
-  <meta property="og:title" content="AI Project OS · Verifiable handoffs for coding agents">
+  <meta property="og:title" content="AI Project OS · Project memory and collaboration for coding agents">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Keep project rules, test commands and handoffs in Git. When you switch developers or AI tools, check what changed before trusting an old test result.">
+  <meta property="og:description" content="Keep coding conventions, design decisions and fixes in Git. Switch models, tools or sessions and pick up where you left off.">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-en.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/en/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/en/">
@@ -34,16 +34,16 @@
 <main id="home">
   <div class="hero shell">
     <div class="pitch">
-      <div class="eyebrow"><i></i>Handoffs for coding agents</div>
-      <h1>Tests passed.<br><em>Still true?</em></h1>
-      <p>Keep project rules, test commands and handoffs in Git. When you switch developers or AI tools, check what changed before trusting an old test result.</p>
-      <div class="actions"><a class="solid" href="#try">Try it locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="../site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> Watch 25s demo</a></div>
+      <div class="eyebrow"><i></i>Project memory for coding agents</div>
+      <h1>Git for code.<br><em>Project OS for AI.</em></h1>
+      <p>Keep coding conventions, design decisions and fixes in Git. Switch models, tools or sessions and pick up where you left off.</p>
+      <div class="actions"><a class="solid" href="#adopt">Set up my project <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="../site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> Watch 25s demo</a></div>
       <a class="small-link trial-link" href="./read-handoff/index.html">Try a handoff in your AI chat · No install <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
     </div>
     <section class="replay" aria-labelledby="replay-heading">
-      <div class="caption"><h2 id="replay-heading">Replay a change</h2><span>CART-7</span></div>
-      <div class="choices" role="group" aria-label="Replay a change"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;Both unchanged&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;Passed · 18 = 18&quot;}" aria-pressed="false">Baseline</button>
+      <div class="caption"><h2 id="replay-heading">Handoff example · Pick a change</h2><span>CART-7</span></div>
+      <div class="choices" role="group" aria-label="Handoff example · Pick a change"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;Both unchanged&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;Passed · 18 = 18&quot;}" aria-pressed="false">Baseline</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;notes.md&quot;,&quot;before&quot;:&quot;  &quot;,&quot;after&quot;:&quot;+ Documentation only&quot;,&quot;signal&quot;:&quot;Both unchanged&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;Passed · 18 = 18&quot;}" aria-pressed="false">Docs only</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py changed · retest&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;Failed · 9 ≠ 18&quot;}" aria-pressed="true">Local edit</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py changed · retest&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;Failed · 9 ≠ 18&quot;}" aria-pressed="false">Committed bug</button>
@@ -61,16 +61,32 @@
           <div><dt>Actual rerun</dt><dd id="test" class="fail">Failed · 9 ≠ 18</dd></div>
         </dl>
       </div>
-      <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-en.png">View the regression report <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <div class="viz-links">
+        <a class="small-link" href="#benchmark">Run the handoff example locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-en.png">View the regression report <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </div>
     </section>
   </div>
-  <div class="band">
-    <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; Quick start</div><h2>Reproduce a stale pass</h2><p>Requires Git and Python 3.11+. Using the ZIP? Extract it, open the folder containing scripts/aios.py and run the last line only. The demo uses a temporary repository and needs no model or key.</p>
+  <div class="band" id="try">
+    <section class="shell two" id="adopt">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; Quick start</div><h2>Start a shared project memory</h2><p>Open your project in a coding assistant and paste the setup request. If it cannot access GitHub, download the kit, unzip it and share the folder with the assistant. Review the preview before allowing writes.</p>
         <div class="viz-links">
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Choose ai-project-os-3.4.0.zip in Assets <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div></div>
+      <div class="request">
+        <button type="button" data-clip="request" data-done="Copied" data-error="Copy selection">Copy setup prompt</button>
+        <p id="request">Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.<br>
+https://github.com/gaogushenling/ai-project-os</p>
+      </div>
+    </section>
+    <section class="shell two" id="benchmark">
+      <div><h2>Run the handoff example locally</h2><p>Requires Git and Python 3.11+. Using the ZIP? Extract it, open the folder containing scripts/aios.py and run the last line only. The demo uses a temporary repository and needs no model or key.</p>
+        <div class="viz-links">
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Choose ai-project-os-3.4.0.zip in Assets <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_en.md">Read the setup guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Having trouble? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         </div></div>
       <div class="terminal">
@@ -99,23 +115,15 @@ cd ai-project-os
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; Compare</div><h2>Already have AGENTS.md?</h2>
-    <div class="compare"><article><h3>Project rules</h3><p>Use AGENTS.md to document test commands and the boundaries of a change.</p></article><article><h3>Chat memory</h3><p>Keep preferences and conversational context. Check what a different tool can access.</p></article><article><h3>Reusable skills</h3><p>Package a recurring review or debugging workflow as a skill.</p></article><article><h3>Verifiable handoffs</h3><p>AI Project OS links the reported result to specific files so the next session can check for changes.</p></article></div>
-    <p>Matching fingerprints cover the selected files only. A handoff does not rerun tests. Check dependencies and environment separately.</p>
+    <div class="compare"><article><h3>Project rules</h3><p>Use AGENTS.md to document test commands and the boundaries of a change.</p></article><article><h3>Chat memory</h3><p>Keep preferences and conversational context. Check what a different tool can access.</p></article><article><h3>Reusable skills</h3><p>Package a recurring review or debugging workflow as a skill.</p></article><article><h3>Project memory</h3><p>Commit decisions, fixes and progress to the repository so the next developer or assistant can see why a change was made and continue the work.</p></article></div>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/tools_en.md">Connect Codex, Claude Code, Cursor or Copilot <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
   <section class="shell block" id="cases">
     <div class="eyebrow">03 &nbsp;/&nbsp; Case studies</div><h2>Three things a handoff can miss</h2>
     <div class="stories"><article><span>Git × 4</span><h3>Recheck on every commit?</h3><p>Across nine decisions on four commits, commit checks caused six extra reviews. File checks caused one because two claims shared a file.</p></article><article><span>Python → Node.js</span><h3>Why retest after a restore?</h3><p>Two copies, five steps. Restoring the file leaves a failure on record. Retest, record the pass and send a new packet.</p></article><article><span>Codex Desktop → CLI</span><h3>Can a fresh session spot the edit?</h3><p>Codex CLI read an explicit packet from Codex desktop, flagged cart.py and recommended a rerun. The desktop ran the tests.</p></article></div>
+    <p>Matching fingerprints cover the selected files only. A handoff does not rerun tests. Check dependencies and environment separately.</p>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README_en.md">More cases · What do Codex and Copilot see in a nested repo? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
-  <div class="band">
-    <section class="shell two" id="adopt">
-      <div><h2>Try a real handoff</h2><p>Give your assistant access to this kit and your project. Paste the request, review the preview and verify one real task in a new session.</p>
-        <a class="link" href="../en/first-handoff/index.html">First handoff <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md">Share your experience <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
-      <div class="request"><button type="button" data-clip="request" data-done="Copied" data-error="Copy selection">Copy setup prompt</button><p id="request">Set up AI Project OS here. Inspect project rules and Git boundaries without writing files. If neither I nor the project has set a record language, ask me first, “Which language should we use for logs, memory and handoffs? Chinese (default), English, Japanese or Russian?” Wait for my answer before writing. Show the preview, preserve local rules and carry out only authorized changes. Run Doctor and verify one real task.</p></div>
-    </section>
-  </div>
 </main>
 
 <footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README_en.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING_en.md">Contribute</a><a href="https://github.com/gaogushenling/ai-project-os/releases">Releases</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>

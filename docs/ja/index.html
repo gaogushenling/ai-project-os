@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Project OS · AI 開発の記録と引き継ぎ</title>
-  <meta name="description" content="プロジェクトのルール、テストコマンド、引き継ぎ記録を Git に保存。担当者や AI ツールが変わっても、前回の検証後にどのファイルが変わったかを確認できます。">
+  <title>AI Project OS · AI と共有するプロジェクトの知見</title>
+  <meta name="description" content="開発ルールや設計の背景、不具合の対処法を Git で管理します。モデルやツール、セッションが変わっても、AI は同じ記録を参照して作業を続けられます。">
   <meta name="theme-color" content="#f7f8f4">
-  <meta property="og:title" content="AI Project OS · AI 開発の記録と引き継ぎ">
+  <meta property="og:title" content="AI Project OS · AI と共有するプロジェクトの知見">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="プロジェクトのルール、テストコマンド、引き継ぎ記録を Git に保存。担当者や AI ツールが変わっても、前回の検証後にどのファイルが変わったかを確認できます。">
+  <meta property="og:description" content="開発ルールや設計の背景、不具合の対処法を Git で管理します。モデルやツール、セッションが変わっても、AI は同じ記録を参照して作業を続けられます。">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-ja.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/ja/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/ja/">
@@ -34,16 +34,16 @@
 <main id="home">
   <div class="hero shell">
     <div class="pitch">
-      <div class="eyebrow"><i></i>AI 開発の引き継ぎ</div>
-      <h1>前回はテストに合格。<br><em>今も同じですか？</em></h1>
-      <p>プロジェクトのルール、テストコマンド、引き継ぎ記録を Git に保存。担当者や AI ツールが変わっても、前回の検証後にどのファイルが変わったかを確認できます。</p>
-      <div class="actions"><a class="solid" href="#try">手元で試す <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="../site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> 25 秒のデモ</a></div>
+      <div class="eyebrow"><i></i>AI と共有するプロジェクトの知見</div>
+      <h1>コードには Git、<br><em>AI には Project OS。</em></h1>
+      <p>開発ルールや設計の背景、不具合の対処法を Git で管理します。モデルやツール、セッションが変わっても、AI は同じ記録を参照して作業を続けられます。</p>
+      <div class="actions"><a class="solid" href="#adopt">プロジェクトに導入 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="../site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> 25 秒のデモ</a></div>
       <a class="small-link trial-link" href="./read-handoff/index.html">インストール不要 · AI に引き継ぎを読んでもらう <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
     </div>
     <section class="replay" aria-labelledby="replay-heading">
-      <div class="caption"><h2 id="replay-heading">変更ごとの実測結果</h2><span>CART-7</span></div>
-      <div class="choices" role="group" aria-label="変更ごとの実測結果"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;どちらも変更なし&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;成功 · 18 = 18&quot;}" aria-pressed="false">変更なし</button>
+      <div class="caption"><h2 id="replay-heading">引き継ぎの例 · 変更を選択</h2><span>CART-7</span></div>
+      <div class="choices" role="group" aria-label="引き継ぎの例 · 変更を選択"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;どちらも変更なし&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;成功 · 18 = 18&quot;}" aria-pressed="false">変更なし</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;notes.md&quot;,&quot;before&quot;:&quot;  &quot;,&quot;after&quot;:&quot;+ Documentation only&quot;,&quot;signal&quot;:&quot;どちらも変更なし&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;成功 · 18 = 18&quot;}" aria-pressed="false">説明だけ変更</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 変更あり・再検証&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失敗 · 9 ≠ 18&quot;}" aria-pressed="true">未コミット</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 変更あり・再検証&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失敗 · 9 ≠ 18&quot;}" aria-pressed="false">バグをコミット</button>
@@ -61,16 +61,32 @@
           <div><dt>再テスト</dt><dd id="test" class="fail">失敗 · 9 ≠ 18</dd></div>
         </dl>
       </div>
-      <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-ja.png">不具合のレポート <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <div class="viz-links">
+        <a class="small-link" href="#benchmark">引き継ぎの例を手元で試す <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-ja.png">不具合のレポート <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </div>
     </section>
   </div>
-  <div class="band">
-    <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; 始め方</div><h2>3 行で誤判定を再現</h2><p>Git と Python 3.11 以上が必要です。ZIP の場合は展開後、scripts/aios.py があるディレクトリで最後の行だけ実行します。一時リポジトリを使い、モデルもキーも不要です。</p>
+  <div class="band" id="try">
+    <section class="shell two" id="adopt">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; 始め方</div><h2>プロジェクトの知見を共有する</h2><p>開発ツールでプロジェクトを開き、依頼文を AI に渡します。GitHub に接続できない場合は、キットをダウンロードして展開し、そのフォルダーを AI に読み込ませてください。書き込みの前に変更案を確認します。</p>
         <div class="viz-links">
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Assets で ai-project-os-3.4.0.zip を選択 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ja.md">導入ガイド <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="../ja/first-handoff/index.html">初めての引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">試用結果を共有 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div></div>
+      <div class="request">
+        <button type="button" data-clip="request" data-done="コピーしました" data-error="手動でコピー">依頼文をコピー</button>
+        <p id="request">このプロジェクトに AI Project OS を導入してください。まず既存のルールと Git の管理範囲を読み取り専用で調べてください。私もプロジェクトも記録言語を指定していない場合は、最初に「ログ、メモリ、引き継ぎにはどの言語を使いますか？ 中国語（既定）、英語、日本語、ロシア語から選べます」と聞き、回答を待ってから書き込んでください。変更予定を示し、元のルールを保ったまま、許可された範囲で作業してください。最後に診断と実際のタスク一件で結果を確認してください。<br>
+https://github.com/gaogushenling/ai-project-os</p>
+      </div>
+    </section>
+    <section class="shell two" id="benchmark">
+      <div><h2>引き継ぎの例を手元で試す</h2><p>Git と Python 3.11 以上が必要です。ZIP の場合は展開後、scripts/aios.py があるディレクトリで最後の行だけ実行します。一時リポジトリを使い、モデルもキーも不要です。</p>
+        <div class="viz-links">
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">Assets で ai-project-os-3.4.0.zip を選択 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started_ja.md">導入ガイド <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">問題を報告 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         </div></div>
       <div class="terminal">
@@ -99,23 +115,15 @@ cd ai-project-os
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; 機能比較</div><h2>AGENTS.md があれば十分？</h2>
-    <div class="compare"><article><h3>プロジェクト規約</h3><p>AGENTS.md にテスト手順と変更してよい範囲を記載します。</p></article><article><h3>会話の記憶</h3><p>好みや会話の背景を残します。他のツールで読み取れるかは個別に確認します。</p></article><article><h3>再利用するスキル</h3><p>レビューやデバッグの手順をスキルにまとめて再利用します。</p></article><article><h3>確認できる引き継ぎ</h3><p>AI Project OS は検証結果と対象ファイルのハッシュを記録し、引き継ぎ時に照合します。</p></article></div>
-    <p>一致を確認できるのは登録したファイルのみです。引き継ぎでテストは実行されません。依存関係や環境の変化は別に確認してください。</p>
+    <div class="compare"><article><h3>プロジェクト規約</h3><p>AGENTS.md にテスト手順と変更してよい範囲を記載します。</p></article><article><h3>会話の記憶</h3><p>好みや会話の背景を残します。他のツールで読み取れるかは個別に確認します。</p></article><article><h3>再利用するスキル</h3><p>レビューやデバッグの手順をスキルにまとめて再利用します。</p></article><article><h3>プロジェクトの知見</h3><p>設計の理由、不具合の対処法、進捗をリポジトリに記録します。次の担当者や AI はその経緯を確認して作業を続けられます。</p></article></div>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/tools_ja.md">Codex、Claude Code、Cursor、Copilot との連携 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
   <section class="shell block" id="cases">
     <div class="eyebrow">03 &nbsp;/&nbsp; 検証事例</div><h2>引き継ぎで見落としがちな 3 つの点</h2>
     <div class="stories"><article><span>Git × 4</span><h3>コミットごとに再検証？</h3><p>4 コミットで 9 件を判定。コミット単位では 6 件、ファイル単位でも 2 項目が同居したため 1 件の余分な確認が発生しました。</p></article><article><span>Python → Node.js</span><h3>元に戻しても再検証？</h3><p>2 つの作業コピーで 5 段階を検証。復元だけでは失敗記録が残ります。再テストして新しい記録を渡します。</p></article><article><span>Codex Desktop → CLI</span><h3>新しいセッションで分かること</h3><p>デスクトップから明示的に渡した記録を Codex CLI が読み、cart.py の変更を指摘。テストはデスクトップで実行しました。</p></article></div>
+    <p>一致を確認できるのは登録したファイルのみです。引き継ぎでテストは実行されません。依存関係や環境の変化は別に確認してください。</p>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README_ja.md">追加の事例 · 子リポジトリから Codex と Copilot に何が見えるか <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
-  <div class="band">
-    <section class="shell two" id="adopt">
-      <div><h2>自分のプロジェクトで試す</h2><p>ツールと対象プロジェクトを AI に渡し、依頼文を貼り付けます。書き込む前にプレビューを確認し、新しいセッションで実際のタスクを検証してください。</p>
-        <a class="link" href="../ja/first-handoff/index.html">初めての引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md">試用結果を共有 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
-      <div class="request"><button type="button" data-clip="request" data-done="コピーしました" data-error="手動でコピー">依頼文をコピー</button><p id="request">このプロジェクトに AI Project OS を導入してください。まず既存のルールと Git の管理範囲を読み取り専用で調べてください。私もプロジェクトも記録言語を指定していない場合は、最初に「ログ、メモリ、引き継ぎにはどの言語を使いますか？ 中国語（既定）、英語、日本語、ロシア語から選べます」と聞き、回答を待ってから書き込んでください。変更予定を示し、元のルールを保ったまま、許可された範囲で作業してください。最後に診断と実際のタスク一件で結果を確認してください。</p></div>
-    </section>
-  </div>
 </main>
 
 <footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README_ja.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING_ja.md">参加する</a><a href="https://github.com/gaogushenling/ai-project-os/releases">リリース</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>

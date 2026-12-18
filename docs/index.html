@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Project OS · AI 编程的项目记忆与交接</title>
-  <meta name="description" content="AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。">
+  <title>AI Project OS · AI 编程的项目记忆与协作框架</title>
+  <meta name="description" content="把开发规范、设计决策和排错经验保存在 Git 仓库里。换模型、换工具或开新会话，AI 都可以读取同一份项目记录。">
   <meta name="theme-color" content="#f7f8f4">
-  <meta property="og:title" content="AI Project OS · AI 编程的项目记忆与交接">
+  <meta property="og:title" content="AI Project OS · AI 编程的项目记忆与协作框架">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。">
+  <meta property="og:description" content="把开发规范、设计决策和排错经验保存在 Git 仓库里。换模型、换工具或开新会话，AI 都可以读取同一份项目记录。">
   <meta property="og:image" content="https://raw.githubusercontent.com/gaogushenling/ai-project-os/main/examples/reports/cart-zh.png">
   <meta property="og:url" content="https://gaogushenling.github.io/ai-project-os/">
   <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/">
@@ -34,16 +34,16 @@
 <main id="home">
   <div class="hero shell">
     <div class="pitch">
-      <div class="eyebrow"><i></i>AI 编程 · 跨会话交接</div>
-      <h1>上次测试通过，<br><em>现在还算数吗？</em></h1>
-      <p>AI Project OS 把项目规则、测试命令和交接记录留在 Git 里。换人或换 AI 时，先核对文件，再决定哪些测试需要重跑。</p>
-      <div class="actions"><a class="solid" href="#try">在本地试一次 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="./site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> 看 25 秒演示</a></div>
+      <div class="eyebrow"><i></i>AI 编程 · 项目记忆与协作</div>
+      <h1>代码有 Git，<br><em>AI 有 Project OS。</em></h1>
+      <p>把开发规范、设计决策和排错经验保存在 Git 仓库里。换模型、换工具或开新会话，AI 都可以读取同一份项目记录。</p>
+      <div class="actions"><a class="solid" href="#adopt">接入我的项目 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="ghost" href="./site/preview.mp4" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></svg> 看 25 秒演示</a></div>
       <a class="small-link trial-link" href="./read-handoff/index.html">免安装 · 让你的 AI 读一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
     </div>
     <section class="replay" aria-labelledby="replay-heading">
-      <div class="caption"><h2 id="replay-heading">切换改动，查看实测结果</h2><span>CART-7</span></div>
-      <div class="choices" role="group" aria-label="切换改动，查看实测结果"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">原始状态</button>
+      <div class="caption"><h2 id="replay-heading">交接示例 · 选择改动</h2><span>CART-7</span></div>
+      <div class="choices" role="group" aria-label="交接示例 · 选择改动"><button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;  return price * qty&quot;,&quot;after&quot;:&quot;  total(6, 3) == 18&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">原始状态</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;notes.md&quot;,&quot;before&quot;:&quot;  &quot;,&quot;after&quot;:&quot;+ Documentation only&quot;,&quot;signal&quot;:&quot;两份文件均未变化&quot;,&quot;failed&quot;:false,&quot;test&quot;:&quot;通过 · 18 = 18&quot;}" aria-pressed="false">只改文档</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 已变，需重测&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失败 · 9 ≠ 18&quot;}" aria-pressed="true">代码未提交</button>
 <button type="button" data-scene="{&quot;file&quot;:&quot;cart.py&quot;,&quot;before&quot;:&quot;− return price * qty&quot;,&quot;after&quot;:&quot;+ return price + qty&quot;,&quot;signal&quot;:&quot;cart.py 已变，需重测&quot;,&quot;failed&quot;:true,&quot;test&quot;:&quot;失败 · 9 ≠ 18&quot;}" aria-pressed="false">已提交错误</button>
@@ -61,16 +61,32 @@
           <div><dt>实际重测</dt><dd id="test" class="fail">失败 · 9 ≠ 18</dd></div>
         </dl>
       </div>
-      <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-zh.png">查看回归时的报告 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <div class="viz-links">
+        <a class="small-link" href="#benchmark">在本地复现交接示例 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="small-link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/reports/cart-zh.png">查看回归时的报告 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </div>
     </section>
   </div>
-  <div class="band">
-    <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; 快速开始</div><h2>三行命令，复现一次误判</h2><p>需要 Git 和 Python 3.11+。下载 ZIP 后解压，打开包含 scripts/aios.py 的目录，只运行最后一行。示例使用临时仓库，无需模型或密钥。</p>
+  <div class="band" id="try">
+    <section class="shell two" id="adopt">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; 快速开始</div><h2>让 AI 读懂你的项目</h2><p>用编程助手打开项目，粘贴接入请求。如果助手无法访问 GitHub，下载工具包并告诉它解压目录。看过修改预览后，再决定是否写入。</p>
         <div class="viz-links">
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">在发行页选择 ai-project-os-3.4.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="./first-handoff/index.html">第一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">分享试用结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div></div>
+      <div class="request">
+        <button type="button" data-clip="request" data-done="已复制" data-error="请手动复制">复制接入请求</button>
+        <p id="request">帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。<br>
+https://github.com/gaogushenling/ai-project-os</p>
+      </div>
+    </section>
+    <section class="shell two" id="benchmark">
+      <div><h2>在本地复现交接示例</h2><p>需要 Git 和 Python 3.11+。下载 ZIP 后解压，打开包含 scripts/aios.py 的目录，只运行最后一行。示例使用临时仓库，无需模型或密钥。</p>
+        <div class="viz-links">
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/releases/latest">在发行页选择 ai-project-os-3.4.0.zip <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/getting-started.md">阅读接入指南 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">遇到问题？ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         </div></div>
       <div class="terminal">
@@ -99,23 +115,15 @@ cd ai-project-os
   </div>
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; 能力对照</div><h2>已经有 AGENTS.md，还需要什么？</h2>
-    <div class="compare"><article><h3>项目规则</h3><p>在 AGENTS.md 里写清楚如何测试，哪些目录不能修改。</p></article><article><h3>会话记忆</h3><p>保留你的习惯和讨论背景。换工具时要确认对方能否读取这些内容。</p></article><article><h3>可复用技能</h3><p>把排查、评审等重复工作写成 Skill，让步骤可以复用。</p></article><article><h3>可核对的交接</h3><p>用 AI Project OS 记录每次任务的验证结果与文件指纹。接手时对照当前文件。</p></article></div>
-    <p>文件一致只能说明选定的输入没变。工具不会凭一条交接记录重新执行测试，遗漏的依赖和环境变化仍需另查。</p>
+    <div class="compare"><article><h3>项目规则</h3><p>在 AGENTS.md 里写清楚如何测试，哪些目录不能修改。</p></article><article><h3>会话记忆</h3><p>保留你的习惯和讨论背景。换工具时要确认对方能否读取这些内容。</p></article><article><h3>可复用技能</h3><p>把排查、评审等重复工作写成 Skill，让步骤可以复用。</p></article><article><h3>项目记忆</h3><p>把团队做过的决定、解决过的问题和任务进度记入仓库。下一位开发者或 AI 可以查看原因，继续工作。</p></article></div>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/tools.md">查看 Codex、Claude Code、Cursor 和 Copilot 的接入方法 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
   <section class="shell block" id="cases">
     <div class="eyebrow">03 &nbsp;/&nbsp; 实测案例</div><h2>三次交接，三个容易漏掉的细节</h2>
     <div class="stories"><article><span>Git × 4</span><h3>只看提交号，会多查几次？</h3><p>用本仓库的四个提交回放九次判断。按提交号多查六次，按文件多查一次。两项结论共用一个文件，仍有误报。</p></article><article><span>Python → Node.js</span><h3>代码恢复了，为什么还得重测？</h3><p>两个工作副本，五个步骤。上一条记录仍是失败，恢复文件后要重新测试、记录，再生成新包。</p></article><article><span>Codex Desktop → CLI</span><h3>新会话能读懂哪里变了？</h3><p>桌面端生成交接包，显式传给 Codex CLI。它指出 cart.py 已变并建议重测。测试由桌面端运行。</p></article></div>
+    <p>文件一致只能说明选定的输入没变。工具不会凭一条交接记录重新执行测试，遗漏的依赖和环境变化仍需另查。</p>
     <a class="link" href="https://github.com/gaogushenling/ai-project-os/blob/main/examples/cases/README.md">更多案例 · Codex 和 Copilot 在子仓里能读到什么？ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </section>
-  <div class="band">
-    <section class="shell two" id="adopt">
-      <div><h2>在自己的项目里试一次</h2><p>让 AI 同时读到工具包和目标项目。复制这段请求，先看预演，再确认写入。新会话中用一个真实任务检查效果。</p>
-        <a class="link" href="./first-handoff/index.html">第一次交接 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="link" href="https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md">分享试用结果 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
-      <div class="request"><button type="button" data-clip="request" data-done="已复制" data-error="请手动复制">复制接入请求</button><p id="request">帮我接入 AI Project OS。先只读检查项目规则和 Git 边界。如果我和项目都没指定记录语言，请先问我“项目日志、记忆和交接用哪种语言？中文（默认）、英语、日语还是俄语？”等我回答后再写入。展示预演，保留原有规则，只执行已授权的操作。最后用体检和一次真实任务验证。</p></div>
-    </section>
-  </div>
 </main>
 
 <footer class="shell"><strong>AI Project OS</strong><a href="https://github.com/gaogushenling/ai-project-os/blob/main/README.md">README</a><a href="https://github.com/gaogushenling/ai-project-os/blob/main/CONTRIBUTING.md">参与贡献</a><a href="https://github.com/gaogushenling/ai-project-os/releases">版本发布</a><a href="https://github.com/gaogushenling/ai-project-os">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>

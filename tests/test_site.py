@@ -27,6 +27,20 @@ class Page(HTMLParser):
 
 
 class SiteTests(unittest.TestCase):
+    def test_homepage_leads_to_the_project_setup_request(self):
+        for lang in ("zh", "en", "ja", "ru"):
+            with self.subTest(lang=lang):
+                base = DOCS if lang == "zh" else DOCS / lang
+                home = (base / "index.html").read_text(encoding="utf-8")
+                self.assertIn('<a class="solid" href="#adopt">', home)
+                section = home.split('id="adopt"', 1)[1].split("</section>", 1)[0]
+                self.assertIn('data-clip="request"', section)
+                prompt = section.split('id="request">', 1)[1].split("</p>", 1)[0]
+                self.assertIn("https://github.com/gaogushenling/ai-project-os", prompt)
+                self.assertIn("AI Project OS", prompt)
+                self.assertNotIn("aios.py benchmark", prompt)
+                self.assertLess(home.index('id="request"'), home.index('id="commands"'))
+
     def test_localized_pages_match_the_real_cart(self):
         subprocess.run([sys.executable, "-B", "scripts/build_site.py", "--check"], cwd=ROOT, check=True)
         result = subprocess.check_output([sys.executable, "-B", "scripts/aios.py", "benchmark",

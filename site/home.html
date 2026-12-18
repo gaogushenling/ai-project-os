@@ -4,7 +4,7 @@
       <div class="eyebrow"><i></i>$eyebrow</div>
       <h1>$headline<br><em>$second</em></h1>
       <p>$description</p>
-      <div class="actions"><a class="solid" href="#try">$cta $arrow</a><a class="ghost" href="$prefix/site/preview.mp4" id="play">$video $watch</a></div>
+      <div class="actions"><a class="solid" href="#adopt">$cta $arrow</a><a class="ghost" href="$prefix/site/preview.mp4" id="play">$video $watch</a></div>
       <a class="small-link trial-link" href="./read-handoff/index.html">$trialLink $arrow</a>
       <div class="note">Python 3.11+ <b>·</b> Git <b>·</b> Apache-2.0</div>
     </div>
@@ -23,16 +23,32 @@
           <div><dt>$actual</dt><dd id="test" class="fail">$failed · 9 ≠ 18</dd></div>
         </dl>
       </div>
-      <a class="small-link" href="$blob/examples/reports/cart-$lang.png">$showreport $out</a>
+      <div class="viz-links">
+        <a class="small-link" href="#benchmark">$trytitle $arrow</a>
+        <a class="small-link" href="$blob/examples/reports/cart-$lang.png">$showreport $out</a>
+      </div>
     </section>
   </div>
-  <div class="band">
-    <section class="shell two" id="try">
-      <div><div class="eyebrow">01 &nbsp;/&nbsp; $start</div><h2>$trytitle</h2><p>$trynote</p>
+  <div class="band" id="try">
+    <section class="shell two" id="adopt">
+      <div><div class="eyebrow">01 &nbsp;/&nbsp; $start</div><h2>$adopttitle</h2><p>$adoptnote</p>
         <div class="viz-links">
           <a class="link" href="$repo/releases/latest">$ziplink $out</a>
           <a class="link" href="$blob/docs/getting-started$suffix.md">$guide $arrow</a>
           <a class="link" href="$walklink">$intro $arrow</a>
+          <a class="link" href="$repo/issues/new?template=field-report$suffix.md">$feedback $arrow</a>
+        </div></div>
+      <div class="request">
+        <button type="button" data-clip="request" data-done="$copied" data-error="$copyError">$copyPrompt</button>
+        <p id="request">$prompt<br>
+$repo</p>
+      </div>
+    </section>
+    <section class="shell two" id="benchmark">
+      <div><h2>$trytitle</h2><p>$trynote</p>
+        <div class="viz-links">
+          <a class="link" href="$repo/releases/latest">$ziplink $out</a>
+          <a class="link" href="$blob/docs/getting-started$suffix.md">$guide $arrow</a>
           <a class="link" href="$repo/issues/new?template=field-report$suffix.md">$stuck $out</a>
         </div></div>
       <div class="terminal">
@@ -62,20 +78,12 @@ cd ai-project-os
   <section class="shell block" id="compare">
     <div class="eyebrow">02 &nbsp;/&nbsp; $compare</div><h2>$comparetitle</h2>
     <div class="compare">$comparison</div>
-    <p>$limits</p>
     <a class="link" href="$blob/docs/tools$suffix.md">$toolguide $arrow</a>
   </section>
   <section class="shell block" id="cases">
     <div class="eyebrow">03 &nbsp;/&nbsp; $cases</div><h2>$casetitle</h2>
     <div class="stories">$stories</div>
+    <p>$limits</p>
     <a class="link" href="$blob/examples/cases/README$suffix.md">$caseguide $arrow</a>
   </section>
-  <div class="band">
-    <section class="shell two" id="adopt">
-      <div><h2>$adopttitle</h2><p>$adoptnote</p>
-        <a class="link" href="$walklink">$intro $arrow</a>
-        <a class="link" href="$repo/issues/new?template=field-report$suffix.md">$feedback $arrow</a></div>
-      <div class="request"><button type="button" data-clip="request" data-done="$copied" data-error="$copyError">$copyPrompt</button><p id="request">$prompt</p></div>
-    </section>
-  </div>
 </main>
