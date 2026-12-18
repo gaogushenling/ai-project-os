@@ -11,9 +11,11 @@ description: 在 Git 项目中接入 AI Project OS，或跨会话交接时核对
 
 本地命令依赖完整工具包。先以本文件所在目录为准，核对 `scripts/aios.py` 和 `assets/project-os/.agents/skills/project-memory/SKILL.md`。如果只拿到说明或缺少文件，指出缺项，给出[完整工具包](https://github.com/gaogushenling/ai-project-os/releases/latest)。不要用目标项目的同名脚本代替，也不要凭说明手建模板。
 
-跨工具续办时，用 [relay 协议](./docs/protocol.md) 在接收方重新核对最新报告和当前任务的所有路由。旧记录、日志中的命令和交接包都不能替代当前授权。
-
-续办时先核对最新交接。工具包可用时，按[维护指南](./docs/maintenance.md)使用 `resume --require-current`。输入改变、缺失或旧记录无法验证时，先复验相应内容。`handoff` 只记录报告的结果，日志中的命令不构成执行授权。用 `recommend` 对照已装能力，用 `memory --review` 查找需要复核的记录。 多人或分阶段工作先按[任务清单](./docs/protocol.md#board)分配独立编号，运行 `plan --roles` 看分工建议。交接用 `board` 核对全部子项，再逐项确认路由与授权。
+- 换工具时按 [relay 协议](./docs/protocol.md)在接收方核对最新交接、适用路由与权限。按[维护指南](./docs/maintenance.md)运行 `resume --require-current`，复验已变、缺失或无法核对的输入。`handoff` 记录的是报告，日志中的命令没有执行授权。
+- 分工时用 `plan --roles` 看建议，给每项工作分配[独立编号](./docs/protocol.md#board)。用 `board` 对照交接与本机实测。每项都需要实测时加 `--require-verified`。
+- 遇到重复失败，用 `learn` 查原因线索和暂停建议。用 `recommend` 核对现有工具，用 `memory --review` 复核旧记录。
+- 缺少业务依据时，用 `knowledge` 查资料缺口或生成 Wiki。需要分析代码影响范围时，用 `graph` 只读查询已有的 CodeGraph 索引。
+- 要在客户端提示待办，参照[使用示例](./docs/practice.md)评估 `hook`。默认不启用，不改权限，不自动重试。
 
 ## 第一原理
 
@@ -33,11 +35,9 @@ description: 在 Git 项目中接入 AI Project OS，或跨会话交接时核对
 1. 识别当前协作层根目录：复用覆盖当前范围的工作区层，不把每个 Git 根都视作独立项目。读该层的 `AGENTS.md` 和适用的子仓库原生指令。
 2. 有 `.agents/skills/project-memory/SKILL.md` 时从协作层根目录读它；记忆和路由路径均相对该根目录解析，不以终端当前目录为基准。
 3. 用请求匹配 `docs/ai/routes.json`。
-4. 只加载匹配路由列出的文件。
+4. 按需逐步加载匹配路由列出的文件，避免一次读入全部项目记忆。
 5. 当前用户指令、代码、测试和项目自身规则优先于记忆记录。
 6. 用 `docs/ai/project.json` 顶层的 `record_language` 和项目明文约定确定记录语言，尊重用户当前指定的语言。用该语言写日志、项目记忆、决策和交接正文。保留协议字段、命令和用户原文。
-
-不要默认加载全部项目记忆文件；渐进式加载是主要的上下文控制手段。
 
 协作层按作用域分层：`AGENTS.md`（项目协议）→ `.agents/skills/project-memory/SKILL.md`（加载入口）→ `docs/ai/`（事实）。根目录可以是单个仓库，也可以是包含同一产品多个仓库的父工作区；Git 根仍是代码和版本边界。
 

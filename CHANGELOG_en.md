@@ -2,6 +2,20 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.6.0
+
+2026-12-18
+
+| Question | Where to look |
+| --- | --- |
+| Which tasks are waiting? | `board` shows local check results alongside progress. A failed prerequisite holds up dependent tasks. |
+| Why does a failure keep coming back? | `learn` groups failure signals and labels hypotheses and unknown causes. Each draft lists evidence, scope, a check and a rollback for human review. `capture --retry-limit` can stop repeated failures under the same conditions. |
+| What does this term mean here? | `knowledge` selects reading material from a glossary and rule index using the task and failure clues. It flags missing or conflicting definitions, expired rules and changed sources, and can render a project wiki in Markdown. |
+| How did runs using a tool go? | `learn --tools` summarizes measured runs explicitly linked to a Skill or MCP server. It marks missing data and small samples. Pass rates cannot establish causality. |
+| Where do I pick up in another tool? | `graph` reads cross-file references from an existing CodeGraph index. `hook` can return handoff reminders for `SessionStart` and `Stop` events in compatible clients. |
+
+[Examples and requirements](./docs/practice_en.md)
+
 ## 3.5.0
 
 The UI can be ready while API integration is still pending. A shared table shows progress, owners and which reviews must wait. Single-task handoffs still work as before. [Try the board](./docs/protocol_en.md#board)

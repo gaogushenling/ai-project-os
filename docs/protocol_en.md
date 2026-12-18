@@ -86,8 +86,20 @@ python scripts/aios.py handoff --target ../notes --task EXPORT-1-ui --summary "W
 
 Once you have access, try the download in a browser. Record another handoff with **the same ID** and update the summary and next step. Use `--result passed` only on success or `--result failed` on failure. An extra `--file` can track an actual screenshot that’s safe to share in the project. Each handoff must match the plan’s `check` exactly with `--check` and cover every entry in `files` with `--file`.
 
-Run `board` again in the next session. In the demo, the API passed but the UI check is still pending. The reviewer waits for the UI check and the overall status remains `blocked`. When a dependency gets a newer handoff, review the updated result and record the dependent check again. `ready_for_review` means the reports meet the plan. Follow the project’s own acceptance and approval process before delivery.
+Run `board` again in the next session. In the demo, the API developer reported a pass. The UI check is pending, so the reviewer must wait and the plan stays `blocked`. If a dependency gets a newer handoff, inspect the new result and record the dependent check again. At `ready_for_review`, follow the project’s own acceptance and approval process.
 
-`board` is read-only and returns JSON by default. For an English table, add `--format markdown --lang en`. With `--require-current`, a blocked plan exits 1 and invalid input exits 2. If the log changes during a read, the tool reads it again. If it keeps changing, retry later.
+### What if the handoff says “passed” but a local check failed?
+
+Read both columns on the same row. `tasks[].status` describes the handoff. `tasks[].feedback.status` describes the local evidence. For each task with a local `capture` record, `board` uses the same checks as `feedback`. Failed, stale, incomplete or unresolved checks block the task and its dependents. Writing `passed` in a handoff cannot clear that block.
+
+| Option | If a task has no local record | Exit code for a blocked plan |
+| --- | --- | --- |
+| Default | Mark it `unknown` and keep the original handoff rules | 0 if the report was produced |
+| `--require-current` | Same as default | 1 |
+| `--require-verified` | Block until each task has a current handoff and `verified` local checks | 1 |
+
+`board` is read-only and returns JSON by default. Add `--format markdown --lang en` for an English table. Invalid input, a corrupt journal or an unstable read returns 2. If a check is running, wait until it finishes before reading again.
+
+The whole board defaults to `--route verify --action change`. Supply the actual `--action`, repeat `--route` in the original order and repeat `--risk` for additional risks. If routes vary by task or a check was bound to preflight conditions, run `feedback` separately with the original inputs for each task. The plan grants no permissions. See [local checks and handoffs](./practice_en.md).
 
 For longer tasks, record the next step and any approvals needed with `--next` at each milestone. Add `--usage` or `--token-budget 50000` to the command for your plan to see [local measurements](./outcomes_en.md) (`observed`) for the listed subtasks, grouped by source. Missing data stays blank. Each source is compared with the budget separately. The warning cannot stop the model.

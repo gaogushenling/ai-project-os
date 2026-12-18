@@ -1,24 +1,39 @@
 """Short human-readable companion to the machine-readable board."""
 import re
 
+if __package__:
+    from .feedback_report import ACTIONS, LANGUAGES
+else:
+    from feedback_report import ACTIONS, LANGUAGES
+
 
 LABELS = {
-    "zh": ("可提交复核", "还有待办", "子任务", "负责人", "验收要求", "最近记录", "下一步",
+    "zh": ("可提交复核", "还有待办", "子任务", "负责人", "验收要求", "交接记录", "下一步",
            "等待", "写入冲突", "可先处理", "已记录用量", "无计量记录", "已达到预算",
-           "只核对清单中各项的交接记录和文件。请另行确认实际效果和操作授权。",
+           "实测列来自本机检查记录。请另行确认实际效果和操作授权。",
            "用真实页面检查窄屏和宽屏、键盘焦点、空列表与长列表，保留截图和问题。"),
-    "en": ("Ready for review", "Open items", "Task", "Owner", "Acceptance check", "Latest report", "Next",
+    "en": ("Ready for review", "Open items", "Task", "Owner", "Acceptance check", "Handoff", "Next",
            "Waiting for", "Conflicting writes", "Start with", "Recorded usage", "No meter", "Budget reached",
-           "Only listed handoffs and inputs were checked. Verify the outcome and permissions separately.",
+           "Checks come from local records. Verify the outcome and permissions separately.",
            "Open the page at narrow and wide widths. Check focus, empty and long lists. Keep screenshots and findings."),
-    "ja": ("レビュー可能", "未解決の項目あり", "作業", "担当", "確認条件", "最新の記録", "次の作業",
+    "ja": ("レビュー可能", "未解決の項目あり", "作業", "担当", "確認条件", "引き継ぎ", "次の作業",
            "先行作業", "書き込み競合", "着手可能", "記録済み使用量", "計測なし", "予算に到達",
-           "一覧の引き継ぎ記録と入力ファイルのみを照合しました。実際の動作と権限は別途確認してください。",
+           "実測欄はローカルの検証記録に基づきます。実際の動作と権限は別途確認してください。",
            "実画面で狭い幅と広い幅、フォーカス、空の一覧と長い一覧を確認し、画像と指摘事項を残します。"),
-    "ru": ("Можно проверять", "Остались задачи", "Задача", "Ответственный", "Критерий", "Последняя запись", "Далее",
+    "ru": ("Можно проверять", "Остались задачи", "Задача", "Ответственный", "Критерий", "Передача", "Далее",
            "Ожидает", "Конфликт записи", "С чего начать", "Расход по записям", "Нет замеров", "Бюджет исчерпан",
-           "Сверены только указанные отчёты и файлы. Отдельно проверьте результат и права доступа.",
+           "Проверки взяты из локальных записей. Отдельно проверьте результат и права доступа.",
            "Проверьте страницу на узком и широком экранах, фокус, пустые и длинные списки. Сохраните снимки и замечания."),
+}
+
+CHECKS = {
+    "header": ("本机实测", "Local checks", "ローカル実測", "Локальные проверки"),
+    "unknown": ("无记录", "No local record", "記録なし", "Нет записи"),
+    "verified": ("通过", "Passed", "合格", "Пройдены"),
+    "stop": ("失败", "Failed", "失敗", "Ошибка"),
+    "review": ("需复核", "Review needed", "要確認", "Нужна сверка"),
+    "incomplete": ("未完成", "Incomplete", "未完了", "Не завершены"),
+    "stale": ("实测已过期", "Stale checks", "古い記録", "Проверки устарели"),
 }
 
 STATES = {
@@ -67,7 +82,7 @@ def literal(value):
 def markdown(result, lang):
     (ready, blocked, task, owner, check, status, follow, waiting, conflict,
      first, usage, unknown, limit, note, visual) = LABELS[lang]
-    index = ("zh", "en", "ja", "ru").index(lang)
+    index = LANGUAGES.index(lang)
     title = ready if result["status"] == "ready_for_review" else blocked
     prefix = ("模拟演示 · ", "Demo · ", "デモ · ", "Демо · ")[index] if result.get("source") == "demo" else ""
     lines = [f"## {prefix}{literal(result['task'])} · {title}", "", literal(result["goal"]), ""]
@@ -75,15 +90,23 @@ def markdown(result, lang):
         lines.append(f"- **{conflict}** · {literal(item['file'])} · {', '.join(map(literal, item['tasks']))}")
     if result["actionable"]:
         lines.append(f"- **{first}** · {', '.join(map(literal, result['actionable']))}")
-    lines += ["", f"| {task} | {owner} | {check} | {status} | {follow} |", "|---|---|---|---|---|"]
+    measured = CHECKS["header"][index]
+    lines += ["", f"| {task} · {owner} | {check} | {status} | {measured} | {follow} |", "|---|---|---|---|---|"]
     for row in result["tasks"]:
         state = STATES[row["status"]][index]
         if row["conflict"]:
             state += " · " + conflict
         if row["blocked_by"]:
             state += f" · {waiting} " + ", ".join(map(literal, row["blocked_by"]))
-        lines.append(f"| {literal(row['id'])} | {literal(row['owner'])} | {literal(row['check'])} "
-                     f"| {state} | {literal(row['next'] or '—')} |")
+        local = row["feedback"]
+        outcome = local["status"]
+        if outcome == "incomplete" and ("stale" in local["checks"].values() or local["formal"] == "stale"):
+            outcome = "stale"
+        follow_up = row["next"] or "—"
+        if row["status"] == "current" and row["id"] in result["actionable"]:
+            follow_up = ACTIONS[local["next_step"]][index]
+        lines.append(f"| {literal(row['id'])} · {literal(row['owner'])} | {literal(row['check'])} "
+                     f"| {state} | {CHECKS[outcome][index]} | {literal(follow_up)} |")
     ui = [literal(row["id"]) for row in result["tasks"] if "ui" in row["suggested_checks"]]
     if ui:
         lines += ["", f"**{', '.join(ui)}** · {visual}"]

@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 需要 Git 和 Python 3.11 或更高版本。下载后可以离线运行，无需模型或密钥。
 
-也可以[下载 ai-project-os-3.5.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行上面的最后一行。
+也可以[下载 ai-project-os-3.6.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行上面的最后一行。
 
 演示会在[三个临时项目](./examples/README.md)里写入一条任务记录，再用新进程找回 `DEMO-7`。每个项目都应从 `partial` 变为 `ready`。[报告运行问题](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)
 
@@ -182,7 +182,10 @@ python scripts/aios.py validate --target ../notes --strict
 | --- | --- |
 | [明确目标](./SKILL.md) | 根据你要的结果确定改动范围、失败情形和验收办法 |
 | [任务分工](./docs/feedback.md) | 小改动由一个助手完成，大任务拆开并行做，最后统一复核 |
+| [业务知识](./docs/practice.md) | 把术语、规则和出处整理成项目 Wiki，标出缺失或互相矛盾的定义 |
 | [协作进度](./docs/protocol.md#board) | 分开看每项工作的负责人、验收条件和阻塞，换会话也能接着做 |
+| [反复失败](./docs/practice.md) | 对照前几次失败，区分已知原因和待查线索，避免照原样重试 |
+| [可选接入](./docs/practice.md) | 用已有 CodeGraph 索引找调用关系，或在会话开始和结束时提示未完成的任务 |
 | [按需读文档](./docs/maintenance.md) | 按开发、审查、验证或运维任务查资料，保留必读规则 |
 | [处理冲突](./SKILL.md) | 核对文档、代码和纠错记录的更新时间，保留仍有效的约束 |
 | [权限确认](./docs/getting-started.md) | 对发布、数据库变更等操作重新确认权限，旧日志不能代替授权 |
@@ -219,6 +222,8 @@ python scripts/aios.py validate --target ../notes --strict
 | 定位资料 | `context` `focus` |
 | 整理记忆 | `memory` |
 | 交接任务 | `handoff` `resume` `relay` `board` |
+| 知识与复盘 | `knowledge` `learn` |
+| 可选工具 | `graph` `hook` |
 | 选择和安装工具 | `catalog` `recommend` `install` |
 | 跨平台校验 | `portable-locks` |
 | 比对与验收 | `snapshot` `plan` `preflight` `feedback` |
@@ -244,7 +249,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [安装排错](./docs/adoption.md) · [升级与回退](./docs/upgrade.md) · [更新记录](./CHANGELOG.md) · [参与贡献](./CONTRIBUTING.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.5.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.6.0
 
 ## 社区
 

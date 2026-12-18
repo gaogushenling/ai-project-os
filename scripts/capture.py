@@ -225,6 +225,35 @@ def execute(root: Path, command: list[str], timeout: int) -> dict:
             "timed_out": timed_out, "output_sha256": hashes[0] if hashes else None}
 
 
+def failure_signature(row):
+    """Only compare stable, bound failures. The output digest is a symptom, not a diagnosis."""
+    if (not row["bind"] or row["end_head"] != row["head"]
+            or row["end_dirty"] != row["dirty"]):
+        return None
+    if row["timed_out"]:
+        return ("timeout",)
+    if row["result"] == "failed":
+        return ("exit", row["exit_code"], row["output_sha256"])
+    return None
+
+
+def retry_streak(stream, candidate):
+    """Both callers supply one validated task and formality stream in append order."""
+    signature = None
+    count = 0
+    for row in reversed(stream):
+        if row["check"] != candidate["check"]:
+            continue
+        if any(row[key] != candidate[key] for key in ("bind", "head", "dirty")):
+            break
+        signal = failure_signature(row)
+        if not signal or (signature and signature != signal):
+            break
+        signature = signal
+        count += 1
+    return count
+
+
 def capture(root: Path, args, command: list[str]) -> dict:
     observations._identifier(args.task)
     observations._identifier(args.check)
@@ -232,6 +261,9 @@ def capture(root: Path, args, command: list[str]) -> dict:
     require(not args.apply or args.run, "run-required")
     require(not (args.run and args.formal and not args.apply), "formal-requires-apply")
     require(args.bind is None or re.fullmatch(r"[0-9a-f]{64}", args.bind), "invalid-binding")
+    limit = getattr(args, "retry_limit", None)
+    if limit is not None:
+        require(limit > 0 and args.apply and args.bind, "retry-limit-requires-positive-value-apply-and-bind")
     timeout = args.timeout if args.timeout is not None else 900
     require(1 <= timeout <= 86400, "invalid-timeout")
     repo = repo_id(root)
@@ -241,6 +273,10 @@ def capture(root: Path, args, command: list[str]) -> dict:
         stream = [r for r in rows if observations.task_key(r["task"]) == key and r["formal"] == args.formal]
         row = dict(v=1, repo=repo, task=args.task, check=args.check, formal=args.formal, bind=args.bind,
                    attempt=len(stream) + 1, previous=rows[-1]["evidence"] if rows else None, **state(root))
+        if limit is not None:
+            # The writer lock covers inspection, decision and execution. Raising here
+            # discards the temporary stream without replacing the durable journal.
+            require(retry_streak(stream, row) < limit, "retry-limit-reached")
         if not args.run:
             return {"status": "preview", "record": row}
         row["at"] = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
@@ -287,6 +323,7 @@ def main(argv=None) -> int:
     parser.add_argument("--task", help="Opaque task ID")
     parser.add_argument("--check", help="Opaque check ID, never a command")
     parser.add_argument("--bind", help="Optional lowercase SHA-256 of the plan or input")
+    parser.add_argument("--retry-limit", type=int, help="Pause after N identical bound failures (requires --run --apply --bind)")
     parser.add_argument("--timeout", type=int, help="Seconds for the direct process (default 900)")
     parser.add_argument("--formal", action="store_true", help="Count this as a formal attempt (requires --apply to run)")
     parser.add_argument("--run", action="store_true", help="Execute the explicitly supplied argument vector")
@@ -301,7 +338,7 @@ def main(argv=None) -> int:
         root = args.target.resolve(strict=True)
         if args.export or args.summary:
             require(split == len(argv) and not (args.run or args.apply or args.formal)
-                    and all(x is None for x in (args.task, args.check, args.bind, args.timeout)), "read-only")
+                    and all(x is None for x in (args.task, args.check, args.bind, args.timeout, args.retry_limit)), "read-only")
             rows = load(root)
             report = export(rows) if args.export else summary(rows)
         else:

@@ -17,7 +17,7 @@ SCRIPTS = ROOT / "scripts"
 DOCUMENTS = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README", "examples/cases/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/practice", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README", "examples/cases/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -68,6 +68,8 @@ def main() -> int:
     args = parser.parse_args()
     documents = check_documentation()
     run(str(SCRIPTS / "aios.py"), "board", "--demo", "--format", "markdown")
+    run(str(SCRIPTS / "aios.py"), "knowledge", "--demo", "--format", "markdown")
+    run(str(SCRIPTS / "aios.py"), "learn", "--demo")
     run(str(SCRIPTS / "aios.py"), "plan", "--demo")
     run(str(SCRIPTS / "aios.py"), "feedback", "--demo")
     run(str(SCRIPTS / "aios.py"), "preflight", "--demo")

@@ -2,7 +2,17 @@
 
 [中文](./upgrade.md) | **English** | [日本語](./upgrade_ja.md) | [Русский](./upgrade_ru.md)
 
-Kit v3.5.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+## After updating the kit
+
+Kit v3.6.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+
+Single-task handoffs, the recording language and history stay intact. `board` checks local results when available. With no measurements it still shows progress from handoffs. Add `--require-verified` to block review when evidence is missing.
+
+The retry limit is off by default. When using `capture --retry-limit`, include the inputs, command and timeout in the `--bind` digest. Recompute it when these change. The kit never edits rules, builds a CodeGraph index, installs tools, enables hooks or changes permissions automatically.
+
+[Try the optional features](./practice_en.md)
+
+## Upgrading older collaboration templates
 
 Run these commands from the kit with Python 3.11 or newer. Replace `../notes` with your existing collaboration root. Stop other writers and review uncommitted changes first. Run the first command and review its output before applying the update.
 

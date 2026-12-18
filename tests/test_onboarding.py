@@ -167,7 +167,7 @@ class OnboardingTests(unittest.TestCase):
             en, zh = directory / f"{base}_en.md", directory / f"{base}.md"
             self.assertIn(zh.name, en.read_text(encoding="utf-8"))
             self.assertIn(en.name, zh.read_text(encoding="utf-8"))
-        self.assertEqual("AI Project OS 3.5.0", self.cli("--version").stdout.strip())
+        self.assertEqual("AI Project OS 3.6.0", self.cli("--version").stdout.strip())
         self.assertIn("demo", self.cli("check", "--help").stdout)
 
     def test_examples_show_outcomes_without_touching_the_checkout(self):

@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
 
-You can also [download ai-project-os-3.5.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
+You can also [download ai-project-os-3.6.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
 
 The demo saves a task in [three sample projects](./examples/README_en.md) and retrieves `DEMO-7` in a fresh process. Each project should go from `partial` to `ready`. [Report a problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
@@ -182,7 +182,10 @@ For multiple repositories, open the [parent workspace](./docs/workspace_en.md). 
 | --- | --- |
 | [Define the goal](./SKILL_en.md) | Use the requested outcome to decide scope, failure cases and acceptance checks |
 | [Divide tasks](./docs/feedback_en.md) | Use one owner for small changes. Split independent work and review the combined result. |
+| [Business rules](./docs/practice_en.md) | Build a project wiki of terms, rules and sources. See missing or conflicting definitions. |
 | [Shared progress](./docs/protocol_en.md#board) | See owners, acceptance checks and blockers for every part of a task across sessions |
+| [Repeated failures](./docs/practice_en.md) | Compare failed runs, separate observed facts from leads and avoid repeating the same attempt. |
+| [Optional integrations](./docs/practice_en.md) | Trace callers in an existing CodeGraph index or get reminders about unfinished tasks when a session starts or ends. |
 | [Select context](./docs/maintenance_en.md) | Match docs to development, review, testing or operations while keeping required rules |
 | [Resolve conflicts](./SKILL_en.md) | Compare dates across docs, code and corrections and keep constraints that still apply |
 | [Confirm permissions](./docs/getting-started_en.md) | Recheck approval for releases and database changes. Old logs grant no permission. |
@@ -219,6 +222,8 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 | Find context | `context` `focus` |
 | Review memory | `memory` |
 | Hand off work | `handoff` `resume` `relay` `board` |
+| Knowledge and review | `knowledge` `learn` |
+| Optional tools | `graph` `hook` |
 | Select integrations | `catalog` `recommend` `install` |
 | Check portable locks | `portable-locks` |
 | Plan and verify | `snapshot` `plan` `preflight` `feedback` |
@@ -244,7 +249,7 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 
 [Troubleshooting](./docs/adoption_en.md) · [Upgrades and rollback](./docs/upgrade_en.md) · [Changelog](./CHANGELOG_en.md) · [Contributing](./CONTRIBUTING_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.5.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.6.0
 
 ## Community
 

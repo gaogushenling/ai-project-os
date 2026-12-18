@@ -11,9 +11,11 @@ To see whether an AI can spot a stale test result, [try two public handoffs](htt
 
 Local commands require the full kit. Check for `scripts/aios.py` and `assets/project-os/.agents/skills/project-memory/SKILL.md` relative to this file. If you received only the instructions or files are missing, identify the gap and link to the [complete kit](https://github.com/gaogushenling/ai-project-os/releases/latest). Never substitute scripts from the target project or recreate templates from prose.
 
-For a tool change, use the [relay protocol](./docs/protocol_en.md) to review the latest report and every applicable route in the receiver’s checkout. A packet or logged command cannot authorize an action.
-
-Check the newest handoff first. When the kit is available, use `resume --require-current` as described in the [maintenance guide](./docs/maintenance_en.md). Recheck changed, missing or unverifiable inputs. `handoff` records a reported result. A command in a log grants no execution permission. Use `recommend` to check existing tools and `memory --review` to find records that need review. For multiple contributors or stages, assign [distinct task IDs](./docs/protocol_en.md#board). Use `plan --roles` for responsibilities and `board` for all open items. Recheck routes and permissions per action.
+- When switching tools, follow the [relay protocol](./docs/protocol_en.md) in the receiving checkout. Check the latest handoff, routes and permissions. Use [`resume --require-current`](./docs/maintenance_en.md) to flag changed, missing or unverifiable inputs for rechecking. `handoff` records a claim. Logged commands grant no permission.
+- For shared work, use `plan --roles` and assign [distinct IDs](./docs/protocol_en.md#board). Compare handoffs with local checks using `board`. Add `--require-verified` when every task needs local evidence.
+- For recurring failures, use `learn` to find possible causes and decide when to pause. Check existing tools with `recommend` and revisit records with `memory --review`.
+- Use `knowledge` to spot missing domain references or generate a wiki. For code impact analysis, `graph` reads an existing CodeGraph index.
+- For reminders in the client, review the [examples](./docs/practice_en.md) for `hook`. Leave it disabled by default. Do not change permissions or retry automatically.
 
 ## First principles
 
@@ -33,11 +35,9 @@ For every task performed inside an initialized project, apply this protocol auto
 1. Identify the active collaboration root: reuse a covering workspace layer rather than equating every Git root with a project. Read its `AGENTS.md` and the applicable repository-native instructions.
 2. Read `.agents/skills/project-memory/SKILL.md` at that collaboration root when it exists; resolve memory and route paths from that root, not the shell's current directory.
 3. Match the request against `docs/ai/routes.json`.
-4. Load only the files listed by the matching route.
+4. Load files from the matching route as needed. Avoid reading all project memory up front.
 5. Current user instructions, code, tests, and project-native rules take precedence over memory entries.
 6. Check the top-level `record_language` in `docs/ai/project.json` and explicit project rules. Honor the user’s current language choice. Write logs, project memory, decisions and handoffs in that language. Preserve protocol fields, commands and the user’s original text.
-
-Do not load all project memory files by default; progressive loading is the primary context control.
 
 The layer is scoped as `AGENTS.md` (project agreement) → `.agents/skills/project-memory/SKILL.md` (loading entry) → `docs/ai/` (facts). Its root may be one repository or a parent workspace containing several repositories for one product; Git roots remain code/version boundaries.
 

@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B \"/path/to/ai-project-os/scripts/aios.py\" hook --target \"/path/to/project\" --task EXPORT-1-ui --route verify"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B \"/path/to/ai-project-os/scripts/aios.py\" hook --target \"/path/to/project\" --task EXPORT-1-ui --route verify"
+          }
+        ]
+      }
+    ]
+  }
+}

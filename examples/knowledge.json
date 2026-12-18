@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "total",
+      "kind": "concept",
+      "scope": "cart",
+      "key": "subtotal",
+      "summary": "Subtotal before tax",
+      "source": "docs/cart.md",
+      "signals": [
+        "cart",
+        "小计",
+        "小計",
+        "сумма"
+      ],
+      "requires": [
+        "tax-rate"
+      ]
+    },
+    {
+      "id": "round-once",
+      "kind": "rule",
+      "scope": "cart",
+      "key": "rounding",
+      "summary": "Round at checkout",
+      "source": "docs/cart.md",
+      "signals": [
+        "round",
+        "舍入",
+        "端数",
+        "округление"
+      ]
+    },
+    {
+      "id": "legacy",
+      "kind": "rule",
+      "scope": "cart",
+      "key": "rounding",
+      "summary": "Round each line separately",
+      "source": "docs/legacy.md"
+    }
+  ]
+}

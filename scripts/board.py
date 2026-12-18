@@ -14,12 +14,12 @@ import tempfile
 import unicodedata
 
 if __package__:
-    from . import handoff, metrics, observations, plan, relay
+    from . import capture, feedback, handoff, metrics, observations, plan, relay
     from ._common import RECORD_LANGUAGES, plain_target, report_language
     from .find_handoffs import LOGS, MAX_FILES, portable_path, safe_text, unique_keys
     from .board_report import localize_example, markdown
 else:
-    import handoff, metrics, observations, plan, relay
+    import capture, feedback, handoff, metrics, observations, plan, relay
     from _common import RECORD_LANGUAGES, plain_target, report_language
     from find_handoffs import LOGS, MAX_FILES, portable_path, safe_text, unique_keys
     from board_report import localize_example, markdown
@@ -112,13 +112,43 @@ def log_versions(root):
     return versions
 
 
-def snapshot(root, tasks):
+def measured_tasks(root):
+    # Old handoff-only workspaces and the offline demo need no Git checkout.
+    # A writer lock or damaged local ledger cannot be treated as absent evidence.
+    require(not plain_target(root, capture.LOCK).exists(), "A check is running. Retry after it finishes.")
+    if not plain_target(root, capture.LEDGER).exists():
+        return set(), None
+    rows = feedback.journal(root)
+    return {observations.task_key(entry["task"]) for entry in rows}, rows[-1]["evidence"] if rows else None
+
+
+def measurement(root, key, measured, routes, action, risks):
+    if observations.task_key(key) not in measured:
+        return {"status": "unknown", "next_step": "run_checks", "authorized": False,
+                "requires_confirmation": None, "formal": None, "checks": {}}
+    # Recompute the binding from the recipient's routes and workspace. Only
+    # summaries leave the local journal, never command output or diagnostic IDs.
+    report = feedback.review(root, key, routes, action=action, risks=risks)
+    return {"status": report["status"], "next_step": report["next_step"], "authorized": False,
+            "requires_confirmation": report["requires_confirmation"], "formal": report["formal"],
+            "checks": {entry["id"]: entry["state"] for entry in report["checks"]}}
+
+
+def snapshot(root, tasks, routes, action, risks):
     # A writer can append a failure to an earlier task while we are checking
     # another. Retry the entire set once instead of mixing log generations.
     for _ in range(2):
         before = log_versions(root)
-        rows = {key: inspect_task(root, item) for key, item in tasks.items()}
-        if before == log_versions(root):
+        measured, generation = measured_tasks(root)
+        rows = {}
+        for key, item in tasks.items():
+            row = inspect_task(root, item)
+            row["feedback"] = measurement(root, key, measured, routes, action, risks)
+            rows[key] = row
+        # The last evidence digest covers the entire append-only chain.
+        latest, final = measured_tasks(root)
+        require(measured <= latest, "Local checks disappeared during inspection")
+        if before == log_versions(root) and generation == final:
             return rows
     raise PlanError("Logs changed during inspection. Retry after the writers finish.")
 
@@ -141,7 +171,8 @@ def position(row):
     return source["path"], source["line"]
 
 
-def build(root, data, *, include_usage=False, token_budget=None):
+def build(root, data, *, include_usage=False, token_budget=None, routes=None, action="change",
+          risks=None, require_verified=False):
     tasks, order = parse_plan(data)
     writers = defaultdict(list)
     for key, item in tasks.items():
@@ -149,7 +180,7 @@ def build(root, data, *, include_usage=False, token_budget=None):
             writers[path_key(name)].append(key)
     conflicts = [{"file": name, "tasks": ids} for name, ids in sorted(writers.items()) if len(ids) > 1]
     disputed = {key for conflict in conflicts for key in conflict["tasks"]}
-    rows = snapshot(root, tasks)
+    rows = snapshot(root, tasks, routes or ["verify"], action, risks)
     for key in order:
         row = rows[key]
         row["blocked_by"] = [dep for dep in row["depends_on"] if not rows[dep]["current"]]
@@ -157,8 +188,11 @@ def build(root, data, *, include_usage=False, token_budget=None):
         if row["status"] == "current" and not row["blocked_by"]:
             if any(position(row) < position(rows[dep]) for dep in row["depends_on"]):
                 row["status"] = "outdated"
-        row["current"] = row["status"] == "current" and not row["blocked_by"] and not row["conflict"]
+        check = row["feedback"]["status"]
+        eligible = check == "verified" or (check == "unknown" and not require_verified)
+        row["current"] = eligible and row["status"] == "current" and not row["blocked_by"] and not row["conflict"]
     result = {"schema_version": 1, "task": data["task"], "goal": data["goal"], "advisory_only": True,
+              "require_verified": require_verified,
               "status": "ready_for_review" if all(row["current"] for row in rows.values()) else "blocked",
               "tasks": list(rows.values()), "conflicts": conflicts,
               "actionable": [key for key, row in rows.items()
@@ -168,7 +202,7 @@ def build(root, data, *, include_usage=False, token_budget=None):
     return result
 
 
-def demo(lang):
+def demo(lang, *, require_verified=False):
     """Replay two simulated handoffs. Never look up a project in the caller's directory."""
     path = Path(__file__).resolve().parents[1] / "examples" / "board.json"
     data = json.loads(path.read_bytes(), object_pairs_hook=unique_keys)
@@ -186,7 +220,7 @@ def demo(lang):
             item = tasks[key]
             handoff.record_handoff(root, key, "Simulated report", item["files"], item["check"], result,
                                    next_step if result == "pending" else "")
-        return {**build(root, data), "source": "demo"}
+        return {**build(root, data, require_verified=require_verified), "source": "demo"}
 
 
 def main():
@@ -198,27 +232,32 @@ def main():
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     parser.add_argument("--lang", choices=RECORD_LANGUAGES)
     parser.add_argument("--require-current", action="store_true", help="Exit 1 when any declared item blocks review")
+    parser.add_argument("--require-verified", action="store_true",
+                        help="Also block missing local checks. Exit 1 unless all tasks are verified and current")
+    parser.add_argument("--route", action="append", help="Receiver's feedback route(s), default verify")
+    parser.add_argument("--action", choices=sorted(plan.ACTIONS), help="Feedback action, default change")
+    parser.add_argument("--risk", choices=sorted(plan.RISKS), action="append", help="Repeat declared feedback risks")
     parser.add_argument("--usage", action="store_true", help="Include observed local usage of these task IDs")
     parser.add_argument("--token-budget", type=int, help="Warn when observed tokens reach this advisory limit")
     args = parser.parse_args()
     if args.token_budget is not None and args.token_budget < 1:
         parser.error("Expected a positive token budget")
-    if args.demo and (args.target or args.usage or args.token_budget):
+    if args.demo and (args.target or args.usage or args.token_budget or args.route or args.action or args.risk):
         parser.error("Demo mode does not read a target or its usage")
     root = None
     if args.demo:
-        result = demo(args.lang or 'zh')
+        result = demo(args.lang or 'zh', require_verified=args.require_verified)
     else:
         root = args.target or Path(".")
         try:
             result = from_file(args, root)
         except PlanError as exc:
             parser.error(str(exc))
-        except (ValueError, TypeError, OSError, RuntimeError):
-            parser.error("Check plan fields, distinct IDs, acyclic dependencies, file paths and local records")
+        except (ValueError, TypeError, OSError, RuntimeError, KeyError):
+            parser.error("Check plan fields, distinct IDs, acyclic dependencies, file paths, routes and local records")
     print(markdown(result, report_language(root, args.lang)) if args.format == "markdown"
           else json.dumps(result, ensure_ascii=False, indent=2))
-    return int(args.require_current and result["status"] != "ready_for_review")
+    return int((args.require_current or args.require_verified) and result["status"] != "ready_for_review")
 
 
 def from_file(args, root):
@@ -227,7 +266,9 @@ def from_file(args, root):
         raw = stream.read(MAX_PLAN_BYTES + 1)
     require(len(raw) <= MAX_PLAN_BYTES, "Plan exceeds 256 KiB")
     data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
-    return build(root.resolve(strict=True), data, include_usage=args.usage, token_budget=args.token_budget)
+    return build(root.resolve(strict=True), data, include_usage=args.usage, token_budget=args.token_budget,
+                 routes=args.route, action=args.action or "change", risks=args.risk,
+                 require_verified=args.require_verified)
 
 
 if __name__ == "__main__":
