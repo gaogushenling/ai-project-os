@@ -122,7 +122,7 @@ class DocumentationTests(unittest.TestCase):
                 for family in ("README", "CONTRIBUTING", "examples/cases/README"):
                     self.assertIn(link, (ROOT / f"{family}{suffix}.md").read_text(encoding="utf-8"))
                 start = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8").split("## ")[1]
-                self.assertIn("ai-project-os-3.4.0.zip", start)
+                self.assertIn("ai-project-os-3.5.0.zip", start)
                 self.assertIn("`python scripts/aios.py benchmark`", start)
                 self.assertIn(link, start)
                 base = ROOT / "docs" / (lang if suffix else "")
@@ -130,7 +130,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn('data-clip="zip-command"', home)
                 self.assertIn('data-clip="commands"', home)
                 self.assertIn('<span id="zip-command">python scripts/aios.py benchmark</span>', home)
-                self.assertIn("ai-project-os-3.4.0.zip", home)
+                self.assertIn("ai-project-os-3.5.0.zip", home)
                 for page in (base / "index.html", base / "first-handoff/index.html",
                              base / "first-handoff/skill/index.html"):
                     self.assertIn(link, page.read_text(encoding="utf-8"))

@@ -45,6 +45,22 @@ class PlanTests(unittest.TestCase):
         self.assertEqual("unverified", self.cli("--stdin", "--require-evidence",
                                                raw=json.dumps(DOCS).encode(), code=1)["status"])
 
+    def test_role_suggestions_do_not_change_evidence_or_authorize_parallel_work(self):
+        simple = self.cli("--stdin", "--roles", raw=json.dumps(DOCS).encode())
+        self.assertEqual(["implementation"], [item["role"] for item in simple["assignments"]])
+        plain = self.cli("--demo")
+        split = self.cli("--demo", "--roles")
+        roles = split.pop("assignments")
+        self.assertEqual(plain, split)
+        self.assertEqual({"implementation", "visual_review", "integration_review", "independent_review"},
+                         {item["role"] for item in roles})
+        self.assertCountEqual([k for item in roles for k in item["checks"]],
+                              [check["id"] for check in split["checks"]])
+        self.assertTrue(all(item["read_only"] for item in roles if item["role"] != "implementation"))
+        sensitive = self.cli("--stdin", "--roles", raw=json.dumps({**DOCS, "action": "deploy"}).encode())
+        self.assertTrue(sensitive["requires_confirmation"])
+        self.assertFalse(sensitive["resources"]["parallel"])
+
     def test_parallel_only_when_complex_and_independent(self):
         data = json.loads((ROOT / "examples/plan.json").read_bytes())
         result = self.cli("--demo")

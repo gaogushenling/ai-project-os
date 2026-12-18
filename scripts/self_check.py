@@ -67,6 +67,7 @@ def main() -> int:
     parser.add_argument("--demo", action="store_true", help="Also run all three offline Git examples")
     args = parser.parse_args()
     documents = check_documentation()
+    run(str(SCRIPTS / "aios.py"), "board", "--demo", "--format", "markdown")
     run(str(SCRIPTS / "aios.py"), "plan", "--demo")
     run(str(SCRIPTS / "aios.py"), "feedback", "--demo")
     run(str(SCRIPTS / "aios.py"), "preflight", "--demo")

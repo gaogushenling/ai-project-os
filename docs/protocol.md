@@ -51,3 +51,43 @@ python scripts/aios.py relay --schema
 ```sh
 python scripts/aios.py relay --target ../notes --task CART-7 --route verify | node examples/read-relay.mjs
 ```
+
+<a id="board"></a>
+
+## 分工后，怎么知道还有什么没做完？
+
+导出接口已通过检查，页面上的下载按钮还没试过。两边共用一个任务编号时，`relay` 只会显示最后一条交接。单人处理一项工作，沿用上面的命令即可。并行时，给每项工作分配独立编号，再用 `board` 汇总。
+
+无需接入项目，先用模拟交接看效果。演示默认使用中文，可用 `--lang en`、`--lang ja` 或 `--lang ru` 切换。
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
+[示例计划](../examples/board.json)把「导出筛选后的列表」分成三项。接口和页面先约定筛选参数，之后可以并行开发。
+
+| 子任务 | 负责范围 | 怎么验收 |
+| --- | --- | --- |
+| `EXPORT-1-api` | 接口，改 `api/export.py` | 被筛掉的行不出现在 CSV 中 |
+| `EXPORT-1-ui` | 页面，改 `web/export.tsx` | 浏览器宽度为 390 px 时能点击导出并下载 |
+| `EXPORT-1-review` | 两项都通过后只读复核 | 逐行比对下载内容与筛选后的列表 |
+
+先用实际文件和检查条件替换示例。每项的 `files` 至少列一个项目内的文件，`writes` 只列其中允许该项修改的文件，复核填 `[]`。两个子任务声明写同一文件会产生冲突，路径大小写不同也算。先查看分工，确认没有复用其他工作的编号。
+
+```sh
+python scripts/aios.py board --target ../notes --plan examples/board.json --format markdown
+```
+
+如果页面代码已就绪，但还没拿到浏览器环境，可以留下这条记录。
+
+```sh
+python scripts/aios.py handoff --target ../notes --task EXPORT-1-ui --summary "等待浏览器环境" --file web/export.tsx --check "Export works at 390px" --result pending --next "在 390 px 宽度下试下载"
+```
+
+环境就绪后，在浏览器里实际下载一次。用**同一个编号**再次交接，更新摘要和下一步。通过才填 `--result passed`，失败填 `--result failed`。可以用额外的 `--file` 登记项目内可共享的实测截图。每项交接的 `--check` 必须和计划中的 `check` 完全一致，`--file` 必须覆盖该项的全部 `files`。
+
+新会话重新运行 `board`。演示里，接口通过后，页面检查仍是待办，复核要等页面通过，整体保持 `blocked`。如果上游补交了新记录，依赖它的复核项也要核对新结果并重新登记。`ready_for_review` 表示各项报告符合计划，最终交付仍按项目原有流程验收和审批。
+
+`board` 只读，默认输出 JSON。中文表格可加 `--format markdown --lang zh`。加 `--require-current` 后，阻塞返回 1，输入无效返回 2。读取期间日志有更新，工具会自动重读。若日志一直在变，请稍后再试。
+
+长任务在每个阶段用 `--next` 写清下一步和待确认的权限。查看实际计划时加 `--usage` 或 `--token-budget 50000`，可按来源查看清单中各子任务的[本地实测用量](./outcomes.md)（`observed`）。缺测留空。预算按来源分别比较，达到阈值只发提醒，无法停止模型。

@@ -51,3 +51,43 @@ python scripts/aios.py relay --schema
 ```sh
 python scripts/aios.py relay --target ../notes --task CART-7 --route verify | node examples/read-relay.mjs
 ```
+
+<a id="board"></a>
+
+## 分担した作業の残りを確認する
+
+CSV 出力 API の確認は済みましたが、画面のダウンロードボタンはまだ試していません。同じタスク ID を使うと、`relay` に表示されるのは最後の引き継ぎだけです。一人で一つの作業を進める場合は上の手順で十分です。分担するときは作業ごとに ID を付け、`board` で一覧を確認します。
+
+プロジェクトに導入する前に、模擬データで引き継ぎを試せます。デモの既定言語は中国語です。日本語で表示するには `--lang ja` を追加します。
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
+[計画の例](../examples/board.json)では、絞り込んだ一覧のエクスポートを三つに分けます。絞り込みに使うパラメーターが決まれば、API と画面を並行して開発できます。
+
+| タスク | 担当と変更範囲 | 確認すること |
+| --- | --- | --- |
+| `EXPORT-1-api` | API 担当が `api/export.py` を変更 | 条件から外れた行が CSV に含まれない |
+| `EXPORT-1-ui` | 画面担当が `web/export.tsx` を変更 | ブラウザー幅 390 px でもボタンを押してダウンロードできる |
+| `EXPORT-1-review` | 両方の確認後に読み取り専用でレビュー | ダウンロードした内容と絞り込み後の一覧を一行ずつ照合する |
+
+パスと確認条件は実際のプロジェクトに合わせます。各タスクの `files` にプロジェクト内のファイルを一つ以上指定し、そのうち変更できるものだけを `writes` に記載します。レビューでは `[]` を指定します。二つのタスクが同じファイルを変更対象にすると、パスの大文字と小文字が違っても競合します。記録の前に分担と ID の重複がないかを確認します。
+
+```sh
+python scripts/aios.py board --target ../notes --plan examples/board.json --format markdown
+```
+
+画面の実装が終わり、ブラウザーの利用を待っている場合は、次のように記録します。
+
+```sh
+python scripts/aios.py handoff --target ../notes --task EXPORT-1-ui --summary "ブラウザーの利用待ち" --file web/export.tsx --check "Export works at 390px" --result pending --next "幅 390 px でダウンロードを確認する"
+```
+
+ブラウザーが使えるようになったら実際にダウンロードします。**同じ ID** で概要と次の作業を更新し、再度引き継ぎを記録します。成功を確認した場合のみ `--result passed`、失敗時は `--result failed` を使います。プロジェクト内で共有できる実際のスクリーンショットも `--file` で追加できます。各記録の `--check` は計画の `check` と完全に一致させ、`files` にある全ファイルを `--file` で指定します。
+
+次のセッションで `board` を再実行します。デモでは API は合格し、画面の確認は保留中です。レビューは画面の確認待ちで、全体は `blocked` のままです。依存先の記録が更新されたら、新しい結果を確認してからレビュー結果を再度記録します。`ready_for_review` は各報告が計画の条件を満たした状態です。最終的な受け入れと承認にはプロジェクトの手順に従います。
+
+`board` は読み取り専用で、既定の出力形式は JSON です。日本語の表には `--format markdown --lang ja` を指定します。`--require-current` を付けると、作業が残っている場合は終了コード 1、入力が無効な場合は 2 になります。読み取り中にログが更新されると、自動で読み直します。更新が続く場合は、しばらく待って再実行してください。
+
+長い作業では節目ごとに `--next` に次の作業と必要な承認を残します。実際の計画を指定したコマンドに `--usage` または `--token-budget 50000` を追加すると、計画に含まれるサブタスクの[ローカル実測値](./outcomes_ja.md)（`observed`）を計測元別に確認できます。未計測の項目は空欄です。予算との比較も計測元別に行います。警告が出てもモデルは停止しません。

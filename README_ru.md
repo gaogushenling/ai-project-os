@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 Нужны Git и Python 3.11 или новее. После загрузки примеры работают без сети, модели и ключа API.
 
-Можно также [скачать ai-project-os-3.4.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
+Можно также [скачать ai-project-os-3.5.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
 
 Утилита сохраняет задачу в [трёх временных проектах](./examples/README_ru.md) и находит `DEMO-7` в новом процессе. В каждом примере статус должен смениться с `partial` на `ready`. [Сообщить о проблеме](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md)
 
@@ -182,6 +182,7 @@ python scripts/aios.py validate --target ../notes --strict
 | --- | --- |
 | [Цель задачи](./SKILL_ru.md) | Уточнить границы работы, возможные сбои и критерии приёмки |
 | [Разделение задач](./docs/feedback_ru.md) | Назначить одного ответственного за небольшие правки. Разделить независимые части и проверить общий результат. |
+| [Общий прогресс](./docs/protocol_ru.md#board) | При смене сеанса видны ответственные, критерии и препятствия по каждой задаче |
 | [Выбор материалов](./docs/maintenance_ru.md) | Подобрать материалы для разработки, ревью, тестов или эксплуатации и учесть обязательные правила |
 | [Разногласия](./SKILL_ru.md) | Сверить даты изменений в коде, документах и записях, сохранить действующие ограничения |
 | [Права](./docs/getting-started_ru.md) | Отдельно проверить разрешение на выпуск или изменение базы данных. Старые записи не дают прав. |
@@ -217,7 +218,7 @@ python scripts/aios.py validate --target ../notes --strict
 | Проверить и обновить | `doctor` `validate` `upgrade` |
 | Найти материалы | `context` `focus` |
 | Проверить записи | `memory` |
-| Передать задачу | `handoff` `resume` `relay` |
+| Передать задачу | `handoff` `resume` `relay` `board` |
 | Выбрать и установить | `catalog` `recommend` `install` |
 | Сверить версии | `portable-locks` |
 | Составить план и проверить | `snapshot` `plan` `preflight` `feedback` |
@@ -243,7 +244,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [Устранение проблем](./docs/adoption_ru.md) · [Обновление и откат](./docs/upgrade_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Участие в проекте](./CONTRIBUTING_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.4.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.5.0
 
 ## Сообщество
 

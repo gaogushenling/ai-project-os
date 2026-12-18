@@ -2,6 +2,14 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | **日本語** | [Русский](./CHANGELOG_ru.md)
 
+## 3.5.0
+
+画面の実装が終わっていても API の結合確認が残っていることがあります。担当者や進捗、着手できないレビューを一覧で確認できます。単独の引き継ぎ手順は変わりません。 [進捗表を試す](./docs/protocol_ja.md#board)
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
 ## 3.4.0
 
 キット v3.4.0 は 3.2.0 のテンプレートと Relay v1 を引き続き使用します。3.2.0 のテンプレートを使用中のプロジェクトは、キットだけを更新してください。プロジェクトの再初期化や移行は不要です。

@@ -2,6 +2,14 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.5.0
+
+The UI can be ready while API integration is still pending. A shared table shows progress, owners and which reviews must wait. Single-task handoffs still work as before. [Try the board](./docs/protocol_en.md#board)
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
 ## 3.4.0
 
 Kit v3.4.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.

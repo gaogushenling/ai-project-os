@@ -26,7 +26,7 @@
   "showreport": "View the regression report",
   "trytitle": "Run the handoff example locally",
   "trynote": "Requires Git and Python 3.11+. Using the ZIP? Extract it, open the folder containing scripts/aios.py and run the last line only. The demo uses a temporary repository and needs no model or key.",
-  "ziplink": "Choose ai-project-os-3.4.0.zip in Assets",
+  "ziplink": "Choose ai-project-os-3.5.0.zip in Assets",
   "copyGit": "Copy Git",
   "copyZip": "Copy ZIP",
   "snapshotTitle": "Try your own files before setup",

@@ -51,3 +51,43 @@ The [JavaScript display example](../examples/read-relay.mjs) uses Node.js to rea
 ```sh
 python scripts/aios.py relay --target ../notes --task CART-7 --route verify | node examples/read-relay.mjs
 ```
+
+<a id="board"></a>
+
+## What’s still open after splitting a task?
+
+The CSV export API passed its check, but nobody has tried the download button yet. If both use one task ID, `relay` shows only the latest handoff. Keep the single-task workflow above for solo work. For parallel work, give each part its own ID and use `board` to see them together.
+
+Try simulated handoffs before setting up a project. The demo defaults to Chinese. Add `--lang en` for English.
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
+The [sample plan](../examples/board.json) splits a filtered export into three tasks. Once both developers agree on the filter parameters, they can work in parallel.
+
+| Task | Who edits what | Acceptance check |
+| --- | --- | --- |
+| `EXPORT-1-api` | Backend edits `api/export.py` | The CSV excludes rows outside the filter |
+| `EXPORT-1-ui` | Frontend edits `web/export.tsx` | At a browser width of 390 px, clicking Export downloads the file |
+| `EXPORT-1-review` | Read-only review after both checks pass | Compare the download with the filtered list row by row |
+
+Adapt the paths and checks to your project. For each task, include at least one project file in `files`. Use `writes` for the subset this task may edit. Use `[]` for review. Two tasks claiming the same file for writing conflict even if the paths differ only in case. Inspect the plan and check that the IDs are free before recording anything.
+
+```sh
+python scripts/aios.py board --target ../notes --plan examples/board.json --format markdown
+```
+
+If the page is ready but you’re waiting for browser access, leave a handoff.
+
+```sh
+python scripts/aios.py handoff --target ../notes --task EXPORT-1-ui --summary "Waiting for browser access" --file web/export.tsx --check "Export works at 390px" --result pending --next "Try the download at 390px"
+```
+
+Once you have access, try the download in a browser. Record another handoff with **the same ID** and update the summary and next step. Use `--result passed` only on success or `--result failed` on failure. An extra `--file` can track an actual screenshot that’s safe to share in the project. Each handoff must match the plan’s `check` exactly with `--check` and cover every entry in `files` with `--file`.
+
+Run `board` again in the next session. In the demo, the API passed but the UI check is still pending. The reviewer waits for the UI check and the overall status remains `blocked`. When a dependency gets a newer handoff, review the updated result and record the dependent check again. `ready_for_review` means the reports meet the plan. Follow the project’s own acceptance and approval process before delivery.
+
+`board` is read-only and returns JSON by default. For an English table, add `--format markdown --lang en`. With `--require-current`, a blocked plan exits 1 and invalid input exits 2. If the log changes during a read, the tool reads it again. If it keeps changing, retry later.
+
+For longer tasks, record the next step and any approvals needed with `--next` at each milestone. Add `--usage` or `--token-budget 50000` to the command for your plan to see [local measurements](./outcomes_en.md) (`observed`) for the listed subtasks, grouped by source. Missing data stays blank. Each source is compared with the budget separately. The warning cannot stop the model.

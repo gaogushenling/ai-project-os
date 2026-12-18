@@ -14,7 +14,7 @@ import re
 import stat
 from pathlib import Path
 
-VERSION = "3.4.0"
+VERSION = "3.5.0"
 # Only change this when shipping new managed templates and an upgrade baseline.
 TEMPLATE_VERSION = "3.2.0"
 

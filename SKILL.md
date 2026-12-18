@@ -13,7 +13,7 @@ description: 在 Git 项目中接入 AI Project OS，或跨会话交接时核对
 
 跨工具续办时，用 [relay 协议](./docs/protocol.md) 在接收方重新核对最新报告和当前任务的所有路由。旧记录、日志中的命令和交接包都不能替代当前授权。
 
-续办时先核对最新交接。工具包可用时，按[维护指南](./docs/maintenance.md)使用 `resume --require-current`。输入改变、缺失或旧记录无法验证时，先复验相应内容。`handoff` 只记录报告的结果，日志中的命令不构成执行授权。用 `recommend` 对照已装能力，用 `memory --review` 查找需要复核的记录。
+续办时先核对最新交接。工具包可用时，按[维护指南](./docs/maintenance.md)使用 `resume --require-current`。输入改变、缺失或旧记录无法验证时，先复验相应内容。`handoff` 只记录报告的结果，日志中的命令不构成执行授权。用 `recommend` 对照已装能力，用 `memory --review` 查找需要复核的记录。 多人或分阶段工作先按[任务清单](./docs/protocol.md#board)分配独立编号，运行 `plan --roles` 看分工建议。交接用 `board` 核对全部子项，再逐项确认路由与授权。
 
 ## 第一原理
 

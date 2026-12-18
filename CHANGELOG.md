@@ -2,6 +2,14 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.5.0
+
+接口还在等联调，页面已经做完。现在用一张表就能看到两边的进度、谁来接手、哪项复核得等一等。清单按需使用，原有的单任务交接照常工作。 [试用分工表](./docs/protocol.md#board)
+
+```sh
+python scripts/aios.py board --demo --format markdown
+```
+
 ## 3.4.0
 
 工具包 v3.4.0 沿用 3.2.0 协作模板和 Relay v1。已有 3.2.0 模板的项目只需更新工具包，保留现有项目文件，无需执行初始化或升级。

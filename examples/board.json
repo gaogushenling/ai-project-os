@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task": "EXPORT-1",
+  "goal": "Download a CSV containing exactly the rows shown after filtering",
+  "tasks": [
+    {
+      "id": "EXPORT-1-api",
+      "owner": "Backend",
+      "check": "CSV excludes rows outside the filter",
+      "files": ["api/export.py"],
+      "writes": ["api/export.py"]
+    },
+    {
+      "id": "EXPORT-1-ui",
+      "owner": "Frontend",
+      "check": "Export works at 390px",
+      "files": ["web/export.tsx"],
+      "writes": ["web/export.tsx"]
+    },
+    {
+      "id": "EXPORT-1-review",
+      "owner": "Reviewer",
+      "check": "Downloaded CSV matches the filtered list",
+      "files": ["api/export.py", "web/export.tsx"],
+      "writes": [],
+      "depends_on": ["EXPORT-1-api", "EXPORT-1-ui"]
+    }
+  ]
+}

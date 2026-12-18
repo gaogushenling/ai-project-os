@@ -202,6 +202,18 @@ def read_input():
     return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
 
 
+def assignments(result):
+    """Allocate existing checks without changing their evidence digest or authorizing any action."""
+    groups = {}
+    for check in result["checks"]:
+        key = check["id"]
+        role = {"ui": "visual_review", "review": "independent_review",
+                "integration": "integration_review"}.get(key, "implementation")
+        groups.setdefault(role, []).append(key)
+    return [{"role": role, "checks": checks, "read_only": role != "implementation"}
+            for role, checks in groups.items()]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -214,6 +226,7 @@ def main(argv=None):
     parser.add_argument("--action", choices=sorted(ACTIONS))
     parser.add_argument("--risk", choices=sorted(RISKS), action="append")
     parser.add_argument("--independent", action="store_true", help="Work streams can be split without overlapping edits")
+    parser.add_argument("--roles", action="store_true", help="Group acceptance checks by responsibility")
     parser.add_argument("--evidence-stdin", action="store_true", help="Read check reports as a JSON array for Git mode")
     parser.add_argument("--require-evidence", action="store_true", help="Exit 1 for missing, stale or failed reports")
     args = parser.parse_args(argv)
@@ -231,6 +244,8 @@ def main(argv=None):
             result = build(data, snapshot=snapshot)
     except (ValueError, TypeError, RecursionError, OSError, RuntimeError):
         parser.error("Check task, paths, declared risks, check reports, and nonempty Git snapshot at the selected root")
+    if args.roles:
+        result["assignments"] = assignments(result)
     print(json.dumps(result, indent=2))
     return int(args.require_evidence and result["status"] != "reported")
 

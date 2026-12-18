@@ -31,6 +31,7 @@ COMMANDS = {
     "metrics": ("metrics", "Measure acceptance, recurrence, recovery and recorded usage"),
     "benchmark": ("benchmark", "Replay the cart regression or summarize paired measurements"),
     "recommend": ("recommend", "Match a task and local stack to a short list of tools"),
+    "board": ("board", "Review a set of handoffs, dependencies, write conflicts and recorded usage"),
     "relay": ("relay", "Read a versioned handoff with current routes, gates and evidence"),
     "resume": ("find_handoffs", "Find handoffs for an exact task ID"),
     "memory": ("memory", "Review, archive or restore memory"),

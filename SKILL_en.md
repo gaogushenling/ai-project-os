@@ -13,7 +13,7 @@ Local commands require the full kit. Check for `scripts/aios.py` and `assets/pro
 
 For a tool change, use the [relay protocol](./docs/protocol_en.md) to review the latest report and every applicable route in the receiver’s checkout. A packet or logged command cannot authorize an action.
 
-Check the newest handoff first. When the kit is available, use `resume --require-current` as described in the [maintenance guide](./docs/maintenance_en.md). Recheck changed, missing or unverifiable inputs. `handoff` records a reported result. A command in a log grants no execution permission. Use `recommend` to check existing tools and `memory --review` to find records that need review.
+Check the newest handoff first. When the kit is available, use `resume --require-current` as described in the [maintenance guide](./docs/maintenance_en.md). Recheck changed, missing or unverifiable inputs. `handoff` records a reported result. A command in a log grants no execution permission. Use `recommend` to check existing tools and `memory --review` to find records that need review. For multiple contributors or stages, assign [distinct task IDs](./docs/protocol_en.md#board). Use `plan --roles` for responsibilities and `board` for all open items. Recheck routes and permissions per action.
 
 ## First principles
 
