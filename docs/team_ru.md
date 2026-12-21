@@ -52,3 +52,24 @@ python scripts/aios.py flow --input examples/flow.json --target ../project --for
 ```sh
 python scripts/aios.py trial --input examples/trial.json --format markdown
 ```
+
+<a id="dashboard"></a>
+
+## Локальная панель
+
+[Открыть пример](https://gaogushenling.github.io/ai-project-os/ru/workbench/)
+
+Откройте `workbench.html` в браузере и выберите задачу. Вторая команда показывает последние передачи без плана. В этом режиме зависимости, доступность действий и права не предполагаются. Для графа зависимостей укажите свой план в третьей команде. Параметр `--require-verified` требует локальной проверки.
+
+Без `--html` выводится JSON. Если есть `docs/ai/knowledge-index.json`, он загружается автоматически. Другой индекс задаётся через `--index`, сравнение правил через `--trial`. Снимок может содержать данные проекта. Храните его вне репозитория и каждый раз выбирайте новое имя файла.
+
+Для интеграции сохраните `digest` завершающей записи `snapshot` и передайте его через `--since`. При изменении замените весь снимок с ключами `task_ref`. Без изменений события не повторяются. Промежуточные состояния могут быть пропущены. Хеши позволяют связать записи, храните их по проектам. По умолчанию текст, пути и исходные идентификаторы скрыты. Для разрешённых коротких идентификаторов есть `--include-ids`. Команда не отправляет сообщения и не выполняет действий.
+
+```sh
+python scripts/aios.py dashboard --demo --html workbench.html
+python scripts/aios.py dashboard --target ../project --recent 10 --worktrees --html ../recent.html
+python scripts/aios.py dashboard --target ../project --plan examples/flow.json --html ../plan.html
+python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
+```
+
+При разработке координации задач и проверки рабочих деревьев мы опирались на [Orca](https://github.com/stablyai/orca), а при сравнении и отслеживании правил на [LoopForge](https://github.com/Tencent/LoopForge). Оба проекта необязательны. Для интеграции настройте локальный адаптер, читающий вывод `events`.

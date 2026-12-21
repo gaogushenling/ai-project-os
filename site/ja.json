@@ -26,7 +26,7 @@
   "showreport": "不具合のレポート",
   "trytitle": "引き継ぎの例を手元で試す",
   "trynote": "Git と Python 3.11 以上が必要です。ZIP の場合は展開後、scripts/aios.py があるディレクトリで最後の行だけ実行します。一時リポジトリを使い、モデルもキーも不要です。",
-  "ziplink": "Assets で ai-project-os-3.9.0.zip を選択",
+  "ziplink": "Assets で ai-project-os-4.0.0.zip を選択",
   "copyGit": "Git 用コピー",
   "copyZip": "ZIP 用コピー",
   "snapshotTitle": "初期化せずに自分のファイルで試す",

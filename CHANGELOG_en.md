@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 4.0.0
+
+2026-12-21
+
+[Local workspace](./docs/team_en.md#dashboard) · Open an offline page to see owners, blockers and next steps.
+
 ## 3.9.0
 
 2026-12-21

@@ -7,6 +7,8 @@ import runpy
 import sys
 
 COMMANDS = {
+    "events": ("events", "Poll task states via read-only JSON or JSON Lines"),
+    "dashboard": ("dashboard", "Create a private offline workbench from project facts, tasks and decisions"),
     "trial": ("trial", "Compare proposed rules against replay, paired trials and rollout observations"),
     "flow": ("flow", "Plan reusable stages, review deliverables and resume affected tasks"),
     "worktrees": ("worktrees", "Find overlapping edits across local Git worktrees"),

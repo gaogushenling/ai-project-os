@@ -6,7 +6,7 @@
 
 AI Project OS хранит в Git правила, решения и опыт команды. Записи можно использовать в новом чате, с другой моделью или в другом инструменте.
 
-[Старт](#start) · [Настройка](#setup) · [Задачи](#workflow) · [Тесты](#testing) · [CLI](#cli-reference)
+[Старт](#start) · [Настройка](#setup) · [Задачи](#workflow) · [Тесты](#testing) · [CLI](#cli-reference) · [Открыть пример][desk]
 
 | Функция | Что можно сделать |
 | --- | --- |
@@ -19,7 +19,7 @@ AI Project OS хранит в Git правила, решения и опыт к�
 | [MCP][catalog] | Проверить версии, настройки и дублирующие функции |
 | [Оценка][outcomes] | Оценить приёмку с первой попытки, повторы ошибок и точность передачи задач |
 
-Сохраните `AGENTS.md`. [Примеры для Codex, Claude Code и других инструментов][tools]
+Сохраните `AGENTS.md`. [Настройка инструментов][tools]
 
 <a id="start"></a>
 
@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 Нужны Git и Python 3.11 или новее. После загрузки примеры работают без сети, модели и ключа API.
 
-Можно также [скачать ai-project-os-3.9.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
+Можно также [скачать ai-project-os-4.0.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
 
 Утилита сохраняет задачу в [трёх временных проектах](./examples/README_ru.md) и находит `DEMO-7` в новом процессе. В каждом примере статус должен смениться с `partial` на `ready`. [Сообщить о проблеме](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md)
 
@@ -184,6 +184,7 @@ python scripts/aios.py validate --target ../notes --strict
 | [Разделение задач](./docs/feedback_ru.md) | Назначить одного ответственного за небольшие правки. Разделить независимые части и проверить общий результат. |
 | [Предметная область](./docs/practice_ru.md) | Собрать термины, правила и источники в вики проекта, найти пробелы и расхождения в определениях |
 | [Общий прогресс](./docs/protocol_ru.md#board) | При смене сеанса видны ответственные, критерии и препятствия по каждой задаче |
+| [Локальная панель](./docs/team_ru.md#dashboard) | Откройте страницу без подключения к сети, чтобы увидеть исполнителей, препятствия и следующие шаги. |
 | [Сравнение правил и откат](./docs/team_ru.md#trial) | Проверьте, стало ли меньше доработок и не выросли ли расходы после изменения правил. |
 | [Процессы и доработка](./docs/team_ru.md#flow) | Выберите шаблон для новой функции, исправления, рефакторинга или ревью. Повторяйте только затронутые этапы. |
 | [Параллельная работа и проверка](./docs/team_ru.md#worktrees) | Найдите общие файлы в рабочих деревьях и верните замечания исполнителю. |
@@ -225,6 +226,7 @@ python scripts/aios.py validate --target ../notes --strict
 | Найти материалы | `context` `focus` |
 | Проверить записи | `memory` |
 | Передать задачу | `handoff` `resume` `relay` `board` |
+| Локальная панель | `dashboard` `events` |
 | Сравнение правил и откат | `trial` |
 | Процессы и доработка | `flow` |
 | Параллельная работа и проверка | `worktrees` |
@@ -255,7 +257,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [Устранение проблем](./docs/adoption_ru.md) · [Обновление и откат](./docs/upgrade_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Участие в проекте](./CONTRIBUTING_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.9.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v4.0.0
 
 ## Сообщество
 
@@ -277,6 +279,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 Apache-2.0
 
+[desk]: https://gaogushenling.github.io/ai-project-os/ru/workbench/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
 [profile]: ./docs/adoption_ru.md
 [notes]: ./docs/maintenance_ru.md

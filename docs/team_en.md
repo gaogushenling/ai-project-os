@@ -52,3 +52,24 @@ To compare retry limits, leave `pairs` empty, include `retry_replay` below and p
 ```sh
 python scripts/aios.py trial --input examples/trial.json --format markdown
 ```
+
+<a id="dashboard"></a>
+
+## Local workspace
+
+[Explore the workspace](https://gaogushenling.github.io/ai-project-os/en/workbench/)
+
+Open `workbench.html` in a browser and select a task. For existing projects, the second command reads recent handoffs without a plan. This view infers no dependencies, actions or permissions. Replace the sample plan in the third command to explore dependencies. Add `--require-verified` to require local checks.
+
+Omit `--html` for JSON. If present, `docs/ai/knowledge-index.json` supplies the domain index. Use `--index` for an alternative or `--trial` for a rule comparison. Keep local snapshots outside the repository. They can include project content. Choose a new filename for each export.
+
+For integrations, read the final `snapshot`, save its `digest` and pass it as `--since` next time. Replace the snapshot by `task_ref` on changes. Unchanged polls have no events. Transient changes between polls may be missed. Digests are linkable. Keep them separate per project. Raw task IDs, paths and text are omitted by default. Use `--include-ids` only for approved short IDs. The interface sends no messages and performs no actions.
+
+```sh
+python scripts/aios.py dashboard --demo --html workbench.html
+python scripts/aios.py dashboard --target ../project --recent 10 --worktrees --html ../recent.html
+python scripts/aios.py dashboard --target ../project --plan examples/flow.json --html ../plan.html
+python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
+```
+
+[Orca](https://github.com/stablyai/orca) informed task coordination and worktree review. [LoopForge](https://github.com/Tencent/LoopForge) informed rule trials and monitoring. Both are optional. Integrations can consume `events` locally through an adapter you configure.

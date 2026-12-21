@@ -6,7 +6,7 @@
 
 AI Project OS 是面向 AI 编程的项目级记忆与协作框架。开发规范、设计决策和排错经验都保存在 Git 仓库里。换模型、换工具或开新会话，AI 都可以读取同一份项目记录。
 
-[快速开始](#start) · [接入](#setup) · [协作](#workflow) · [验收](#testing) · [命令速查](#cli-reference)
+[快速开始](#start) · [接入](#setup) · [协作](#workflow) · [验收](#testing) · [命令速查](#cli-reference) · [打开工作台示例][desk]
 
 | 核心能力 | 能帮你做什么 |
 | --- | --- |
@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 需要 Git 和 Python 3.11 或更高版本。下载后可以离线运行，无需模型或密钥。
 
-也可以[下载 ai-project-os-3.9.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行上面的最后一行。
+也可以[下载 ai-project-os-4.0.0.zip][kit-zip]。解压后进入含 `scripts/aios.py` 的目录，运行上面的最后一行。
 
 演示会在[三个临时项目](./examples/README.md)里写入一条任务记录，再用新进程找回 `DEMO-7`。每个项目都应从 `partial` 变为 `ready`。[报告运行问题](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report.md)
 
@@ -184,6 +184,7 @@ python scripts/aios.py validate --target ../notes --strict
 | [任务分工](./docs/feedback.md) | 小改动由一个助手完成，大任务拆开并行做，最后统一复核 |
 | [业务知识](./docs/practice.md) | 把术语、规则和出处整理成项目 Wiki，标出缺失或互相矛盾的定义 |
 | [协作进度](./docs/protocol.md#board) | 分开看每项工作的负责人、验收条件和阻塞，换会话也能接着做 |
+| [本地工作台](./docs/team.md#dashboard) | 打开一个离线页面，查看谁在处理任务、卡在哪里、下一步做什么。 |
 | [规则对照与回退](./docs/team.md#trial) | 追踪一条新规则能否减少返工，发现首轮通过率下降或成本上升时提示复核。 |
 | [工作流与返工](./docs/team.md#flow) | 从需求、修复、重构或评审模板开始，按依赖关系安排工作，保留无关任务的成果。 |
 | [并行开发与评审](./docs/team.md#worktrees) | 查看多个工作树改了哪些相同文件，把退回意见交给具体负责人。 |
@@ -225,6 +226,7 @@ python scripts/aios.py validate --target ../notes --strict
 | 定位资料 | `context` `focus` |
 | 整理记忆 | `memory` |
 | 交接任务 | `handoff` `resume` `relay` `board` |
+| 本地工作台 | `dashboard` `events` |
 | 规则对照与回退 | `trial` |
 | 工作流与返工 | `flow` |
 | 并行开发与评审 | `worktrees` |
@@ -255,7 +257,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [安装排错](./docs/adoption.md) · [升级与回退](./docs/upgrade.md) · [更新记录](./CHANGELOG.md) · [参与贡献](./CONTRIBUTING.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v3.9.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · 核心仅用标准库 · [Apache-2.0](./LICENSE) · v4.0.0
 
 ## 社区
 
@@ -277,6 +279,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 Apache-2.0
 
+[desk]: https://gaogushenling.github.io/ai-project-os/workbench/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
 [profile]: ./docs/adoption.md
 [notes]: ./docs/maintenance.md

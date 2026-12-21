@@ -157,8 +157,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if __package__:
+        from . import dashboard
+    else:
+        import dashboard
     outputs = {DOCS / "sitemap.xml": sitemap()}
     for lang in LANGS:
+        outputs[DOCS / path(lang) / "workbench" / "index.html"] = dashboard.html(dashboard.demo(lang), lang)
         for page, section in PAGES.items():
             outputs[DOCS / path(lang) / section / "index.html"] = render(lang, page)
     for output, html in outputs.items():

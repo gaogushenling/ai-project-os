@@ -52,3 +52,24 @@ python scripts/aios.py flow --input examples/flow.json --target ../project --for
 ```sh
 python scripts/aios.py trial --input examples/trial.json --format markdown
 ```
+
+<a id="dashboard"></a>
+
+## 本地工作台
+
+[打开工作台示例](https://gaogushenling.github.io/ai-project-os/workbench/)
+
+第一条命令生成示例，用浏览器打开 `workbench.html`，点击任务查看详情。已有项目用第二条，以最近的交接为入口，不用补写工作流。只有交接时，页面不推断依赖、可执行性或授权。计划模式用第三条，替换成项目的清单。检查结果与交接记录分开展示，可加 `--require-verified` 要求实测。
+
+省略 `--html` 输出 JSON。默认读取已有的 `docs/ai/knowledge-index.json`，也可通过 `--index` 指定。`--trial` 可挂接规则对照文件。工作台是生成时的本地快照，可能包含项目内容，请保存在仓库以外。再次生成要用新文件名。
+
+接入其他工具时，最后一行输出任务事件。读到最后的 `snapshot` 后保存 `digest`，下次用 `--since` 传回。变化时按 `task_ref` 替换整个快照，未变化时不重复返回事件。轮询间的短暂状态可能遗漏。默认省略原始任务号、路径与正文。摘要仍可关联，按项目隔离保存。`--include-ids` 可显式带上符合限制的任务号。此接口不发送消息，也不执行操作。
+
+```sh
+python scripts/aios.py dashboard --demo --html workbench.html
+python scripts/aios.py dashboard --target ../project --recent 10 --worktrees --html ../recent.html
+python scripts/aios.py dashboard --target ../project --plan examples/flow.json --html ../plan.html
+python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
+```
+
+协作设计参考了 [Orca](https://github.com/stablyai/orca) 的任务调度和工作树管理，以及 [LoopForge](https://github.com/Tencent/LoopForge) 的规则试验与持续观察。可用 `events` 在本地对接其他工具。具体适配器由使用方配置，本项目不依赖这两个产品。

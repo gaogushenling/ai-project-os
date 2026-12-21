@@ -52,3 +52,24 @@ python scripts/aios.py flow --input examples/flow.json --target ../project --for
 ```sh
 python scripts/aios.py trial --input examples/trial.json --format markdown
 ```
+
+<a id="dashboard"></a>
+
+## ローカル作業画面
+
+[作業画面を試す](https://gaogushenling.github.io/ai-project-os/ja/workbench/)
+
+`workbench.html` をブラウザーで開き、タスクを選択します。既存のプロジェクトでは 2 行目で最近の引き継ぎを確認できます。計画がない場合、依存関係や実行の可否、権限を推測しません。3 行目のサンプルを自分の計画に置き換えると依存関係が表示されます。実測を必須にする場合は `--require-verified` を付けます。
+
+`--html` を省くと JSON を出力します。既存の `docs/ai/knowledge-index.json` を使い、`--index` で切り替えられます。`--trial` はルールの比較用です。出力にはプロジェクトの内容が含まれるため、毎回別名でリポジトリの外に保存します。
+
+連携では最後の `snapshot` の `digest` を保存し、次回 `--since` に渡します。変更時には `task_ref` をキーに全体を置き換えます。変更がなければイベントは空です。照会の間の一時的な変化は記録されません。ハッシュは関連付けが可能なため、プロジェクトごとに管理してください。タスク ID、パス、本文は既定では省略します。許可された短い ID は `--include-ids` で指定できます。メッセージ送信や操作は行いません。
+
+```sh
+python scripts/aios.py dashboard --demo --html workbench.html
+python scripts/aios.py dashboard --target ../project --recent 10 --worktrees --html ../recent.html
+python scripts/aios.py dashboard --target ../project --plan examples/flow.json --html ../plan.html
+python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
+```
+
+タスクの分担と作業ツリーの確認には [Orca](https://github.com/stablyai/orca)、ルールの比較と観察には [LoopForge](https://github.com/Tencent/LoopForge) を参考にしました。どちらも必須ではありません。連携には利用者側で `events` の出力を読むアダプターを用意します。

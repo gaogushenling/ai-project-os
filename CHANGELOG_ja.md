@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | **日本語** | [Русский](./CHANGELOG_ru.md)
 
+## 4.0.0
+
+2026-12-21
+
+[ローカル作業画面](./docs/team_ja.md#dashboard) · オフラインで担当者、作業を止めている要因、次の作業を確認できます。
+
 ## 3.9.0
 
 2026-12-21

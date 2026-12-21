@@ -145,7 +145,7 @@ def entry(root: Path, path: Path, number: int, task: str, summary: str) -> dict:
     return row
 
 
-def scan_log(path: Path, marker: str | None = None) -> tuple[list, int, str, str, bool]:
+def scan_log(path: Path, marker: str | None = None, *, discovered=None) -> tuple[list, int, str, str, bool]:
     """Collect unfenced matches and the information needed to append one visible line."""
     matches = []
     # A damaged latest entry must not reveal an older pass. Match only the exact
@@ -180,6 +180,8 @@ def scan_log(path: Path, marker: str | None = None) -> tuple[list, int, str, str
                 # Never pick a winner between two branches of an unresolved log.
                 # A standalone ======= line can be an ordinary Markdown heading.
                 raise ValueError("Resolve the Git merge conflict in the project log first")
+            elif discovered is not None and (item := re.match(r"^- \[handoff:([\w#][\w.#/-]{0,127})\] ", line)):
+                discovered.append(item[1])
             elif marker and candidate.match(line):
                 summary = line[len(marker):].strip() if line.startswith(marker) else ""
                 # Writers count the complete UTF-8 line, excluding its line ending.

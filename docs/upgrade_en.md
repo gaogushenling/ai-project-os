@@ -4,7 +4,7 @@
 
 ## After updating the kit
 
-Kit v3.9.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
+Kit v4.0.0 keeps the 3.2.0 templates and Relay v1. If your project already uses those templates, update only the kit. Keep your project files and skip initialization and migration.
 
 Single-task handoffs, the recording language and history stay intact. `board` checks local results when available. With no measurements it still shows progress from handoffs. Add `--require-verified` to block review when evidence is missing.
 

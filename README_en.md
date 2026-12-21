@@ -6,7 +6,7 @@
 
 AI Project OS gives coding agents a shared project memory in Git. Keep team conventions, design decisions and fixes available across models, tools and sessions.
 
-[Start](#start) · [Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [CLI](#cli-reference)
+[Start](#start) · [Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [CLI](#cli-reference) · [Live demo][desk]
 
 | Capability | What you can do |
 | --- | --- |
@@ -19,7 +19,7 @@ AI Project OS gives coding agents a shared project memory in Git. Keep team conv
 | [MCP][catalog] | Check local settings, version pins and overlaps |
 | [Outcomes][outcomes] | Track first-pass rates, recurring errors and handoff accuracy |
 
-Keep your `AGENTS.md`. [Setup examples for Codex, Claude Code and more][tools]
+Keep your `AGENTS.md`. [Tool guides][tools]
 
 <a id="start"></a>
 
@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
 
-You can also [download ai-project-os-3.9.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
+You can also [download ai-project-os-4.0.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
 
 The demo saves a task in [three sample projects](./examples/README_en.md) and retrieves `DEMO-7` in a fresh process. Each project should go from `partial` to `ready`. [Report a problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
@@ -184,6 +184,7 @@ For multiple repositories, open the [parent workspace](./docs/workspace_en.md). 
 | [Divide tasks](./docs/feedback_en.md) | Use one owner for small changes. Split independent work and review the combined result. |
 | [Business rules](./docs/practice_en.md) | Build a project wiki of terms, rules and sources. See missing or conflicting definitions. |
 | [Shared progress](./docs/protocol_en.md#board) | See owners, acceptance checks and blockers for every part of a task across sessions |
+| [Local workspace](./docs/team_en.md#dashboard) | Open an offline page to see owners, blockers and next steps. |
 | [Compare rules and review regressions](./docs/team_en.md#trial) | See whether a rule reduces rework and flag drops in first-pass acceptance or increases in cost. |
 | [Workflows and revisions](./docs/team_en.md#flow) | Start with a feature, fix, refactor or review. Reopen affected work and keep independent results. |
 | [Parallel work and reviews](./docs/team_en.md#worktrees) | Spot overlapping edits in linked worktrees and send review feedback to the right owner. |
@@ -225,6 +226,7 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 | Find context | `context` `focus` |
 | Review memory | `memory` |
 | Hand off work | `handoff` `resume` `relay` `board` |
+| Local workspace | `dashboard` `events` |
 | Compare rules and review regressions | `trial` |
 | Workflows and revisions | `flow` |
 | Parallel work and reviews | `worktrees` |
@@ -255,7 +257,7 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 
 [Troubleshooting](./docs/adoption_en.md) · [Upgrades and rollback](./docs/upgrade_en.md) · [Changelog](./CHANGELOG_en.md) · [Contributing](./CONTRIBUTING_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.9.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v4.0.0
 
 ## Community
 
@@ -277,6 +279,7 @@ AI Project OS is shared with the open-source community on [LINUX DO](https://lin
 
 Apache-2.0
 
+[desk]: https://gaogushenling.github.io/ai-project-os/en/workbench/
 [kit-zip]: https://github.com/gaogushenling/ai-project-os/releases/latest
 [profile]: ./docs/adoption_en.md
 [notes]: ./docs/maintenance_en.md

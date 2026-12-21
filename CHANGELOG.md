@@ -2,6 +2,12 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 4.0.0
+
+2026-12-21
+
+[本地工作台](./docs/team.md#dashboard) · 打开一个离线页面，查看谁在处理任务、卡在哪里、下一步做什么。
+
 ## 3.9.0
 
 2026-12-21

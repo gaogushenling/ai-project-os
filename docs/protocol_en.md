@@ -31,7 +31,7 @@ Choose the case-sensitive `--task` and the actual action routes from the current
 | `missing`, `legacy` | No record or only prose. Inspect the local history and rerun the check. |
 | `unavailable` | Damaged or future record or unreadable inputs. Check the source and `unavailable_files`. |
 
-By default exit 0 means the packet was produced. With `--require-current`, any other status than `current` returns 1. Invalid inputs, routes, project files or protocol versions return 2. Only the latest entry by log date and line number counts. Working file bytes include local edits and line endings. Deletions matter. The revision is informational.
+By default exit 0 means the packet was produced. With `--require-current`, any other status than `current` returns 1. Invalid inputs, routes, project files or protocol versions return 2. Unnumbered tasks use the latest log date and line. With `--attempt`, the highest round takes precedence, then date and line. Resolve conflicting owners and later unnumbered receipts before reuse. Relay v1 keeps its existing fields. Read round and return details with `resume`, `board` or `flow`. Working file bytes include local edits and line endings. Deletions matter. The revision is informational.
 
 ## Integrate a reader
 
