@@ -7,6 +7,7 @@ import runpy
 import sys
 
 COMMANDS = {
+    "worktrees": ("worktrees", "Find overlapping edits across local Git worktrees"),
     "plan": ("plan", "Select change-specific acceptance checks and review effort"),
     "feedback": ("feedback", "Reconcile a fresh handoff with actual checks and recommend the next action"),
     "preflight": ("preflight", "Check execution conditions and distinguish a retry from a regression"),

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/practice", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README", "examples/cases/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/practice", "docs/review", "references/recommended-integrations", "docs/protocol", "docs/team", "examples/history/README", "examples/cases/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 
@@ -122,7 +122,7 @@ class DocumentationTests(unittest.TestCase):
                 for family in ("README", "CONTRIBUTING", "examples/cases/README"):
                     self.assertIn(link, (ROOT / f"{family}{suffix}.md").read_text(encoding="utf-8"))
                 start = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8").split("## ")[1]
-                self.assertIn("ai-project-os-3.6.0.zip", start)
+                self.assertIn("ai-project-os-3.7.0.zip", start)
                 self.assertIn("`python scripts/aios.py benchmark`", start)
                 self.assertIn(link, start)
                 base = ROOT / "docs" / (lang if suffix else "")
@@ -130,7 +130,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn('data-clip="zip-command"', home)
                 self.assertIn('data-clip="commands"', home)
                 self.assertIn('<span id="zip-command">python scripts/aios.py benchmark</span>', home)
-                self.assertIn("ai-project-os-3.6.0.zip", home)
+                self.assertIn("ai-project-os-3.7.0.zip", home)
                 for page in (base / "index.html", base / "first-handoff/index.html",
                              base / "first-handoff/skill/index.html"):
                     self.assertIn(link, page.read_text(encoding="utf-8"))

@@ -9,10 +9,12 @@ import re
 import sys
 
 if __package__:
+    from .coordination import EXTRA
     from . import context
     from ._common import REQUIRED_ROUTE_GATES, plain_target
     from .find_handoffs import file_digest, find_handoffs, portable_path, safe_text
 else:
+    from coordination import EXTRA
     import context
     from _common import REQUIRED_ROUTE_GATES, plain_target
     from find_handoffs import file_digest, find_handoffs, portable_path, safe_text
@@ -69,6 +71,10 @@ def packet(root: Path, task: str, actions: list[str], budget: int) -> dict:
         safe_text(value)
     inputs = {item["path"]: file_digest(root, item["path"]) for item in plan["files"]}
     status, source, report = latest(root, task)
+    # Preserve the closed Relay v1 wire schema. Coordination metadata is
+    # available locally via resume and board. The selected source binds the round.
+    if report:
+        report = {k: v for k, v in report.items() if k not in EXTRA}
     return {
         "protocol": PROTOCOL, "task": task, "status": status,
         "source": source, "report": report, "routes": plan["routes"], "gates": plan["gates"],

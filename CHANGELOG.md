@@ -2,6 +2,12 @@
 
 **中文** | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.7.0
+
+2026-12-21
+
+[并行开发与评审](./docs/team.md#worktrees) · 查看多个工作树改了哪些相同文件，把退回意见交给具体负责人。
+
 ## 3.6.0
 
 2026-12-18

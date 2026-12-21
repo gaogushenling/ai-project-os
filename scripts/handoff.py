@@ -10,12 +10,16 @@ from pathlib import Path
 import re
 
 if __package__:
+    from .coordination import EVENTS
+    from ._common import plain_target
     from ._common import require_owned, saved_language
     from .record_templates import log_text
     from .doctor import git
     from .find_handoffs import (LOGS, MAX_FILES, MAX_RECORD, PREFIX, RESULTS, entry, file_digest,
                                 portable_path, scan_log, validate_claim)
 else:
+    from coordination import EVENTS
+    from _common import plain_target
     from _common import require_owned, saved_language
     from record_templates import log_text
     from doctor import git
@@ -33,7 +37,9 @@ def root_revision(root: Path) -> str | None:
 
 def record_handoff(root: Path, task: str, summary: str, files: list[str], check: str,
                    result: str, next_step: str = "", *, why: str | None = None,
-                   tried: list[str] | None = None) -> dict:
+                   tried: list[str] | None = None, attempt: int | None = None,
+                   event: str | None = None, owner: str | None = None, return_to: str | None = None,
+                   review_file: str | None = None, line: int | None = None, end_line: int | None = None) -> dict:
     """Record one caller-supplied claim, never a claim of independent verification."""
     root = root.resolve()
     path = require_owned(root, root / LOGS / f"{dt.date.today()}.md")
@@ -55,7 +61,22 @@ def record_handoff(root: Path, task: str, summary: str, files: list[str], check:
         claim["why"] = why
     if tried is not None:
         claim["tried"] = tried
+    for field, value in (("attempt", attempt), ("event", event), ("owner", owner), ("return_to", return_to)):
+        if value is not None:
+            claim[field] = value
+    if any(value is not None for value in (review_file, line, end_line)):
+        if review_file is None or portable_path(review_file) not in names:
+            raise ValueError("Review a file included in the evidence list")
+        name = portable_path(review_file)
+        claim["review"] = {"file": name, "line": line, "end_line": end_line if end_line is not None else line,
+                           "sha256": claim["files"][name]}
     validate_claim(claim, task)
+    if review_file is not None:
+        with plain_target(root, Path(name)).open("rb") as stream:
+            if not any(n == claim["review"]["end_line"] for n, _ in enumerate(stream, 1)):
+                raise ValueError("Review line outside the selected file")
+        if file_digest(root, name) != claim["files"][name]:
+            raise ValueError("Review input changed during inspection")
     # Keep the record on a single Markdown line without creating HTML, links or images.
     payload = json.dumps(claim, ensure_ascii=False, separators=(",", ":"))
     # Only escape characters inside strings. Brackets delimiting the tried array are JSON syntax.
@@ -95,10 +116,19 @@ def main() -> int:
     parser.add_argument("--next", dest="next_step", default="", help="Remaining work or next owner")
     parser.add_argument("--why", help="Reason for the decision, without private project data")
     parser.add_argument("--tried", action="append", help="An unsuccessful approach and its outcome (up to 8)")
+    parser.add_argument("--attempt", type=int, help="Increasing round for this task, reused for its result")
+    parser.add_argument("--event", choices=EVENTS, help="Pending action or ownership change")
+    parser.add_argument("--owner", help="Responsible role for this report")
+    parser.add_argument("--return-to", help="Upstream task to correct a failed review")
+    parser.add_argument("--review-file", help="Anchor this note to one of the evidence files")
+    parser.add_argument("--line", type=int, help="First line, counted from one")
+    parser.add_argument("--end-line", type=int, help="Last line, inclusive")
     args = parser.parse_args()
     try:
         row = record_handoff(args.target, args.task, args.summary, args.files, args.check,
-                             args.result, args.next_step, why=args.why, tried=args.tried)
+                             args.result, args.next_step, why=args.why, tried=args.tried, attempt=args.attempt,
+                             event=args.event, owner=args.owner, return_to=args.return_to,
+                             review_file=args.review_file, line=args.line, end_line=args.end_line)
     except (OSError, RuntimeError):
         parser.error("Cannot read the selected project files or append to today's log")
     except ValueError as error:

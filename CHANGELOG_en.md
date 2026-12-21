@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.7.0
+
+2026-12-21
+
+[Parallel work and reviews](./docs/team_en.md#worktrees) · Spot overlapping edits in linked worktrees and send review feedback to the right owner.
+
 ## 3.6.0
 
 2026-12-18

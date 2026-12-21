@@ -12,8 +12,10 @@ import re
 import unicodedata
 
 if __package__:
+    from . import coordination
     from ._common import SECRET_PATTERNS, plain_target
 else:
+    import coordination
     from _common import SECRET_PATTERNS, plain_target
 
 
@@ -72,7 +74,7 @@ def file_digest(root: Path, name: str) -> str:
 
 
 def validate_claim(data: dict, task: str) -> None:
-    if not isinstance(data, dict) or set(data) - {"why", "tried"} != {
+    if not isinstance(data, dict) or set(data) - coordination.EXTRA - {"why", "tried"} != {
         "task", "summary", "source", "result", "check", "next", "revision", "files",
     }:
         raise ValueError("Invalid handoff record")
@@ -101,6 +103,7 @@ def validate_claim(data: dict, task: str) -> None:
     for name, digest in files.items():
         if name != portable_path(name) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("Expected a relative path and a SHA-256 digest")
+    coordination.validate(data, safe_text)
 
 
 def unique_keys(items: list) -> dict:
@@ -204,7 +207,7 @@ def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
     if not logs.is_dir() or not logs.resolve().is_relative_to(root):
         raise ValueError("Expected docs/ai/logs inside the project root")
     marker = f"- [handoff:{task}] "
-    results = []
+    candidates_by_time = []
     # Globs match .MD on Windows but typically not on Linux. Check the actual
     # spelling, including ties for the same date, before returning an older pass.
     candidates = (p for p in logs.iterdir() if p.suffix.casefold() == ".md" and len(p.stem) == 10)
@@ -221,10 +224,43 @@ def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
         if matches and path.suffix != ".md":
             raise ValueError("Use the lowercase .md extension for dated project logs")
         for number, summary in reversed(matches):
-            results.append(entry(root, path, number, task, summary))
-            if len(results) == limit:
-                return results
-    return results
+            candidates_by_time.append((path, number, summary))
+    selected = select_round(candidates_by_time, task)
+    return [entry(root, path, number, task, summary) for path, number, summary in selected[:limit]]
+
+
+def header(summary, task):
+    """Only parse reports here. Hash file inputs for selected entries, never for the whole history."""
+    if not summary.startswith(PREFIX):
+        return None
+    try:
+        claim = json.loads(summary[len(PREFIX):], object_pairs_hook=unique_keys)
+        validate_claim(claim, task)
+        return claim
+    except (ValueError, TypeError, RecursionError):
+        return None
+
+
+def select_round(candidates, task):
+    if not candidates:
+        return []
+    path, number, summary = candidates[0]
+    if path.stem > dt.date.today().isoformat():
+        return candidates
+    claims = [header(row[2], task) for row in candidates]
+    if not claims[0]:
+        return candidates
+    highest = max((c.get("attempt", 0) for c in claims if c), default=0)
+    if not highest:
+        return candidates
+    active = [i for i, c in enumerate(claims) if c and c.get("attempt") == highest]
+    index = active[0]
+    owners = {claims[i]["owner"] for i in active if "owner" in claims[i]}
+    # An older late receipt must never hide a damaged or unnumbered tip.
+    # Two owners claiming the same round also require human resolution.
+    if len(owners) > 1 or any(not c or "attempt" not in c for c in claims[:index]):
+        return [(path, number, ""), *candidates[1:]]
+    return [candidates[index], *candidates[:index], *candidates[index + 1:]]
 
 
 def main() -> int:

@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | **日本語** | [Русский](./CHANGELOG_ru.md)
 
+## 3.7.0
+
+2026-12-21
+
+[並行開発とレビュー](./docs/team_ja.md#worktrees) · 複数の作業ツリーで重なる変更を見つけ、修正を担当者に戻せます。
+
 ## 3.6.0
 
 2026-12-18

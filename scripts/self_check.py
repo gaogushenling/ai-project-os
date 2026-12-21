@@ -17,7 +17,7 @@ SCRIPTS = ROOT / "scripts"
 DOCUMENTS = (
     "README", "SKILL", "CONTRIBUTING", "CHANGELOG", "examples/README",
     "docs/getting-started", "docs/adoption", "docs/tools", "docs/maintenance",
-    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/practice", "docs/review", "references/recommended-integrations", "docs/protocol", "examples/history/README", "examples/cases/README",
+    "docs/upgrade", "docs/workspace", "docs/outcomes", "docs/checks", "docs/feedback", "docs/practice", "docs/review", "references/recommended-integrations", "docs/protocol", "docs/team", "examples/history/README", "examples/cases/README",
 )
 LANGUAGES = {"": "中文", "_en": "English", "_ja": "日本語", "_ru": "Русский"}
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from graphlib import TopologicalSorter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -14,11 +15,13 @@ import tempfile
 import unicodedata
 
 if __package__:
+    from . import coordination
     from . import capture, feedback, handoff, metrics, observations, plan, relay
     from ._common import RECORD_LANGUAGES, plain_target, report_language
     from .find_handoffs import LOGS, MAX_FILES, portable_path, safe_text, unique_keys
     from .board_report import localize_example, markdown
 else:
+    import coordination
     import capture, feedback, handoff, metrics, observations, plan, relay
     from _common import RECORD_LANGUAGES, plain_target, report_language
     from find_handoffs import LOGS, MAX_FILES, portable_path, safe_text, unique_keys
@@ -162,6 +165,9 @@ def inspect_task(root, item):
     return {**item, "status": status, "source": source, "summary": report.get("summary"),
             "next": report.get("next") or None, "changed_files": report.get("changed_files", []),
             "unavailable_files": report.get("unavailable_files", []),
+            "report_sha256": hashlib.sha256(relay.canonical(report).encode()).hexdigest() if report else None,
+            "owner": report.get("owner", item["owner"]), "rework_from": [],
+            **{name: report.get(name) for name in sorted(coordination.EXTRA - {"owner"})},
             "suggested_checks": sorted(risks)}
 
 
@@ -181,6 +187,7 @@ def build(root, data, *, include_usage=False, token_budget=None, routes=None, ac
     conflicts = [{"file": name, "tasks": ids} for name, ids in sorted(writers.items()) if len(ids) > 1]
     disputed = {key for conflict in conflicts for key in conflict["tasks"]}
     rows = snapshot(root, tasks, routes or ["verify"], action, risks)
+    coordination.returns(rows, order, require, position)
     for key in order:
         row = rows[key]
         row["blocked_by"] = [dep for dep in row["depends_on"] if not rows[dep]["current"]]
@@ -195,8 +202,13 @@ def build(root, data, *, include_usage=False, token_budget=None, routes=None, ac
               "require_verified": require_verified,
               "status": "ready_for_review" if all(row["current"] for row in rows.values()) else "blocked",
               "tasks": list(rows.values()), "conflicts": conflicts,
+              "attention": [{"task": key, "owner": row["owner"],
+                             "reason": "rework" if row["rework_from"] else row["event"] or row["status"]}
+                            for key, row in rows.items()
+                            if row["rework_from"] or row["event"] or row["status"] == "failed"],
               "actionable": [key for key, row in rows.items()
-                             if not row["current"] and not row["blocked_by"] and not row["conflict"]]}
+                             if row["event"] not in coordination.WAITING
+                             and not row["current"] and not row["blocked_by"] and not row["conflict"]]}
     if include_usage or token_budget is not None:
         result["usage"] = usage(root, tasks, token_budget)
     return result

@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 Git と Python 3.11 以上が必要です。ダウンロード後はオフラインで動きます。モデルや API キーは不要です。
 
-[ai-project-os-3.6.0.zip をダウンロード][kit-zip]しても構いません。展開して `scripts/aios.py` のあるディレクトリに移動し、上の最後の 1 行を実行します。
+[ai-project-os-3.7.0.zip をダウンロード][kit-zip]しても構いません。展開して `scripts/aios.py` のあるディレクトリに移動し、上の最後の 1 行を実行します。
 
 [3 つのサンプルプロジェクト](./examples/README_ja.md)に作業記録を残し、別のプロセスで `DEMO-7` を取り出します。どの例でも `partial` から `ready` に変わります。[問題を報告する](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ja.md)
 
@@ -184,6 +184,7 @@ python scripts/aios.py validate --target ../notes --strict
 | [作業の分担](./docs/feedback_ja.md) | 小さな変更は一人で担当し、独立した作業だけを並行して進め、最後にまとめて確認する |
 | [業務知識](./docs/practice_ja.md) | 用語やルールとその出典をプロジェクト Wiki にまとめ、定義の抜けや食い違いを見つける |
 | [進捗の共有](./docs/protocol_ja.md#board) | セッションを替えても、担当者、確認条件、止まっている作業がわかる |
+| [並行開発とレビュー](./docs/team_ja.md#worktrees) | 複数の作業ツリーで重なる変更を見つけ、修正を担当者に戻せます。 |
 | [失敗の繰り返し](./docs/practice_ja.md) | 過去の失敗と照合し、確認済みの事実と仮説を分け、同じ条件での再試行を防ぐ |
 | [任意の連携](./docs/practice_ja.md) | 既存の CodeGraph で呼び出し元を調べる。セッションの開始時と終了時に残作業を知らせる |
 | [資料の選択](./docs/maintenance_ja.md) | 開発、レビュー、テスト、運用ごとに資料を選び、必読のルールも確認する |
@@ -222,6 +223,7 @@ python scripts/aios.py validate --target ../notes --strict
 | 資料の検索 | `context` `focus` |
 | 記憶の整理 | `memory` |
 | 作業の引き継ぎ | `handoff` `resume` `relay` `board` |
+| 並行開発とレビュー | `worktrees` |
 | 知識と振り返り | `knowledge` `learn` |
 | 任意のツール | `graph` `hook` |
 | ツールの選定と導入 | `catalog` `recommend` `install` |
@@ -249,7 +251,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [導入時のトラブル](./docs/adoption_ja.md) · [更新と復元](./docs/upgrade_ja.md) · [変更履歴](./CHANGELOG_ja.md) · [開発に参加する](./CONTRIBUTING_ja.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.6.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 以上 · 基本機能は標準ライブラリのみ · [Apache-2.0](./LICENSE) · v3.7.0
 
 ## コミュニティ
 

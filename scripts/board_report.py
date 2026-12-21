@@ -37,6 +37,7 @@ CHECKS = {
 }
 
 STATES = {
+    "rework": ("退回修改", "Changes requested", "修正依頼", "На доработку"),
     "current": ("记录有效", "Current", "有効", "Актуально"),
     "changed": ("输入已变", "Inputs changed", "入力変更", "Входные данные изменены"),
     "missing": ("尚未记录", "No report", "記録なし", "Нет записи"),
@@ -94,6 +95,15 @@ def markdown(result, lang):
     lines += ["", f"| {task} · {owner} | {check} | {status} | {measured} | {follow} |", "|---|---|---|---|---|"]
     for row in result["tasks"]:
         state = STATES[row["status"]][index]
+        if row.get("attempt"):
+            state += f" · #{row['attempt']}"
+        if row.get("event"):
+            state += " · " + row["event"]
+        if row.get("rework_from"):
+            state += " ← " + ", ".join(map(literal, row["rework_from"]))
+        if row.get("review"):
+            anchor = row["review"]
+            state += f" · {literal(anchor['file'])} L{anchor['line']}–{anchor['end_line']}"
         if row["conflict"]:
             state += " · " + conflict
         if row["blocked_by"]:
