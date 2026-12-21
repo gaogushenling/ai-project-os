@@ -165,6 +165,16 @@ class FirstHandoffTests(unittest.TestCase):
         def execute(argv):
             return subprocess.check_output([sys.executable, "-X", "utf8", *argv[1:]], cwd=cwd, timeout=30)
 
+        # Follow the feedback link from the same directory as the handoff.
+        template = f"field-report{suffix}.md"
+        self.assertIn(f"issues/new?template={template}", page)
+        report = (ROOT / ".github/ISSUE_TEMPLATE" / template).read_text(encoding="utf-8")
+        version = [*python, "--version"]
+        self.assertIn(" ".join(version), report.splitlines())
+        before = snapshot(target)
+        self.assertRegex(execute(version).decode().strip(), r"^AI Project OS \d+\.\d+\.\d+$")
+        self.assertEqual(before, snapshot(target))
+
         common = ["--target", dest, "--task", "LANG-1"]
         relay = [*python, "relay", *common, "--route", "verify"]
         self.assertEqual(shlex.split(commands["read-task"]), relay)

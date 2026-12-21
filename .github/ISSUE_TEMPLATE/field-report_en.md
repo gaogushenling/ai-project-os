@@ -14,7 +14,16 @@ about: One sentence is enough, even if the example failed.
 
 ### What helped or got in the way?
 
-<!-- Optional. Client, kit version and source (ZIP, git clone or skill). To check the version, run python scripts/aios.py --version. -->
+<!--
+Optional. Share your client, installation method and version. Pick one command to check the version.
+If you only have SKILL.md, skip the version.
+
+ZIP or git clone — run from the kit root
+python scripts/aios.py --version
+
+Project skill — run from the project root
+python -B .agents/skills/ai-project-os/scripts/aios.py --version
+-->
 
 ### Case study permission (optional, off by default)
 

@@ -14,7 +14,16 @@ about: 没跑通也欢迎反馈。写一句话即可。
 
 ### 哪里有帮助，或卡在哪一步？
 
-<!-- 可选。使用的客户端、工具包版本、获取方式（ZIP、git clone 或 Skill）。版本可用 python scripts/aios.py --version 查看。 -->
+<!--
+可选。写下客户端、安装方式和版本。按安装位置选一条命令查版本。
+只有 SKILL.md 时可跳过版本。
+
+ZIP 或 git clone，进入工具包根目录运行
+python scripts/aios.py --version
+
+项目级 Skill，在项目根目录运行
+python -B .agents/skills/ai-project-os/scripts/aios.py --version
+-->
 
 ### 案例授权（可选，默认不同意）
 

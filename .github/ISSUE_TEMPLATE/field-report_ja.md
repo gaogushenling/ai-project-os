@@ -14,7 +14,16 @@ about: 途中で止まった場合も、一言からお寄せください。
 
 ### 役立った点や、つまずいた箇所を教えてください。
 
-<!-- 任意。使用したクライアント、キットのバージョン、入手方法（ZIP、git clone、スキル）。バージョンは python scripts/aios.py --version で確認できます。 -->
+<!--
+任意で、クライアント名、導入方法、バージョンをお知らせください。バージョンの確認には、導入方法に合うコマンドを一つだけ使います。
+SKILL.md しかない場合はバージョンを省略できます。
+
+ZIP または git clone の場合はキットのルートで実行
+python scripts/aios.py --version
+
+プロジェクト用スキルの場合はプロジェクトのルートで実行
+python -B .agents/skills/ai-project-os/scripts/aios.py --version
+-->
 
 ### 事例掲載の許可（任意、既定では許可しない）
 
