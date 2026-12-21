@@ -77,6 +77,15 @@ class EventTests(unittest.TestCase):
         self.assertFalse(waiting["authorized"])
         self.assertNotIn("private", json.dumps(waiting).lower())
 
+    def test_strict_event_consumer_requires_measurement(self):
+        self.record()
+        report = self.poll()
+        self.assertTrue(report["events"][0]["current"])
+        strict = json.loads(self.cli("--require-verified", "--since", report["digest"]))
+        self.assertTrue(strict["require_verified"])
+        self.assertFalse(strict["events"][0]["current"])
+        self.assertEqual("unknown", strict["events"][0]["feedback"])
+
     def test_jsonl_ends_with_cursor_and_exports_only_whitelisted_data(self):
         self.record()
         before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}

@@ -26,6 +26,7 @@ def tasks(report):
         rows.append({**{k: row.get(k) for k in ("id", "owner", "check", "depends_on", "blocked_by", "rework_from",
                                                  "next", "attempt", "status", "event", "deliverable", "reviewed_by",
                                                  "review_stale", "review", "changed_files", "unavailable_files")},
+                     "review_key": row.get("review_key") if state == "needs_review" else None,
                      "state": state, "measured": local["status"], "verify": local["next_step"],
                      "actionable": row["id"] in report["actionable"]})
     return rows

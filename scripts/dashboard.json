@@ -52,7 +52,12 @@
     "insufficient": "样本不足",
     "monitor": "继续观察",
     "replay_only": "仅历史回放",
-    "recent": "近期交接"
+    "recent": "近期交接",
+    "unassigned": "未记录",
+    "needs_input": "等待补充信息",
+    "needs_approval": "等待批准",
+    "reviewKey": "核对后填入 reviewed.key",
+    "noHistory": "暂无交接记录"
   },
   "en": {
     "title": "Project workspace",
@@ -107,7 +112,12 @@
     "insufficient": "Insufficient data",
     "monitor": "Monitor",
     "replay_only": "Replay only",
-    "recent": "Recent handoffs"
+    "recent": "Recent handoffs",
+    "unassigned": "Unspecified",
+    "needs_input": "Waiting for information",
+    "needs_approval": "Waiting for approval",
+    "reviewKey": "After review, copy to reviewed.key",
+    "noHistory": "No recent handoffs"
   },
   "ja": {
     "title": "プロジェクト",
@@ -162,7 +172,12 @@
     "insufficient": "データ不足",
     "monitor": "観察を継続",
     "replay_only": "履歴のみ",
-    "recent": "最近の引き継ぎ"
+    "recent": "最近の引き継ぎ",
+    "unassigned": "記録なし",
+    "needs_input": "情報待ち",
+    "needs_approval": "承認待ち",
+    "reviewKey": "確認後に reviewed.key に記入",
+    "noHistory": "最近の引き継ぎはありません"
   },
   "ru": {
     "title": "Проект",
@@ -217,6 +232,11 @@
     "insufficient": "Мало данных",
     "monitor": "Наблюдение",
     "replay_only": "Только история",
-    "recent": "Последние передачи"
+    "recent": "Последние передачи",
+    "unassigned": "Не указан",
+    "needs_input": "Нужна информация",
+    "needs_approval": "Ожидается согласование",
+    "reviewKey": "После проверки укажите в reviewed.key",
+    "noHistory": "Нет недавних записей"
   }
 }

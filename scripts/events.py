@@ -61,10 +61,13 @@ def _event(source: str, parent: str, row: dict, include_ids: bool) -> dict:
     return event
 
 
-def poll(root: Path, plan: Path, *, since: str | None = None, include_ids: bool = False) -> dict:
+def poll(root: Path, plan: Path, *, since: str | None = None, include_ids: bool = False,
+         require_verified: bool = False) -> dict:
     """A matching cursor suppresses the entire batch. Otherwise replace the previous snapshot."""
     if since is not None and (not isinstance(since, str) or not re.fullmatch("[a-f0-9]{64}", since)):
         return _error("invalid-cursor")
+    if type(require_verified) is not bool:
+        return _error("invalid-input")
     if type(include_ids) is not bool:
         return _error("unsafe-id")
     try:
@@ -74,7 +77,7 @@ def poll(root: Path, plan: Path, *, since: str | None = None, include_ids: bool 
         if not isinstance(data, dict):
             return _error("invalid-input")
         source = "flow" if "stages" in data else "board"
-        report = flow.build(root.resolve(strict=True), data, require_verified=False)
+        report = flow.build(root.resolve(strict=True), data, require_verified=require_verified)
         rows = report["tasks"]
         if include_ids and any(not _exportable(row["id"]) for row in rows):
             return _error("unsafe-id")
@@ -82,10 +85,10 @@ def poll(root: Path, plan: Path, *, since: str | None = None, include_ids: bool 
         events.sort(key=lambda event: event["task_ref"])
         if not events or len({event["task_ref"] for event in events}) != len(events):
             return _error("invalid-input")
-        cursor = digest(["ai-project-os/events/snapshot/v1", events])
+        cursor = digest(["ai-project-os/events/snapshot/v1", require_verified, events])
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError):
         return _error("invalid-input")
-    return {**_BASE, "kind": "snapshot", "source": source, "digest": cursor, "count": len(events),
+    return {**_BASE, "kind": "snapshot", "source": source, "require_verified": require_verified, "digest": cursor, "count": len(events),
             "status": "unchanged" if since == cursor else "changed", "events": [] if since == cursor else events}
 
 
@@ -93,11 +96,13 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--target", required=True, type=Path)
     parser.add_argument("--plan", required=True, type=Path, help="Local board/flow plan, relative to the caller")
+    parser.add_argument("--require-verified", action="store_true", help="Match the strict local evidence gate")
     parser.add_argument("--since", help="Digest of the last successfully consumed snapshot")
     parser.add_argument("--include-ids", action="store_true", help="Also export short, validated task IDs")
     parser.add_argument("--format", choices=("json", "jsonl"), default="json")
     args = parser.parse_args(argv)
-    snapshot = poll(args.target, args.plan, since=args.since, include_ids=args.include_ids)
+    snapshot = poll(args.target, args.plan, since=args.since, include_ids=args.include_ids,
+                    require_verified=args.require_verified)
     if args.format == "jsonl":
         # Only commit a new cursor after receiving the final snapshot line.
         for event in snapshot.pop("events"):

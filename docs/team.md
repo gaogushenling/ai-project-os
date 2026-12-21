@@ -72,4 +72,6 @@ python scripts/aios.py dashboard --target ../project --plan examples/flow.json -
 python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
 ```
 
+严格验收时，工作台和事件接口都加 `--require-verified`
+
 协作设计参考了 [Orca](https://github.com/stablyai/orca) 的任务调度和工作树管理，以及 [LoopForge](https://github.com/Tencent/LoopForge) 的规则试验与持续观察。可用 `events` 在本地对接其他工具。具体适配器由使用方配置，本项目不依赖这两个产品。

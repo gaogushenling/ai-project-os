@@ -72,4 +72,6 @@ python scripts/aios.py dashboard --target ../project --plan examples/flow.json -
 python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
 ```
 
+Для строгой проверки добавьте к обеим командам панели и событий `--require-verified`
+
 При разработке координации задач и проверки рабочих деревьев мы опирались на [Orca](https://github.com/stablyai/orca), а при сравнении и отслеживании правил на [LoopForge](https://github.com/Tencent/LoopForge). Оба проекта необязательны. Для интеграции настройте локальный адаптер, читающий вывод `events`.

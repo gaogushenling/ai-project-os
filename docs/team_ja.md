@@ -72,4 +72,6 @@ python scripts/aios.py dashboard --target ../project --plan examples/flow.json -
 python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
 ```
 
+厳密な検証では作業画面とイベントの両方に指定 `--require-verified`
+
 タスクの分担と作業ツリーの確認には [Orca](https://github.com/stablyai/orca)、ルールの比較と観察には [LoopForge](https://github.com/Tencent/LoopForge) を参考にしました。どちらも必須ではありません。連携には利用者側で `events` の出力を読むアダプターを用意します。

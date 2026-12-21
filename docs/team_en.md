@@ -72,4 +72,6 @@ python scripts/aios.py dashboard --target ../project --plan examples/flow.json -
 python scripts/aios.py events --target ../project --plan examples/flow.json --format jsonl
 ```
 
+For strict checks, pass this to both the workspace and the event reader `--require-verified`
+
 [Orca](https://github.com/stablyai/orca) informed task coordination and worktree review. [LoopForge](https://github.com/Tencent/LoopForge) informed rule trials and monitoring. Both are optional. Integrations can consume `events` locally through an adapter you configure.

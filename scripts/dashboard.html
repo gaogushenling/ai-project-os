@@ -55,11 +55,14 @@ main,header>div{padding:0 17px}.workspace,.stats,.below{gap:10px;margin-bottom:1
 "use strict";
 const $=id=>document.getElementById(id),[data,t]=JSON.parse($("payload").textContent),rows=data.tasks;
 const make=(parent,type,text,cls)=>{const el=document.createElement(type);if(cls)el.className=cls;el.textContent=text??"";parent.append(el);return el};
-document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
 document.title=t.title+" · AI Project OS";$("tag").textContent=data.demo?t.demo:t.local;
 $("name").textContent=data.project||t.title;$("goal").textContent=data.goal||t.title;
 const recent=data.plan_status==="recent";
-if(recent){t.tasks=t.recent;t.open=t.pending;t.hold=t.paused}
+if(recent){
+ t.tasks=t.recent;t.open=t.pending;t.hold=t.paused;t.empty=t.noHistory;
+ document.querySelector(".modes").style.display="none";
+}
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
 const count=key=>rows.filter(key).length,done=count(r=>r.state==="current"),open=count(r=>recent?r.state==="pending":r.actionable);
 for(const [key,n] of [["ready",done+" / "+rows.length],["open",open],["hold",rows.length-done-open],["measures",count(r=>r.measured==="verified")]]){
  const box=make($("stats"),"div","","box");make(box,"b",rows.length?n:"—");make(box,"span",t[key]);
@@ -71,11 +74,12 @@ function select(r){
  const box=$("detail");box.replaceChildren();make(box,"h3",r.id,"key");make(box,"span",t[r.state],"chip "+r.state);
  const dl=make(box,"dl");
  const pair=(name,value)=>{if(value){make(dl,"dt",t[name]);make(dl,"dd",value)}};
- pair("owner",r.owner+(r.attempt?" · #"+r.attempt:""));pair("delivery",r.deliverable!==r.check?r.deliverable:"");pair("check",r.check);
+ pair("owner",(r.owner||t.unassigned)+(r.attempt?" · #"+r.attempt:""));pair("delivery",r.deliverable!==r.check?r.deliverable:"");pair("check",r.check);
  pair("logs",t[r.status]);pair("meter",t[r.measured]);pair("blocked",r.blocked_by.join(", "));pair("reopen",r.rework_from.join(", "));pair("reviewed",r.reviewed_by);
  if(r.review)pair("source",r.review.file+" · L"+r.review.line+"–"+r.review.end_line);
+ if(r.review_key)pair("reviewKey",r.review_key);
  if(r.review_stale)make(box,"div",t.stale,"alert");
- const next=r.blocked_by.length?t.blocked+" · "+r.blocked_by.join(", "):r.state==="needs_review"?t.review:r.state==="paused"?t.attention:(r.actionable||recent&&r.state==="pending")&&r.status==="current"?t[r.verify]:r.next||(r.actionable?r.check:"");
+ const next=r.blocked_by.length?t.blocked+" · "+r.blocked_by.join(", "):r.state==="needs_review"?t.review:r.state==="paused"?(r.next||t[r.event]||t.paused):(r.actionable||recent&&r.state==="pending")&&r.status==="current"?t[r.verify]:r.next||(r.actionable?r.check:"");
  if(r.changed_files?.length)pair("changed",r.changed_files.join(", "));
  if(r.unavailable_files?.length)pair("unavailable",r.unavailable_files.join(", "));
  if(next)make(box,"div",t.next+" · "+next,"call");
@@ -104,7 +108,7 @@ function view(list){graph.classList.toggle("list",list);$("map").setAttribute("a
 $("map").onclick=()=>view(false);$("list").onclick=()=>view(true);
 view(recent||matchMedia("(max-width:520px)").matches);new ResizeObserver(draw).observe(graph);
 if(rows.length)select(rows.find(r=>r.state==="rework"||r.state==="needs_review")||rows.find(r=>r.actionable)||rows.find(r=>r.state!=="current")||rows[0]);
-else{make(graph,"p",t.empty,"muted");$("detail").textContent=t.empty}
+else{make(graph,"p",t.empty,"muted");$("detail").textContent=t.empty;$("read").hidden=true}
 for(const item of data.rules){const a=make($("library"),"article");make(a,"h3",item.key);make(a,"p",item.summary||"—");if(item.source)make(a,"small",item.source,"muted")}
 if(!data.rules.length)$("library").textContent=t.noindex;
 function metric(label,value,warning){const row=make($("risks"),"div","","row");make(row,"span",t[label]);make(row,"b",value??"—",warning?"alert":"")}

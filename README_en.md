@@ -4,7 +4,7 @@
 
 **Git for code. Project OS for AI.**
 
-AI Project OS gives coding agents a shared project memory in Git. Keep team conventions, design decisions and fixes available across models, tools and sessions.
+AI Project OS keeps rules, decisions and fixes in Git so coding agents can share them across tools and sessions.
 
 [Start](#start) · [Setup](#setup) · [Workflow](#workflow) · [Tests](#testing) · [CLI](#cli-reference) · [Live demo][desk]
 
@@ -19,7 +19,7 @@ AI Project OS gives coding agents a shared project memory in Git. Keep team conv
 | [MCP][catalog] | Check local settings, version pins and overlaps |
 | [Outcomes][outcomes] | Track first-pass rates, recurring errors and handoff accuracy |
 
-Keep your `AGENTS.md`. [Tool guides][tools]
+Keep your `AGENTS.md`. [Codex, Claude Code and more][tools]
 
 <a id="start"></a>
 
