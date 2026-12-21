@@ -36,8 +36,8 @@ def routed_file(root: Path, name: str) -> Path:
     return path
 
 
-def latest(root: Path, task: str) -> tuple[str, dict | None, dict | None]:
-    records = find_handoffs(root, task, 1)
+def latest(root: Path, task: str, *, returns=None) -> tuple[str, dict | None, dict | None]:
+    records = find_handoffs(root, task, 1, returns=returns)
     if not records:
         return "missing", None, None
     record = records[0]

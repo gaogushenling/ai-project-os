@@ -120,9 +120,9 @@ def measured_tasks(root):
     # A writer lock or damaged local ledger cannot be treated as absent evidence.
     require(not plain_target(root, capture.LOCK).exists(), "A check is running. Retry after it finishes.")
     if not plain_target(root, capture.LEDGER).exists():
-        return set(), None
+        return {}, None
     rows = feedback.journal(root)
-    return {observations.task_key(entry["task"]) for entry in rows}, rows[-1]["evidence"] if rows else None
+    return {observations.task_key(entry["task"]): entry["evidence"] for entry in rows}, rows[-1]["evidence"] if rows else None
 
 
 def measurement(root, key, measured, routes, action, risks):
@@ -134,6 +134,8 @@ def measurement(root, key, measured, routes, action, risks):
     report = feedback.review(root, key, routes, action=action, risks=risks)
     return {"status": report["status"], "next_step": report["next_step"], "authorized": False,
             "requires_confirmation": report["requires_confirmation"], "formal": report["formal"],
+            "checks_sha256": plan.digest([report["bind"], report["checks"], report["formal"],
+                                         measured[observations.task_key(key)]]),
             "checks": {entry["id"]: entry["state"] for entry in report["checks"]}}
 
 
@@ -150,14 +152,15 @@ def snapshot(root, tasks, routes, action, risks):
             rows[key] = row
         # The last evidence digest covers the entire append-only chain.
         latest, final = measured_tasks(root)
-        require(measured <= latest, "Local checks disappeared during inspection")
+        require(measured.keys() <= latest.keys(), "Local checks disappeared during inspection")
         if before == log_versions(root) and generation == final:
             return rows
     raise PlanError("Logs changed during inspection. Retry after the writers finish.")
 
 
 def inspect_task(root, item):
-    status, source, report = relay.latest(root, item["id"])
+    returns = {}
+    status, source, report = relay.latest(root, item["id"], returns=returns)
     report = report or {}
     if report and (report["check"] != item["check"] or not set(item["files"]) <= report["files"].keys()):
         status = "mismatch"
@@ -166,7 +169,7 @@ def inspect_task(root, item):
             "next": report.get("next") or None, "changed_files": report.get("changed_files", []),
             "unavailable_files": report.get("unavailable_files", []),
             "report_sha256": hashlib.sha256(relay.canonical(report).encode()).hexdigest() if report else None,
-            "owner": report.get("owner", item["owner"]), "rework_from": [],
+            "owner": report.get("owner", item["owner"]), "rework_from": [], "_returns": returns,
             **{name: report.get(name) for name in sorted(coordination.EXTRA - {"owner"})},
             "suggested_checks": sorted(risks)}
 

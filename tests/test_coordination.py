@@ -3,6 +3,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import unittest
+from unittest.mock import patch
+
+from scripts import capture
 
 from scripts import board, handoff, relay
 
@@ -79,6 +82,34 @@ class CoordinationTests(unittest.TestCase):
         self.assertEqual("unavailable", relay.latest(self.root, "EXPORT-1-api")[0])
         self.add("api", attempt=3, owner="B")
         self.assertEqual("current", relay.latest(self.root, "EXPORT-1-api")[0])
+
+    def test_measured_review_skips_clean_drivers_and_submodules(self):
+        for results in ([b"H 100644 object 0\tfile\0", b"file\0filter\0external\0"],
+                        [b"H 160000 object 0\tmodule\0"]):
+            with patch.object(capture, "git", side_effect=[b"a" * 40 + b"\n", *results]) as git:
+                with self.assertRaises(capture.CaptureError):
+                    capture.state(self.root)
+                self.assertFalse(any("status" in call.args for call in git.call_args_list))
+
+    def test_review_cannot_approve_its_own_unresolved_return(self):
+        self.add("api", "pending", event="takeover", owner="B", attempt=2)
+        self.add("api", attempt=2)
+        self.add("ui")
+        self.add("review", "failed", attempt=2, return_to="EXPORT-1-api")
+        self.add("review", attempt=3)
+        self.assertEqual(["EXPORT-1-api"], self.view()["actionable"])
+        self.assertEqual("B", self.view()["tasks"][0]["owner"])
+        self.add("api", attempt=3)
+        self.assertEqual(["EXPORT-1-review"], self.view()["actionable"])
+        self.add("review", attempt=4)
+        self.add("review", "failed", attempt=2, return_to="EXPORT-1-ui")
+        self.assertEqual("ready_for_review", self.view()["status"])
+
+    def test_review_rejects_hidden_index_entries(self):
+        for flag in (b"S ", b"h "):
+            with patch.object(capture, "git", side_effect=[b"a" * 40 + bytes([10]), flag + b"file" + bytes(1)]):
+                with self.assertRaisesRegex(capture.CaptureError, "hidden-index"):
+                    capture.state(self.root)
 
     def test_invalid_ownership_or_anchor(self):
         for opts in (dict(attempt=True), dict(attempt=0), dict(attempt=-1),

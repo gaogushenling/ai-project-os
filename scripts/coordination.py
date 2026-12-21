@@ -38,14 +38,16 @@ def returns(rows, order, require, position):
         row = rows[key]
         deps = row["depends_on"]
         ancestors[key] = set(deps).union(*(ancestors[d] for d in deps))
-        target = row.get("return_to")
-        if not target:
-            continue
-        require(target in ancestors[key], "A failed review may only return work to its own dependencies")
-        dest = rows[target]
-        # A replacement report has to come after the review. The reviewer
-        # must then check it again. Never infer approval from a correction.
-        if not dest["source"] or position(dest) <= position(row):
+        for target, location in row.pop("_returns").items():
+            # A superseded plan may no longer include an older dependency.
+            if target not in ancestors[key] and target != row.get("return_to"):
+                continue
+            require(target in ancestors[key], "A failed review may only return work to its own dependencies")
+            dest = rows[target]
+            if dest["source"]:
+                path, line = position(dest)
+                if (path.rsplit("/", 1)[-1], line) > location and dest["status"] == "current":
+                    continue
             dest["rework_from"].append(key)
             if dest["status"] == "current":
                 dest["status"] = "rework"

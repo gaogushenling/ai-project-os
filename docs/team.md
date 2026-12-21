@@ -17,3 +17,20 @@ python scripts/aios.py worktrees --target ../project --format markdown
 python scripts/aios.py handoff --target ../project --task EXPORT-1-review --attempt 2 --summary "Filter missing" --check "Downloaded CSV matches the filtered list" --result failed --return-to EXPORT-1-api --file api/export.py --file web/export.tsx --review-file api/export.py --line 1
 python scripts/aios.py board --target ../project --plan examples/board.json --format markdown
 ```
+
+<a id="flow"></a>
+
+## 工作流与返工
+
+先运行第一行查看模板。把输出保存为 UTF-8 JSON，换成项目的任务号、负责人、文件、交付物和验收条件。`feature`、`bugfix`、`refactor`、`review` 都可以作为起点。第二行演示如何读取已有清单。
+
+`stages` 按任务号声明角色和可用的 Skill、MCP。工具清单只描述计划，不负责安装或授权。把 `paused` 设为 `true` 可以暂停该项及依赖它的工作。需要人工复核的阶段，先读 JSON 中的 `review_key`，核对成果后把 `reviewed` 填为 `{"by":"reviewer","key":"实际指纹"}`。输入、上游交接或关联实测变化时重新复核。手填记录只用于协作，发布仍按项目权限办理。
+
+`--require-verified` 要求有本机实测记录。含自定义 Git 过滤器或子模块的仓库需单独核对，避免在读取状态时触发其他程序。
+
+实测任务号需符合 `[A-Za-z0-9][A-Za-z0-9._-]{0,79}`
+
+```sh
+python scripts/aios.py flow --template bugfix
+python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
+```

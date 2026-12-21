@@ -196,7 +196,7 @@ def matching_lines(path: Path, marker: str) -> list[tuple[int, str]]:
     return scan_log(path, marker)[0]
 
 
-def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
+def find_handoffs(root: Path, task: str, limit: int = 3, *, returns=None) -> list[dict]:
     """Check only the selected inputs, never infer task completion or run a logged command."""
     if not task.strip() or any(char in task for char in "[]\r\n"):
         raise ValueError("Provide a non-blank task key without brackets or line breaks")
@@ -225,8 +225,12 @@ def find_handoffs(root: Path, task: str, limit: int = 3) -> list[dict]:
             raise ValueError("Use the lowercase .md extension for dated project logs")
         for number, summary in reversed(matches):
             candidates_by_time.append((path, number, summary))
-    selected = select_round(candidates_by_time, task)
-    return [entry(root, path, number, task, summary) for path, number, summary in selected[:limit]]
+    meta = {}
+    selected = select_round(candidates_by_time, task, meta=meta, returns=returns)
+    rows = [entry(root, path, number, task, summary) for path, number, summary in selected[:limit]]
+    if meta.get("owner") and rows and rows[0].get("evidence", {}).get("attempt"):
+        rows[0]["evidence"].setdefault("owner", meta["owner"])
+    return rows
 
 
 def header(summary, task):
@@ -241,13 +245,24 @@ def header(summary, task):
         return None
 
 
-def select_round(candidates, task):
+def select_round(candidates, task, *, meta=None, returns=None):
     if not candidates:
         return []
     path, number, summary = candidates[0]
     if path.stem > dt.date.today().isoformat():
         return candidates
     claims = [header(row[2], task) for row in candidates]
+    # A later review alone cannot clear a return. Keep the last request
+    # per upstream task, disregarding reports already superseded on arrival.
+    if returns is not None:
+        active_round = 0
+        for i in reversed(range(len(claims))):
+            claim = claims[i]
+            if not claim or claim.get("attempt", 0) < active_round:
+                continue
+            active_round = claim.get("attempt", 0)
+            if target := claim.get("return_to"):
+                returns[target] = (candidates[i][0].name, candidates[i][1])
     if not claims[0]:
         return candidates
     highest = max((c.get("attempt", 0) for c in claims if c), default=0)
@@ -260,6 +275,8 @@ def select_round(candidates, task):
     # Two owners claiming the same round also require human resolution.
     if len(owners) > 1 or any(not c or "attempt" not in c for c in claims[:index]):
         return [(path, number, ""), *candidates[1:]]
+    if meta is not None and owners:
+        meta["owner"] = next(iter(owners))
     return [candidates[index], *candidates[:index], *candidates[index + 1:]]
 
 

@@ -17,3 +17,20 @@ python scripts/aios.py worktrees --target ../project --format markdown
 python scripts/aios.py handoff --target ../project --task EXPORT-1-review --attempt 2 --summary "Filter missing" --check "Downloaded CSV matches the filtered list" --result failed --return-to EXPORT-1-api --file api/export.py --file web/export.tsx --review-file api/export.py --line 1
 python scripts/aios.py board --target ../project --plan examples/board.json --format markdown
 ```
+
+<a id="flow"></a>
+
+## Workflows and revisions
+
+Print a `feature`, `bugfix`, `refactor` or `review` template. Save the output as UTF-8 JSON and replace the task IDs, owners, files, deliverables and acceptance checks. The second command reads a sample plan.
+
+Each item in `stages` describes a role and its allowed Skills and MCP tools. The list grants no permissions and installs nothing. Set `paused` to `true` to hold that stage and its dependents. For human review, inspect the result and copy its JSON `review_key` into `reviewed` as `{"by":"reviewer","key":"actual digest"}`. Check again when upstream reports, inputs or measured evidence change. A review records a decision. Release permissions remain with the project.
+
+Use `--require-verified` for local measurements. Repositories using custom Git filters or submodules need separate inspection to avoid launching other programs.
+
+Measured task IDs must match `[A-Za-z0-9][A-Za-z0-9._-]{0,79}`
+
+```sh
+python scripts/aios.py flow --template bugfix
+python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
+```

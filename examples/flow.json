@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task": "BUGFIX-1",
+  "goal": "修复导出丢行",
+  "tasks": [
+    {
+      "id": "BUGFIX-1-reproduce",
+      "owner": "复现",
+      "check": "确认旧版漏掉最后一行",
+      "files": [
+        "tests/test_export.py"
+      ],
+      "writes": [
+        "tests/test_export.py"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "BUGFIX-1-fix",
+      "owner": "修复",
+      "check": "回归用例通过",
+      "files": [
+        "tests/test_export.py",
+        "src/export.py"
+      ],
+      "writes": [
+        "src/export.py"
+      ],
+      "depends_on": [
+        "BUGFIX-1-reproduce"
+      ]
+    },
+    {
+      "id": "BUGFIX-1-review",
+      "owner": "复核",
+      "check": "核对单行和多行导出",
+      "files": [
+        "tests/test_export.py",
+        "src/export.py"
+      ],
+      "writes": [],
+      "depends_on": [
+        "BUGFIX-1-reproduce",
+        "BUGFIX-1-fix"
+      ]
+    }
+  ],
+  "stages": {
+    "BUGFIX-1-reproduce": {
+      "role": "复现",
+      "skills": [
+        "systematic-debugging"
+      ],
+      "mcp": [],
+      "deliverable": "回归用例",
+      "paused": false,
+      "review_required": false,
+      "reviewed": null
+    },
+    "BUGFIX-1-fix": {
+      "role": "修复",
+      "skills": [
+        "test-driven-development"
+      ],
+      "mcp": [],
+      "deliverable": "导出修复",
+      "paused": false,
+      "review_required": false,
+      "reviewed": null
+    },
+    "BUGFIX-1-review": {
+      "role": "复核",
+      "skills": [
+        "verification-before-completion"
+      ],
+      "mcp": [],
+      "deliverable": "评审结论",
+      "paused": false,
+      "review_required": true,
+      "reviewed": null
+    }
+  }
+}

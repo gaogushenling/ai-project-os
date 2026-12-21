@@ -17,3 +17,20 @@ python scripts/aios.py worktrees --target ../project --format markdown
 python scripts/aios.py handoff --target ../project --task EXPORT-1-review --attempt 2 --summary "Filter missing" --check "Downloaded CSV matches the filtered list" --result failed --return-to EXPORT-1-api --file api/export.py --file web/export.tsx --review-file api/export.py --line 1
 python scripts/aios.py board --target ../project --plan examples/board.json --format markdown
 ```
+
+<a id="flow"></a>
+
+## Процессы и доработка
+
+Выберите `feature`, `bugfix`, `refactor` или `review`. Сохраните вывод в JSON с кодировкой UTF-8 и укажите исполнителей, задачи, файлы, результаты и критерии приёмки. Вторая команда читает пример плана.
+
+В `stages` укажите роли, Skill и MCP для каждой задачи. Этот список ничего не устанавливает и не даёт прав. Значение `paused` равное `true` приостанавливает этап и зависимые задачи. Проверив результат, перенесите `review_key` из JSON в `reviewed` в формате `{"by":"reviewer","key":"значение ключа"}`. Изменение входных данных, предыдущих этапов или измерений требует новой проверки. Разрешение на публикацию оформляется отдельно.
+
+Опция `--require-verified` требует локальных измерений. Проекты с фильтрами Git или подмодулями проверяйте отдельно во избежание запуска сторонних программ.
+
+Формат идентификатора задачи для измерений `[A-Za-z0-9][A-Za-z0-9._-]{0,79}`
+
+```sh
+python scripts/aios.py flow --template bugfix
+python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
+```

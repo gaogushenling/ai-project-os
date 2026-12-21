@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.8.0
+
+2026-12-21
+
+[Workflows and revisions](./docs/team_en.md#flow) · Start with a feature, fix, refactor or review. Reopen affected work and keep independent results.
+
 ## 3.7.0
 
 2026-12-21

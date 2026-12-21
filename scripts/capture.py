@@ -61,7 +61,22 @@ def repo_id(root: Path) -> str:
 def state(root: Path) -> dict:
     head = git(root, "--no-replace-objects", "rev-parse", "--verify", "HEAD^{commit}")
     require(head and re.fullmatch(rb"(?:[a-f0-9]{40}|[a-f0-9]{64})\n", head), "git-commit-required")
-    status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignore-submodules=none")
+    # A read-only review must not launch a configured clean/process driver,
+    # or recurse into an independently configured submodule.
+    tracked = git(root, "ls-files", "-v", "--stage", "-z")
+    require(tracked is not None, "status-unavailable")
+    entries = tracked.split(b"\0")[:-1]
+    require(not any(e.startswith(b"S ") or e[:1].islower() for e in entries), "hidden-index-entries")
+    require(not any(e[2:].startswith(b"160000 ") for e in entries), "submodule-review-required")
+    if entries:
+        names = b"".join(e.partition(b"\t")[2] + b"\0" for e in entries)
+        attrs = git(root, "check-attr", "-z", "--stdin", "filter", data=names)
+        values = attrs.split(b"\0")[2::3] if attrs else []
+        require(len(values) == len(entries) and all(v in (b"unspecified", b"unset") for v in values),
+                "filter-review-required")
+    status = git(root, "-c", "filter.unspecified.clean=", "-c", "filter.unspecified.process=",
+                 "-c", "filter.unset.clean=", "-c", "filter.unset.process=",
+                 "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignore-submodules=all")
     require(status is not None, "status-unavailable")
     return {"head": head.decode().strip(), "dirty": bool(status)}
 

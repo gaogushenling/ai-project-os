@@ -79,6 +79,16 @@ class BoardFeedbackTests(unittest.TestCase):
         self.assertIn("Run checks", board.markdown(strict, "en"))
         self.assertFalse((self.root / capture.LEDGER).exists())
 
+    def test_new_formal_outcome_changes_review_fingerprint(self):
+        binding = self.passing()
+        self.run_check("release", binding, 0, "--formal")
+        before = self.inspect("--require-verified")["tasks"][0]["feedback"]
+        self.run_check("release", binding, 1, "--formal")
+        self.run_check("release", binding, 0, "--formal")
+        after = self.inspect("--require-verified")["tasks"][0]["feedback"]
+        self.assertEqual("verified", after["status"])
+        self.assertNotEqual(before["checks_sha256"], after["checks_sha256"])
+
     def test_failure_beats_current_handoff_then_recovers(self):
         binding = self.passing()
         before = self.inspect("--require-verified")
