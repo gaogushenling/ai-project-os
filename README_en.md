@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 You need Git and Python 3.11 or later. After download, the demo runs offline without a model or API key.
 
-You can also [download ai-project-os-3.8.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
+You can also [download ai-project-os-3.9.0.zip][kit-zip]. Extract it and run the last line above from the folder containing `scripts/aios.py`.
 
 The demo saves a task in [three sample projects](./examples/README_en.md) and retrieves `DEMO-7` in a fresh process. Each project should go from `partial` to `ready`. [Report a problem](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_en.md)
 
@@ -184,6 +184,7 @@ For multiple repositories, open the [parent workspace](./docs/workspace_en.md). 
 | [Divide tasks](./docs/feedback_en.md) | Use one owner for small changes. Split independent work and review the combined result. |
 | [Business rules](./docs/practice_en.md) | Build a project wiki of terms, rules and sources. See missing or conflicting definitions. |
 | [Shared progress](./docs/protocol_en.md#board) | See owners, acceptance checks and blockers for every part of a task across sessions |
+| [Compare rules and review regressions](./docs/team_en.md#trial) | See whether a rule reduces rework and flag drops in first-pass acceptance or increases in cost. |
 | [Workflows and revisions](./docs/team_en.md#flow) | Start with a feature, fix, refactor or review. Reopen affected work and keep independent results. |
 | [Parallel work and reviews](./docs/team_en.md#worktrees) | Spot overlapping edits in linked worktrees and send review feedback to the right owner. |
 | [Repeated failures](./docs/practice_en.md) | Compare failed runs, separate observed facts from leads and avoid repeating the same attempt. |
@@ -224,6 +225,7 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 | Find context | `context` `focus` |
 | Review memory | `memory` |
 | Hand off work | `handoff` `resume` `relay` `board` |
+| Compare rules and review regressions | `trial` |
 | Workflows and revisions | `flow` |
 | Parallel work and reviews | `worktrees` |
 | Knowledge and review | `knowledge` `learn` |
@@ -253,7 +255,7 @@ Run `python scripts/aios.py --help` in the kit directory. For options on a speci
 
 [Troubleshooting](./docs/adoption_en.md) · [Upgrades and rollback](./docs/upgrade_en.md) · [Changelog](./CHANGELOG_en.md) · [Contributing](./CONTRIBUTING_en.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.8.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11+ · Standard-library core · [Apache-2.0](./LICENSE) · v3.9.0
 
 ## Community
 

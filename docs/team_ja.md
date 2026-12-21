@@ -34,3 +34,21 @@ python scripts/aios.py board --target ../project --plan examples/board.json --fo
 python scripts/aios.py flow --template bugfix
 python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
 ```
+
+<a id="trial"></a>
+
+## ルールの比較と見直し
+
+最初にサンプルで確認します。`learn` の提案を `proposal` に入れ、両方の版と SHA-256 を指定します。同じタスクと入力の独立した結果を対にして、初回合格、手戻り、計測値を記録します。履歴の再現 `replay`、実際の試用 `observed`、導入後の観察 `watch` を別に集計します。未計測の項目は分母に含めません。サンプルでは `demo` を `true` のまま使います。
+
+実測 3 組以上で改善すると限定試用を提案します。合格から不合格への変化、手戻りの総数増加、比較できる所要時間、トークン、ツール呼び出し、費用のいずれかの合計が 20% を超えて増加した場合は警告します。導入後に悪化すれば切り戻しを提案します。判断前に出典と標本を確認してください。
+
+再試行の上限を比べるには `pairs` を空にし、下の `retry_replay` を加え、`--target ../project` で履歴を読みます。`evidence` は過去の検査のハッシュ、`expected_pause` は別途判断した停止の要否です。誤停止と停止漏れを分けて表示します。候補のコードは実行しません。
+
+```json
+{"retry_replay":{"baseline_limit":3,"candidate_limit":2,"cases":[{"evidence":"<sha256>","expected_pause":false}]}}
+```
+
+```sh
+python scripts/aios.py trial --input examples/trial.json --format markdown
+```

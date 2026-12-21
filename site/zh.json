@@ -26,7 +26,7 @@
   "showreport": "查看回归时的报告",
   "trytitle": "在本地复现交接示例",
   "trynote": "需要 Git 和 Python 3.11+。下载 ZIP 后解压，打开包含 scripts/aios.py 的目录，只运行最后一行。示例使用临时仓库，无需模型或密钥。",
-  "ziplink": "在发行页选择 ai-project-os-3.8.0.zip",
+  "ziplink": "在发行页选择 ai-project-os-3.9.0.zip",
   "copyGit": "复制 Git 命令",
   "copyZip": "复制 ZIP 命令",
   "snapshotTitle": "用自己的文件试一次，无需初始化",

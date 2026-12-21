@@ -2,6 +2,12 @@
 
 [中文](./CHANGELOG.md) | **English** | [日本語](./CHANGELOG_ja.md) | [Русский](./CHANGELOG_ru.md)
 
+## 3.9.0
+
+2026-12-21
+
+[Compare rules and review regressions](./docs/team_en.md#trial) · See whether a rule reduces rework and flag drops in first-pass acceptance or increases in cost.
+
 ## 3.8.0
 
 2026-12-21

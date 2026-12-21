@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "proposal": {
+    "scope": {
+      "failure": "contract-change"
+    },
+    "area": "recurring",
+    "evidence": [
+      "1111111111111111111111111111111111111111111111111111111111111111",
+      "2222222222222222222222222222222222222222222222222222222222222222",
+      "3333333333333333333333333333333333333333333333333333333333333333"
+    ],
+    "draft": "Reproduce the reported family on distinct inputs. Keep one regression fixture.",
+    "verify": "Reproduce the original defect, then run the same case on the fix and keep both outcomes.",
+    "rollback": "Revert only the proposed change if the control case fails. Retain the original evidence.",
+    "requires_review": true
+  },
+  "baseline": {
+    "version": "v1",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "candidate": {
+    "version": "v2",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "currency": "USD",
+  "retry_replay": {
+    "baseline_limit": 3,
+    "candidate_limit": 2,
+    "cases": [
+      {
+        "task": "FIXTURE-0",
+        "bind": "0000000000000000000000000000000000000000000000000000000000000028",
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000032",
+        "streak": 2,
+        "expected_pause": true
+      },
+      {
+        "task": "FIXTURE-1",
+        "bind": "0000000000000000000000000000000000000000000000000000000000000029",
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000033",
+        "streak": 1,
+        "expected_pause": false
+      },
+      {
+        "task": "FIXTURE-2",
+        "bind": "000000000000000000000000000000000000000000000000000000000000002a",
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000034",
+        "streak": 3,
+        "expected_pause": true
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "kind": "replay",
+      "task": "DEMO-1",
+      "bind": "000000000000000000000000000000000000000000000000000000000000000a",
+      "baseline": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000014",
+        "first_pass": false,
+        "rework": 1,
+        "duration_ms": 370,
+        "tokens": 950,
+        "tool_calls": 2,
+        "cost_micros": 225
+      },
+      "candidate": {
+        "evidence": "000000000000000000000000000000000000000000000000000000000000001e",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      }
+    },
+    {
+      "kind": "observed",
+      "task": "DEMO-2",
+      "bind": "000000000000000000000000000000000000000000000000000000000000000b",
+      "baseline": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000015",
+        "first_pass": false,
+        "rework": 1,
+        "duration_ms": 370,
+        "tokens": 950,
+        "tool_calls": 2,
+        "cost_micros": 225
+      },
+      "candidate": {
+        "evidence": "000000000000000000000000000000000000000000000000000000000000001f",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      }
+    },
+    {
+      "kind": "observed",
+      "task": "DEMO-3",
+      "bind": "000000000000000000000000000000000000000000000000000000000000000c",
+      "baseline": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000016",
+        "first_pass": false,
+        "rework": 1,
+        "duration_ms": 370,
+        "tokens": 950,
+        "tool_calls": 2,
+        "cost_micros": 225
+      },
+      "candidate": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000020",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      }
+    },
+    {
+      "kind": "observed",
+      "task": "DEMO-4",
+      "bind": "000000000000000000000000000000000000000000000000000000000000000d",
+      "baseline": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000017",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      },
+      "candidate": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000021",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      }
+    },
+    {
+      "kind": "watch",
+      "task": "DEMO-5",
+      "bind": "000000000000000000000000000000000000000000000000000000000000000e",
+      "baseline": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000018",
+        "first_pass": true,
+        "rework": 0,
+        "duration_ms": 260,
+        "tokens": 760,
+        "tool_calls": 1,
+        "cost_micros": 190
+      },
+      "candidate": {
+        "evidence": "0000000000000000000000000000000000000000000000000000000000000022",
+        "first_pass": false,
+        "rework": 1,
+        "duration_ms": 370,
+        "tokens": 950,
+        "tool_calls": 2,
+        "cost_micros": 225
+      }
+    }
+  ]
+}

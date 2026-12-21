@@ -36,7 +36,7 @@ python scripts/aios.py demo
 
 Нужны Git и Python 3.11 или новее. После загрузки примеры работают без сети, модели и ключа API.
 
-Можно также [скачать ai-project-os-3.8.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
+Можно также [скачать ai-project-os-3.9.0.zip][kit-zip]. Распакуйте архив и выполните последнюю строку в каталоге, где находится `scripts/aios.py`.
 
 Утилита сохраняет задачу в [трёх временных проектах](./examples/README_ru.md) и находит `DEMO-7` в новом процессе. В каждом примере статус должен смениться с `partial` на `ready`. [Сообщить о проблеме](https://github.com/gaogushenling/ai-project-os/issues/new?template=field-report_ru.md)
 
@@ -184,6 +184,7 @@ python scripts/aios.py validate --target ../notes --strict
 | [Разделение задач](./docs/feedback_ru.md) | Назначить одного ответственного за небольшие правки. Разделить независимые части и проверить общий результат. |
 | [Предметная область](./docs/practice_ru.md) | Собрать термины, правила и источники в вики проекта, найти пробелы и расхождения в определениях |
 | [Общий прогресс](./docs/protocol_ru.md#board) | При смене сеанса видны ответственные, критерии и препятствия по каждой задаче |
+| [Сравнение правил и откат](./docs/team_ru.md#trial) | Проверьте, стало ли меньше доработок и не выросли ли расходы после изменения правил. |
 | [Процессы и доработка](./docs/team_ru.md#flow) | Выберите шаблон для новой функции, исправления, рефакторинга или ревью. Повторяйте только затронутые этапы. |
 | [Параллельная работа и проверка](./docs/team_ru.md#worktrees) | Найдите общие файлы в рабочих деревьях и верните замечания исполнителю. |
 | [Повторные сбои](./docs/practice_ru.md) | Сопоставить ошибки, отделить факты от гипотез и избежать повторного запуска в тех же условиях |
@@ -224,6 +225,7 @@ python scripts/aios.py validate --target ../notes --strict
 | Найти материалы | `context` `focus` |
 | Проверить записи | `memory` |
 | Передать задачу | `handoff` `resume` `relay` `board` |
+| Сравнение правил и откат | `trial` |
 | Процессы и доработка | `flow` |
 | Параллельная работа и проверка | `worktrees` |
 | Знания и разбор ошибок | `knowledge` `learn` |
@@ -253,7 +255,7 @@ python scripts/aios.py validate --target ../notes --strict
 
 [Устранение проблем](./docs/adoption_ru.md) · [Обновление и откат](./docs/upgrade_ru.md) · [История изменений](./CHANGELOG_ru.md) · [Участие в проекте](./CONTRIBUTING_ru.md)
 
-[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.8.0
+[![CI](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml/badge.svg)](https://github.com/gaogushenling/ai-project-os/actions/workflows/ci.yml) · Python 3.11 и новее · Базовые функции на стандартной библиотеке · [Apache-2.0](./LICENSE) · v3.9.0
 
 ## Сообщество
 

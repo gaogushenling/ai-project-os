@@ -34,3 +34,21 @@ python scripts/aios.py board --target ../project --plan examples/board.json --fo
 python scripts/aios.py flow --template bugfix
 python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
 ```
+
+<a id="trial"></a>
+
+## 规则对照与回退
+
+先用示例看报告。实际对照时把 `learn` 的一条建议放在 `proposal`，填入两版规则各自的版本和 SHA-256。相同任务、相同输入的两份独立结果组成一对，记录首次通过、返工次数和已有计量。三组数据分开统计，历史回放 `replay`、实际试用 `observed`、上线观察 `watch`。没有计量的记录不计入相应分母。示例的 `demo` 保持为 `true`，只有真实数据才用 `false`。
+
+至少 3 对实测有改善才建议小范围试用。单项由通过变失败、返工总数增加，或可比的耗时、Token、调用量、费用任一合计增加超过 20%，都会提示退化。上线后出现退化会建议回退。阈值用于提醒，仍需核对证据来源和样本代表性。
+
+复盘暂停规则时可把 `pairs` 留空，加入下方 `retry_replay`，用 `--target ../project` 读取本机检查记录。每个 `evidence` 来自独立标注的历史检查，`expected_pause` 表示当时是否应暂停。报告单列误停和漏停。只读比较，不执行候选规则。
+
+```json
+{"retry_replay":{"baseline_limit":3,"candidate_limit":2,"cases":[{"evidence":"<sha256>","expected_pause":false}]}}
+```
+
+```sh
+python scripts/aios.py trial --input examples/trial.json --format markdown
+```

@@ -7,6 +7,7 @@ import runpy
 import sys
 
 COMMANDS = {
+    "trial": ("trial", "Compare proposed rules against replay, paired trials and rollout observations"),
     "flow": ("flow", "Plan reusable stages, review deliverables and resume affected tasks"),
     "worktrees": ("worktrees", "Find overlapping edits across local Git worktrees"),
     "plan": ("plan", "Select change-specific acceptance checks and review effort"),

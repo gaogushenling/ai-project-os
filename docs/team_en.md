@@ -34,3 +34,21 @@ Measured task IDs must match `[A-Za-z0-9][A-Za-z0-9._-]{0,79}`
 python scripts/aios.py flow --template bugfix
 python scripts/aios.py flow --input examples/flow.json --target ../project --format markdown
 ```
+
+<a id="trial"></a>
+
+## Compare rules and review regressions
+
+Try the example first. Copy a proposal from `learn` into `proposal` and specify both rule versions and their SHA-256 digests. Pair independent receipts for the same task and input. Record first-pass acceptance, rework and available meters. Keep `replay`, `observed` and `watch` separate. Missing measurements stay outside their denominators. Keep `demo` true for examples and use false only for real data.
+
+An improvement across at least three observed pairs can suggest a limited trial. A pass turning into a failure, higher total rework or more than 20% growth in comparable time, tokens, tool calls or cost triggers a warning. A regression during rollout suggests rollback. Check provenance and representativeness before deciding.
+
+To compare retry limits, leave `pairs` empty, include `retry_replay` below and pass `--target ../project`. Supply a local historical check digest in `evidence` and an independently labelled `expected_pause`. The report counts false and missed pauses separately. No candidate code runs.
+
+```json
+{"retry_replay":{"baseline_limit":3,"candidate_limit":2,"cases":[{"evidence":"<sha256>","expected_pause":false}]}}
+```
+
+```sh
+python scripts/aios.py trial --input examples/trial.json --format markdown
+```
