@@ -74,7 +74,8 @@ def step_commands(t, summary, installed):
     t["writePassed"] = snippet("report-passed", handoff("passed"))
 
 
-PAGES = {"home": "", "guide": "first-handoff/", "installed": "first-handoff/skill/", "trial": "read-handoff/"}
+PAGES = {"home": "", "guide": "first-handoff/", "installed": "first-handoff/skill/",
+         "trial": "read-handoff/", "workbench": "workbench/"}
 
 
 def reading_sample(question):
@@ -106,6 +107,23 @@ def render(lang, page="home"):
     t.update(origin=ORIGIN, defaultUrl=ORIGIN + section, canonical=ORIGIN + path(lang) + section,
              backlink=f"{prefix}/{path(lang)}index.html", walklink=f"{prefix}/{path(lang)}first-handoff/index.html")
     t["alternates"] = "\n  ".join(f'<link rel="alternate" hreflang="{k}" href="{ORIGIN}{path(k)}{section}">' for k in LANGS)
+
+    def part(filename):
+        return Template((SITE / filename).read_text(encoding="utf-8")).substitute(t)
+
+    t["discovery"] = part("discovery.html").rstrip()
+    if page == "workbench":
+        if __package__:
+            from . import dashboard
+        else:
+            import dashboard
+        # Keep public links out of all CLI exports, including local demos.
+        demo = dashboard.html(dashboard.demo(lang), lang)
+        if demo.count("<main>") != 1 or demo.count("<style>") != 1:
+            raise ValueError("Unexpected workbench template")
+        demo = demo.replace("<style>", t["discovery"] + "\n<style>", 1)
+        return demo.replace("<main>", "<main>" + part("workbench-nav.html"), 1)
+
     menu = []
     for k, name in LANGS.items():
         current = ' aria-current="page"' if k == lang else ""
@@ -143,9 +161,6 @@ def render(lang, page="home"):
         vtt = (DOCS / "site" / f"demo.{lang}.vtt").read_text(encoding="utf-8")
         t["transcriptBody"] = "<br>".join(escape(line) for line in vtt.splitlines()[1:] if line and "-->" not in line)
 
-    def part(filename):
-        return Template((SITE / filename).read_text(encoding="utf-8")).substitute(t)
-
     t["body"] = part("guide.html" if page == "installed" else page + ".html")
     t["dialog"] = "" if section else part("dialog.html")
     if page in ("guide", "installed"):
@@ -157,13 +172,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    if __package__:
-        from . import dashboard
-    else:
-        import dashboard
     outputs = {DOCS / "sitemap.xml": sitemap()}
     for lang in LANGS:
-        outputs[DOCS / path(lang) / "workbench" / "index.html"] = dashboard.html(dashboard.demo(lang), lang)
         for page, section in PAGES.items():
             outputs[DOCS / path(lang) / section / "index.html"] = render(lang, page)
     for output, html in outputs.items():

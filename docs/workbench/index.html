@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AI Project OS</title>
+  <link rel="canonical" href="https://gaogushenling.github.io/ai-project-os/workbench/">
+  <link rel="alternate" hreflang="x-default" href="https://gaogushenling.github.io/ai-project-os/workbench/">
+  <link rel="sitemap" type="application/xml" href="https://gaogushenling.github.io/ai-project-os/sitemap.xml">
+  <link rel="alternate" hreflang="zh" href="https://gaogushenling.github.io/ai-project-os/workbench/">
+  <link rel="alternate" hreflang="en" href="https://gaogushenling.github.io/ai-project-os/en/workbench/">
+  <link rel="alternate" hreflang="ja" href="https://gaogushenling.github.io/ai-project-os/ja/workbench/">
+  <link rel="alternate" hreflang="ru" href="https://gaogushenling.github.io/ai-project-os/ru/workbench/">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#192e42;font:15px/1.55 system-ui,"Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 main,header>div{margin:auto;max-width:1250px;padding:0 34px}header{background:#142d41;color:#fff}
@@ -42,7 +49,11 @@ main,header>div{padding:0 17px}.workspace,.stats,.below{gap:10px;margin-bottom:1
 @media(max-width:520px){.bar{padding:13px 15px}header>div{min-height:54px}#name{margin-top:19px}h1{margin-bottom:16px}#graph{padding:17px;gap:29px}.col{min-width:174px;max-width:195px}.node{padding:11px 12px}.brand{font-size:15px}}
 </style></head><body>
 <header><div><strong class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#75e1b5" stroke-width="2.3" d="M7 8h6c5 0 3 8 8 8h4M7 24h6c5 0 3-8 8-8"/><g fill="#fff"><circle cx="7" cy="8" r="3.5"/><circle cx="7" cy="24" r="3.5"/><circle cx="25" cy="16" r="3.5"/></g></svg>AI Project OS</strong><span id="tag"></span></div></header>
-<main><div id="name"></div><h1 id="goal"></h1>
+<main><nav id="workbench-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px;font-size:14px;font-weight:600">
+  <a href="../index.html#adopt" style="background:#09664e;color:white;padding:9px 15px;border-radius:8px;text-decoration:none">接入我的项目 <span aria-hidden="true">→</span></a>
+  <a href="https://github.com/gaogushenling/ai-project-os/blob/main/docs/team.md#dashboard" style="color:#1d544a;padding:8px 0;text-underline-offset:4px">如何生成本地工作台 <span aria-hidden="true">↗</span></a>
+</nav>
+<div id="name"></div><h1 id="goal"></h1>
 <div class="stats" id="stats"></div>
 <div class="workspace"><section class="box"><div class="row bar"><h2 data-i="tasks"></h2><div class="modes"><button id="map" data-i="map"></button><button id="list" data-i="list"></button></div></div>
 <div id="scroll"><div id="graph"><svg id="links" aria-hidden="true"></svg></div></div><p id="read" class="muted" data-i="read"></p></section>

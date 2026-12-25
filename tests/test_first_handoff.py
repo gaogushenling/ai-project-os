@@ -22,7 +22,7 @@ class FirstHandoffTests(unittest.TestCase):
         urls = [entry.text for entry in sitemap.findall(".//{*}loc")]
         prefixes = ["", "en/", "ja/", "ru/"]
         expected = []
-        for section in ("", "first-handoff/", "first-handoff/skill/", "read-handoff/"):
+        for section in ("", "first-handoff/", "first-handoff/skill/", "read-handoff/", "workbench/"):
             variants = [ORIGIN + prefix + section for prefix in prefixes]
             for prefix, url in zip(prefixes, variants):
                 page = (DOCS / prefix / section / "index.html").read_text(encoding="utf-8")

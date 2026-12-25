@@ -8,6 +8,8 @@
   "headline": "Git for code.",
   "second": "Project OS for AI.",
   "cta": "Set up my project",
+  "workbenchLink": "Explore the sample workspace",
+  "localWorkspace": "Build a local workspace",
   "watch": "Watch 25s demo",
   "replay": "Handoff example · Pick a change",
   "option0": "Baseline",

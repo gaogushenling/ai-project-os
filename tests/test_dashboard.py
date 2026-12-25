@@ -1,6 +1,7 @@
 """Offline workbench generation and untrusted data boundaries."""
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -23,8 +24,13 @@ class DashboardTests(unittest.TestCase):
             self.assertIn("default-src 'none'", page)
             self.assertEqual(["current", "pending", "waiting"], [r["state"] for r in report["tasks"]])
             self.assertFalse(report["authorized"])
-            self.assertEqual(page, (ROOT / "docs" / ("" if lang == "zh" else lang)
-                                    / "workbench/index.html").read_text(encoding="utf8"))
+            self.assertNotIn("href=", page)
+            public = (ROOT / "docs" / ("" if lang == "zh" else lang)
+                      / "workbench/index.html").read_text(encoding="utf8")
+            # Only page discovery metadata and public navigation may differ.
+            stripped = re.sub(r'  <link rel="(?:canonical|alternate|sitemap)" [^>]+>\n', "", public)
+            stripped = re.sub(r'<nav id="workbench-links".*?</nav>\n', "", stripped, flags=re.S)
+            self.assertEqual(page, stripped)
 
     def test_inert_data_including_script_end(self):
         report = dashboard.demo("en")
@@ -47,7 +53,9 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual("demo", result["trial"]["status"])
             self.assertEqual(3, len(result["tasks"]))
             self.assertTrue(all(r["measured"] == "unknown" for r in result["tasks"]))
-            self.assertNotIn(str(root), dashboard.html(result, "zh"))
+            page = dashboard.html(result, "zh")
+            self.assertNotIn(str(root), page)
+            self.assertNotIn("href=", page)
             with self.assertRaises(ValueError):
                 dashboard.build(root, require_verified=True)
 

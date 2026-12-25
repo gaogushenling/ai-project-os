@@ -41,6 +41,22 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("aios.py benchmark", prompt)
                 self.assertLess(home.index('id="request"'), home.index('id="commands"'))
 
+    def test_public_workbench_connects_to_setup_and_local_instructions(self):
+        for lang in ("zh", "en", "ja", "ru"):
+            with self.subTest(lang=lang):
+                base = DOCS if lang == "zh" else DOCS / lang
+                home, workbench = Page(), Page()
+                home.feed((base / "index.html").read_text(encoding="utf-8"))
+                workbench.feed((base / "workbench/index.html").read_text(encoding="utf-8"))
+                self.assertIn("./workbench/index.html", home.links)
+                self.assertIn("../index.html#adopt", workbench.links)
+                self.assertIn("adopt", home.ids)
+                suffix = "" if lang == "zh" else "_" + lang
+                guide = f"docs/team{suffix}.md"
+                self.assertIn(f"https://github.com/gaogushenling/ai-project-os/blob/main/{guide}#dashboard",
+                              workbench.links)
+                self.assertIn('<a id="dashboard"></a>', (ROOT / guide).read_text(encoding="utf-8"))
+
     def test_localized_pages_match_the_real_cart(self):
         subprocess.run([sys.executable, "-B", "scripts/build_site.py", "--check"], cwd=ROOT, check=True)
         result = subprocess.check_output([sys.executable, "-B", "scripts/aios.py", "benchmark",
